@@ -49,5 +49,19 @@
     "language": "TypeScript",
     "topics": [],
     "updatedAt": 1780596387706
+  },
+  {
+    "_id": "cg1234",
+    "repoName": "CodeGraph",
+    "status": "approved",
+    "description": "An open-source, AI-powered tool that transforms any public GitHub repository into an interactive, 2D force-directed knowledge graph using AST analysis and LLMs.",
+    "language": "Python",
+    "topics": [
+      "react",
+      "fastapi",
+      "python",
+      "typescript"
+    ],
+    "updatedAt": 2500000000000
   }
 ]
