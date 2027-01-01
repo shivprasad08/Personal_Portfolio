@@ -7,25 +7,20 @@ import { GITHUB_USERNAME } from "@/config/github";
 
 interface ProjectData {
   name: string;
+  repo?: string; // GitHub repo name, when it differs from the display name
   description: string;
   language: string;
   langColor: string;
   topics: string[];
 }
 
-export default function Projects({ dbProjects = [] }: { dbProjects?: ProjectData[] }) {
+export default function Projects() {
   const [showAll, setShowAll] = useState(false);
 
-  const projects = [
-    {
-      name: "codeContext",
-      description: "AI-driven CLI coding agent built with LangGraph that optimizes token usage through AST-based chunking, local sentence-transformer embeddings, and directed NetworkX dependency graph traversal.",
-      language: "Python",
-      langColor: "#3572A5",
-      topics: ["python", "langgraph", "rag", "chromadb", "networkx", "cli"]
-    },
+  const projects: ProjectData[] = [
     {
       name: "medical-graph-rag",
+      repo: "Medical_graph_rag",
       description: "Advanced medical knowledge graph RAG platform utilizing Neo4j and LLMs to provide clinical context-aware answers to complex medical questions.",
       language: "Python",
       langColor: "#3572A5",
@@ -33,13 +28,14 @@ export default function Projects({ dbProjects = [] }: { dbProjects?: ProjectData
     },
     {
       name: "Briefly",
-      description: "AI-powered summarization and transcription platform designed to capture and condense long audio meetings into structured insights.",
+      description: "RAG workspace for uploading PDFs into sessions and chatting with them, built with FastAPI, PostgreSQL, FAISS, Groq, and Next.js.",
       language: "TypeScript",
       langColor: "#3178c6",
-      topics: ["react", "nodejs", "mongodb", "whisper", "express"]
+      topics: ["nextjs", "fastapi", "postgresql", "faiss", "groq", "rag"]
     },
     {
       name: "collaborative-code-editor",
+      repo: "CodeEditor",
       description: "Real-time collaborative code editor supporting concurrent programming rooms, syntax highlighting, and live synchronization.",
       language: "JavaScript",
       langColor: "#f1e05a",
@@ -47,7 +43,8 @@ export default function Projects({ dbProjects = [] }: { dbProjects?: ProjectData
     },
     {
       name: "url-shortener",
-      description: "High-performance URL shortener and redirect service handling 500+ requests per second with ultra-low latency.",
+      repo: "URL_Shotrner",
+      description: "URL shortener and redirect service.",
       language: "TypeScript",
       langColor: "#3178c6",
       topics: ["nodejs", "express", "redis", "mongodb", "system-design"]
@@ -62,6 +59,7 @@ export default function Projects({ dbProjects = [] }: { dbProjects?: ProjectData
     },
     {
       name: "hobby-match",
+      repo: "HobbyMatch",
       description: "A full-stack matchmaking application connecting individuals based on shared hobbies, featuring premium chat systems.",
       language: "TypeScript",
       langColor: "#3178c6",
@@ -83,10 +81,7 @@ export default function Projects({ dbProjects = [] }: { dbProjects?: ProjectData
     }
   ];
 
-  // Merge database projects at the top
-  const allProjects = [...dbProjects, ...projects];
-
-  const displayedProjects = showAll ? allProjects : allProjects.slice(0, 4);
+  const displayedProjects = showAll ? projects : projects.slice(0, 4);
 
   return (
     <section id="projects" aria-label="Projects" className="scroll-mt-24">
@@ -112,7 +107,7 @@ export default function Projects({ dbProjects = [] }: { dbProjects?: ProjectData
               <div className="flex items-center gap-2 mb-2">
                 <Book size={16} className="text-[#7d8590]" />
                 <a 
-                  href={`https://github.com/${GITHUB_USERNAME}/${project.name}`} 
+                  href={`https://github.com/${GITHUB_USERNAME}/${project.repo ?? project.name}`} 
                   target="_blank" 
                   rel="noreferrer" 
                   className="text-[#58a6ff] font-semibold text-sm hover:underline"
