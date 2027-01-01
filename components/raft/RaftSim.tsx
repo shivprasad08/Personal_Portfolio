@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { type RaftAction, trackRaft } from "@/lib/analytics";
 import {
   advance,
   type Cluster,
@@ -61,9 +62,15 @@ export default function RaftSim() {
   }, [running]);
 
   /** Applies an action, and plays on so that its effect can be seen. */
-  const act = (action: (c: Cluster) => Cluster) => () => {
+  const act = (name: RaftAction, action: (c: Cluster) => Cluster) => () => {
     show(action(live.current));
     setPaused(false);
+    trackRaft(name);
+  };
+
+  const toggle = () => {
+    if (paused) trackRaft("play");
+    setPaused(!paused);
   };
 
   const leader = findLeader(cluster);
@@ -81,11 +88,11 @@ export default function RaftSim() {
           hasLeader={leader !== undefined}
           hasStopped={stopped !== undefined}
           actions={{
-            toggle: () => setPaused(!paused),
-            write: act(writeKey),
-            killLeader: act((c) => killNode(c, findLeader(c)?.id ?? 0)),
-            restart: act((c) => restartNode(c, c.nodes.find((node) => !node.alive)?.id ?? 0)),
-            reset: act(() => createCluster(++resets.current)),
+            toggle,
+            write: act("write", writeKey),
+            killLeader: act("kill", (c) => killNode(c, findLeader(c)?.id ?? 0)),
+            restart: act("restart", (c) => restartNode(c, c.nodes.find((node) => !node.alive)?.id ?? 0)),
+            reset: act("reset", () => createCluster(++resets.current)),
           }}
         />
       }
