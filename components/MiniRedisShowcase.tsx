@@ -1,24 +1,33 @@
-import { RepoIcon } from "@primer/octicons-react";
+import { ViewTransition } from "react";
+import ProjectMark from "@/components/ProjectMark";
 import LazyRaftSim from "@/components/raft/LazyRaftSim";
 import RaftControls from "@/components/raft/RaftControls";
 import RaftDiagram from "@/components/raft/RaftDiagram";
 import RaftFrame from "@/components/raft/RaftFrame";
 import Box from "@/components/ui/Box";
 import Link from "@/components/ui/Link";
+import { trackClick } from "@/lib/analytics";
 import type { ProjectWithRepo } from "@/lib/github";
 import { createDemoCluster } from "@/lib/raft-sim";
+import { projectTransition } from "@/lib/view-transitions";
 
 const firstFrame = createDemoCluster();
 
 /** Full-width card that shows how the project works, next to what it does. */
 export default function MiniRedisShowcase({ project }: { project: ProjectWithRepo }) {
-  const { title, summary, highlights, keyPullRequests = [], caseStudySlug, github } = project;
+  const { repo, title, summary, highlights, keyPullRequests = [], caseStudySlug, github } = project;
+
+  const trackRepo = trackClick("repo_click", { project: title });
 
   return (
     <Box>
       <h3 className="flex items-center gap-2 text-base font-semibold">
-        <RepoIcon size={16} className="shrink-0 text-fg-muted" />
-        <Link href={github.url}>{title}</Link>
+        <ProjectMark repo={repo} color={github.primaryLanguage?.color} />
+        <Link href={github.url} {...trackRepo}>
+          <ViewTransition name={projectTransition(repo, "title")} share="morph" default="none">
+            <span>{title}</span>
+          </ViewTransition>
+        </Link>
       </h3>
       <div className="mt-3 grid gap-6 lg:grid-cols-[2fr_3fr] lg:gap-4">
         <div className="min-w-0 lg:order-last">
@@ -51,7 +60,7 @@ export default function MiniRedisShowcase({ project }: { project: ProjectWithRep
           </ul>
           <ul className="space-y-1 text-sm">
             <li>
-              <Link href={github.url} aria-label={`${title} code`}>
+              <Link href={github.url} aria-label={`${title} code`} {...trackRepo}>
                 Code
               </Link>
             </li>
@@ -64,7 +73,11 @@ export default function MiniRedisShowcase({ project }: { project: ProjectWithRep
             ))}
             {caseStudySlug && (
               <li>
-                <Link href={`/projects/${caseStudySlug}`} aria-label={`${title} case study`}>
+                <Link
+                  href={`/projects/${caseStudySlug}`}
+                  aria-label={`${title} case study`}
+                  {...trackClick("case_study_open", { project: title })}
+                >
                   Case study
                 </Link>
               </li>

@@ -1,0 +1,7 @@
+<!-- Source of the "S." site mark, in the illustration style of DESIGN.md: 1.5px strokes on a 20px grid,
+     fg-muted line, one success highlight. Phase 7 exports the favicon and apple-touch-icon from it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="20" height="20" rx="4" fill="#161b22"/>
+  <path d="M12 6.4C11.5 5.2 10.3 4.5 8.7 4.5 6.7 4.5 5.3 5.6 5.3 7.2c0 3.9 7 1.7 7 5.6 0 1.6-1.5 2.7-3.5 2.7-1.8 0-3.1-.8-3.6-2.1" stroke="#8b949e"/>
+  <circle cx="15.5" cy="14.6" r=".9" fill="#3fb950" stroke="#3fb950" stroke-width=".4"/>
+</svg>

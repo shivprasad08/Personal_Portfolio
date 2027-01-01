@@ -1,12 +1,17 @@
 import Image from "next/image";
-import type { ProjectMedia as Media } from "@/content/projects";
+import CodeEditorArchitecture from "@/components/illustrations/CodeEditorArchitecture";
+import type { ProjectIllustration, ProjectMedia as Media } from "@/content/projects";
 
 /** Files in public/media when the site was built; see next.config.ts. */
 const FILES = (process.env.MEDIA_FILES ?? "").split(",");
 
 const CLASS_NAME = "aspect-[16/10] w-full rounded-md border border-border object-cover object-top";
 
-export default function ProjectMedia({ media }: { media: Media }) {
+export default function ProjectMedia({ media }: { media: Media | ProjectIllustration }) {
+  if (media.type === "illustration") {
+    return <CodeEditorArchitecture alt={media.alt} className={`bg-canvas ${CLASS_NAME}`} />;
+  }
+
   const { type, poster, replacement } = media;
   const hasReplacement = replacement !== undefined && FILES.includes(replacement.src.replace("/media/", ""));
   const { src, width, height, alt } = hasReplacement ? replacement : media;

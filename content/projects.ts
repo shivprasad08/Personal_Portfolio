@@ -1,6 +1,13 @@
 // Single source of truth for projects. Stars, languages and dates come from GitHub.
 // Every summary and highlight is taken from the project's README or code.
 
+/** A drawing in components/illustrations, for projects without a screenshot. */
+export interface ProjectIllustration {
+  type: "illustration";
+  name: "code-editor";
+  alt: string;
+}
+
 export interface ProjectMedia {
   type: "image" | "video";
   src: string;
@@ -21,7 +28,7 @@ export interface Project {
   highlights: string[];
   demoUrl?: string;
   /** Shown at the top of the pinned card. Made with `npm run capture:media`. */
-  media?: ProjectMedia;
+  media?: ProjectMedia | ProjectIllustration;
   /** Pull requests worth reading, linked from the showcase. */
   keyPullRequests?: { number: number; label: string }[];
   /** A number for the stats strip. The label says exactly what it counts. */
@@ -109,6 +116,12 @@ export const projects: Project[] = [
       "Runs submitted code through a Redis-backed queue and worker pool, then sends the output to the whole room.",
       "Executes eight languages in Docker containers.",
     ],
+    // Drawn from server/services and docker-compose.yml.
+    media: {
+      type: "illustration",
+      name: "code-editor",
+      alt: "Architecture: editors in the browser sync through a Socket.IO room server. Code to run goes to a submit API, which queues it in Redis. A pool of workers takes jobs from the queue, runs them in Docker containers and publishes the output through Redis to the room server, which sends it to everyone in the room.",
+    },
     featured: true,
     order: 4,
   },
