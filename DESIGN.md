@@ -19,13 +19,13 @@ Add these to the Tailwind theme as named colors/CSS variables.
 | `surface-hover` | `#1c2128` | |
 | `border` | `#30363d` | |
 | `border-muted` | `#21262d` | |
-| `fg` | `#e6edf3` | |
-| `fg-muted` | `#8b949e` | |
-| `fg-subtle` | `#6e7681` | |
+| `fg` | `#e6edf3` | Text people need to read |
+| `fg-muted` | `#8b949e` | Secondary text people need to read |
+| `fg-subtle` | `#6e7681` | Decorative/non-essential text ONLY |
 | `accent` | `#58a6ff` | Links |
-| `success` | `#3fb950` | ONLY for merged/live/contribution graph/primary button |
-| `success-emphasis` | `#238636` | ONLY for merged/live/contribution graph/primary button |
-| `done` | `#8957e5` | Merged PR |
+| `success` | `#3fb950` | ONLY for open/live/primary actions and the contribution graph |
+| `success-emphasis` | `#238636` | ONLY for open/live/primary actions and the contribution graph |
+| `done` | `#8957e5` | Merged PRs (purple, as on GitHub; never green) |
 | `danger` | `#f85149` | |
 | `attention` | `#d29922` | |
 
@@ -46,6 +46,7 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 - Max content width 1012px (GitHub's).
 - Two-column profile layout on desktop (sidebar 296px + main), single column under 768px.
 - Borders 1px everywhere; radius 6px (cards), 2em (pills).
+- Shape exceptions: avatars are fully round; contribution-graph cells use a 2px radius. Everything else stays 6px or pill.
 - No shadows, no glows, no gradients, no blur.
 
 ## Motion
@@ -53,6 +54,11 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 - Only 150ms color/background transitions on hover/focus.
 - No entrance animations, no parallax, no typewriter.
 - Respect `prefers-reduced-motion`.
+
+## Data & API
+
+- Public pages never call admin/auth APIs.
+- No database calls at request time for homepage content.
 
 ## Banned
 
