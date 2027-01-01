@@ -202,12 +202,13 @@ async function fetchCalendars(years: number[]) {
   return user;
 }
 
-/** My newest public commit, looked up in the repositories pushed to most recently. */
+/** My newest public commit that isn't a merge, looked up in the repositories pushed to most recently. */
 async function fetchLatestCommit(authorId: string): Promise<Commit | null> {
   interface RawCommit {
     messageHeadline: string;
     url: string;
     committedDate: string;
+    parents: { totalCount: number };
   }
   const { user } = await graphql<{
     user: {
@@ -221,7 +222,7 @@ async function fetchLatestCommit(authorId: string): Promise<Commit | null> {
         nodes {
           ${REPO_REF}
           defaultBranchRef { target { ... on Commit {
-            history(first: 1, author: { id: "${authorId}" }) { nodes { messageHeadline url committedDate } }
+            history(first: 20, author: { id: "${authorId}" }) { nodes { messageHeadline url committedDate parents { totalCount } } }
           } } }
         }
       }
@@ -231,12 +232,14 @@ async function fetchLatestCommit(authorId: string): Promise<Commit | null> {
     user.repositories.nodes
       .filter((repo) => isPublic(repo) && !isIgnored(repo) && !isLeftOutOfLatest(repo))
       .flatMap((repo) =>
-        (repo.defaultBranchRef?.target.history?.nodes ?? []).map((commit) => ({
-          repo: repo.name,
-          message: commit.messageHeadline,
-          url: commit.url,
-          committedAt: commit.committedDate,
-        }))
+        (repo.defaultBranchRef?.target.history?.nodes ?? [])
+          .filter((commit) => commit.parents.totalCount <= 1)
+          .map((commit) => ({
+            repo: repo.name,
+            message: commit.messageHeadline,
+            url: commit.url,
+            committedAt: commit.committedDate,
+          }))
       )
       .sort((a, b) => Date.parse(b.committedAt) - Date.parse(a.committedAt))[0] ?? null
   );

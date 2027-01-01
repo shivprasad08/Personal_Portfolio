@@ -10,8 +10,8 @@ import type { GitHubData, Repository } from "./types";
 
 const SIX_HOURS = 21_600;
 const TEN_MINUTES = 600;
-/** Raise this when the shape of GitHubData changes, so old cache entries aren't reused. */
-const CACHE_VERSION = "5";
+/** Raise this when the shape or the rules of GitHubData change, so old cache entries aren't reused. */
+const CACHE_VERSION = "6";
 
 const isBuild = process.env.NEXT_PHASE === "phase-production-build";
 
