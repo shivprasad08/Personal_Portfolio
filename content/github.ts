@@ -11,6 +11,9 @@ export const TIME_ZONE = { name: "Asia/Kolkata", offset: "+05:30" };
 /** Repositories (owner/name) left out of the external pull requests, e.g. team projects that aren't open source work. */
 export const excludedExternalRepos = ["RamanRed/Mental-Health"];
 
+/** Own repositories left out of "Latest activity" in the sidebar. Written like IGNORED_REPOS, which also apply there. */
+export const latestActivityExcludedRepos = ["Personal_Portfolio"];
+
 /** Single external pull requests (owner/name#number) left out of the site. */
 export const hiddenExternalPRs = ["sugarlabs/speak-ai#145", "DalgoT4D/DDP_backend#1357"];
 

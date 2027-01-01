@@ -8,6 +8,7 @@ import {
   GITHUB_USERNAME,
   hiddenExternalPRs,
   IGNORED_REPOS,
+  latestActivityExcludedRepos,
   TIME_ZONE,
 } from "../../content/github.ts";
 import { projects } from "../../content/projects.ts";
@@ -115,10 +116,14 @@ interface Month {
 const isPublic = (repo: RepoRef | null | undefined): repo is RepoRef => repo?.visibility === "PUBLIC";
 const isOwn = (repo: RepoRef) => repo.owner.login.toLowerCase() === GITHUB_USERNAME.toLowerCase();
 
-const ignorePatterns = IGNORED_REPOS.map(
-  (name) => new RegExp(`^${name.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*")}$`, "i")
-);
-const isIgnored = (repo: RepoRef) => ignorePatterns.some((pattern) => pattern.test(repo.name));
+function nameMatcher(names: string[]) {
+  const patterns = names.map(
+    (name) => new RegExp(`^${name.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*")}$`, "i")
+  );
+  return (repo: RepoRef) => patterns.some((pattern) => pattern.test(repo.name));
+}
+const isIgnored = nameMatcher(IGNORED_REPOS);
+const isLeftOutOfLatest = nameMatcher(latestActivityExcludedRepos);
 
 const dayFormat = new Intl.DateTimeFormat("en-CA", {
   timeZone: TIME_ZONE.name,
@@ -224,7 +229,7 @@ async function fetchLatestCommit(authorId: string): Promise<Commit | null> {
   }`);
   return (
     user.repositories.nodes
-      .filter((repo) => isPublic(repo) && !isIgnored(repo))
+      .filter((repo) => isPublic(repo) && !isIgnored(repo) && !isLeftOutOfLatest(repo))
       .flatMap((repo) =>
         (repo.defaultBranchRef?.target.history?.nodes ?? []).map((commit) => ({
           repo: repo.name,
