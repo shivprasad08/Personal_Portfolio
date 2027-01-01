@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "snapshot:github": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/github-snapshot.mts",
-    "check:links": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-links.mts"
+    "check:links": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-links.mts",
+    "test": "vitest run",
+    "capture:media": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/capture-media.mts"
   },
   "dependencies": {
     "@primer/octicons-react": "^19.44.0",
@@ -25,7 +27,9 @@
     "@types/react-tooltip": "^3.11.0",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "playwright": "^1.66.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }
