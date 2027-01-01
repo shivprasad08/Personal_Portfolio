@@ -39,9 +39,10 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 
 ## Typography
 
-- Sans: "Mona Sans" (via `next/font`, fallback: `-apple-system, "Segoe UI", system-ui`).
+- Sans: "Mona Sans" (via `next/font`, fallback: `-apple-system, "Segoe UI", system-ui`). Used for everything except the next line.
+- Display: "Hubot Sans" (via `next/font`), weight 600, letter-spacing -0.01em. ONLY for the profile name and section headings.
 - Mono: `ui-monospace, "SF Mono", "JetBrains Mono"`.
-- Scale only: 12 / 14 / 16 / 20 / 24 / 32 px. 24 is for the name in the sidebar only.
+- Scale only: 12 / 14 / 16 / 20 / 24 / 32 px. Section headings are 20. 24 and 32 are for the name only: 24 on phones, 32 from 768px.
 - Weights only: 400, 600.
 - Body line-height 1.5.
 - Mono only for diff stats, commit counts, repo and file paths, and topic pills. Dates and other metadata use sans, one font per line.
@@ -58,11 +59,59 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 
 ## Motion
 
+- Every animation gives feedback, shows a change of state or explains work. Nothing is decorative.
 - Hover and focus: only 150ms color/background transitions.
-- Anything that moves must explain work: data visualisations and project demos. Decorative motion stays banned (entrance animations, parallax, typewriter).
-- It is paused until it is visible or the visitor interacts, and it stops off-screen.
+- Micro-interactions take 200ms or less and animate only `transform` and `opacity`. The one exception is the height of disclosures.
+- CSS only, no animation libraries.
+- With `prefers-reduced-motion`, nothing moves except state changes the visitor triggers, and those are instant.
+
+### Entrance
+
+One recipe, used nowhere else: opacity 0 to 1 and translateY 4px to 0, 200ms ease-out, 40ms stagger.
+
+- At most 6 top-level blocks, only ones above the fold: sidebar, README, stats strip, and the first pinned row where it is above the fold. Never the Raft showcase.
+- From 768px up. On phones only the sidebar is above the fold, and fading it in delays the first text (Largest Contentful Paint).
+- Once per page load. Not on tab switches or when returning to the homepage.
+- No layout shift: the space is reserved from the start.
+
+### Micro-interactions
+
+- Copy email: the icon becomes a check for 1.5s, with a toast "Email copied".
+- Tabs: one underline slides to the active tab.
+- Disclosures: the height opens and closes smoothly with `interpolate-size`, or `grid-template-rows` where that is missing. Otherwise they open at once.
+- Buttons: scale 0.98 while pressed.
+- Pinned card to case study: the card's media and title morph into the page header through the View Transitions API. Plain navigation where it is missing.
+
+### Demos
+
+- Data visualisations and project demos may move to explain work.
+- They are paused until they are visible or the visitor interacts, and they stop off-screen.
 - At most 60 frames per second.
 - With `prefers-reduced-motion`, show a static frame with a caption instead.
+
+## Illustration
+
+One style for illustrations, project marks and the site mark, all drawn as SVG:
+
+- 1.5px strokes with round caps and joins, in `fg-muted`.
+- `surface` fills only, on `canvas`. No gradients, no shadows.
+- One highlight: `accent` or `success` in illustrations, the project's language colour in project marks.
+- Labels are 12px Mona Sans, `fg` for names and `fg-muted` for details.
+- An illustration shows how the code works and uses the same 16:10 box as other card media. Its alt text describes the architecture.
+- Project marks are 20px monograms. Only pinned projects and the showcase have one; other projects use the repository icon.
+- The site mark is the "S." monogram. Its source is `assets/s-mark.svg`.
+
+## Actions
+
+- Primary (green) buttons are for the resume only.
+- Phones (<768px) have a bottom bar: Resume, Copy email, Projects. 44px touch targets or larger, 12px labels under the icons, `env(safe-area-inset-bottom)` respected.
+- The bar hides while a menu or dialog is open. The page has bottom padding, so the bar never covers content.
+
+## Analytics
+
+- `@vercel/analytics`, without cookies. It never blocks rendering.
+- Events: `resume_download` (source), `email_copy` (source), `demo_click` (project), `case_study_open` (project), `repo_click` (project), `raft_interact` (action, once per action and session).
+- No personal data in events.
 
 ## Data & API
 
@@ -84,6 +133,12 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 - Icon grids for tech stack
 - Streak counters
 - Emoji in headings
+- Magnetic buttons
+- Custom cursors
+- Bento grids
+- Parallax
+- Scroll-jacking
+- Scroll-triggered reveals on the homepage
 
 ## Content rules
 
@@ -94,3 +149,4 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 ## TODOs
 
 - Phase 7: switch `/og` (`app/og/route.tsx`) from the Edge runtime to the Node.js runtime. Next.js 16.5 deprecates the Edge runtime.
+- Phase 7: generate the favicon and apple-touch-icon from `assets/s-mark.svg`.
