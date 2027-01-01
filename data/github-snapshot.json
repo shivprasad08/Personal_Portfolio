@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2027-01-01T16:37:59.909Z",
+  "fetchedAt": "2027-01-01T16:41:58.131Z",
   "lastYear": {
     "start": "2025-12-28",
     "total": 654,
@@ -59,58 +59,6 @@
         "isOwnRepo": false
       },
       {
-        "title": "Validate vocab_size against dataset cardinality in table_from_dataset",
-        "number": 123366,
-        "url": "https://github.com/tensorflow/tensorflow/pull/123366",
-        "state": "CLOSED",
-        "createdAt": "2026-07-16T04:14:33Z",
-        "mergedAt": null,
-        "additions": 64,
-        "deletions": 3,
-        "comments": 13,
-        "repo": "tensorflow/tensorflow",
-        "isOwnRepo": false
-      },
-      {
-        "title": "Enhance chat response quality.",
-        "number": 3,
-        "url": "https://github.com/RamanRed/Mental-Health/pull/3",
-        "state": "OPEN",
-        "createdAt": "2026-06-12T10:04:08Z",
-        "mergedAt": null,
-        "additions": 168975,
-        "deletions": 13430,
-        "comments": 0,
-        "repo": "RamanRed/Mental-Health",
-        "isOwnRepo": false
-      },
-      {
-        "title": "Add Twilio WhatsApp Groq chatbot integration",
-        "number": 2,
-        "url": "https://github.com/RamanRed/Mental-Health/pull/2",
-        "state": "MERGED",
-        "createdAt": "2026-05-26T02:07:05Z",
-        "mergedAt": "2026-05-26T02:07:13Z",
-        "additions": 1102,
-        "deletions": 2,
-        "comments": 0,
-        "repo": "RamanRed/Mental-Health",
-        "isOwnRepo": false
-      },
-      {
-        "title": "chore: migrate frontend landing page app with dependencies",
-        "number": 1,
-        "url": "https://github.com/RamanRed/Mental-Health/pull/1",
-        "state": "MERGED",
-        "createdAt": "2026-05-25T23:45:32Z",
-        "mergedAt": "2026-05-25T23:45:43Z",
-        "additions": 167192,
-        "deletions": 13426,
-        "comments": 0,
-        "repo": "RamanRed/Mental-Health",
-        "isOwnRepo": false
-      },
-      {
         "title": "feat: add spelling correction layer for child users in TTS",
         "number": 147,
         "url": "https://github.com/sugarlabs/speak-ai/pull/147",
@@ -121,19 +69,6 @@
         "deletions": 0,
         "comments": 1,
         "repo": "sugarlabs/speak-ai",
-        "isOwnRepo": false
-      },
-      {
-        "title": "fix: apply 24h TTL to email verification tokens to match password reset flow",
-        "number": 1357,
-        "url": "https://github.com/DalgoT4D/DDP_backend/pull/1357",
-        "state": "CLOSED",
-        "createdAt": "2026-05-15T20:01:12Z",
-        "mergedAt": null,
-        "additions": 3,
-        "deletions": 1,
-        "comments": 1,
-        "repo": "DalgoT4D/DDP_backend",
         "isOwnRepo": false
       },
       {
@@ -148,6 +83,21 @@
         "comments": 3,
         "repo": "sugarlabs/speak-ai",
         "isOwnRepo": false
+      }
+    ],
+    "externalClosed": [
+      {
+        "title": "Validate vocab_size against dataset cardinality in table_from_dataset",
+        "number": 123366,
+        "url": "https://github.com/tensorflow/tensorflow/pull/123366",
+        "state": "CLOSED",
+        "createdAt": "2026-07-16T04:14:33Z",
+        "mergedAt": null,
+        "additions": 64,
+        "deletions": 3,
+        "comments": 13,
+        "repo": "tensorflow/tensorflow",
+        "isOwnRepo": false
       },
       {
         "title": "fix: initialize appsrc to None to prevent UnboundLocalError in Kokoro audio error path",
@@ -160,6 +110,19 @@
         "deletions": 1,
         "comments": 2,
         "repo": "sugarlabs/speak-ai",
+        "isOwnRepo": false
+      },
+      {
+        "title": "fix: apply 24h TTL to email verification tokens to match password reset flow",
+        "number": 1357,
+        "url": "https://github.com/DalgoT4D/DDP_backend/pull/1357",
+        "state": "CLOSED",
+        "createdAt": "2026-05-15T20:01:12Z",
+        "mergedAt": null,
+        "additions": 3,
+        "deletions": 1,
+        "comments": 1,
+        "repo": "DalgoT4D/DDP_backend",
         "isOwnRepo": false
       }
     ],
@@ -672,21 +635,6 @@
       "isPrivate": false
     },
     {
-      "name": "HobbyMatch",
-      "url": "https://github.com/shivprasad08/HobbyMatch",
-      "description": null,
-      "primaryLanguage": {
-        "name": "JavaScript",
-        "color": "#f1e05a"
-      },
-      "stars": 0,
-      "forks": 0,
-      "pushedAt": "2026-04-25T01:17:12Z",
-      "homepageUrl": null,
-      "topics": [],
-      "isPrivate": false
-    },
-    {
       "name": "Prep",
       "url": "https://github.com/shivprasad08/Prep",
       "description": null,
@@ -766,79 +714,55 @@
     {
       "name": "Python",
       "color": "#3572A5",
-      "bytes": 8147271,
-      "percent": 57.8
+      "bytes": 3287929,
+      "percent": 49.5
     },
     {
       "name": "JavaScript",
       "color": "#f1e05a",
-      "bytes": 3023881,
-      "percent": 21.5
-    },
-    {
-      "name": "Jupyter Notebook",
-      "color": "#DA5B0B",
-      "bytes": 1534938,
-      "percent": 10.9
+      "bytes": 2675780,
+      "percent": 40.3
     },
     {
       "name": "TypeScript",
       "color": "#3178c6",
-      "bytes": 919687,
-      "percent": 6.5
-    },
-    {
-      "name": "C++",
-      "color": "#f34b7d",
-      "bytes": 214766,
-      "percent": 1.5
-    },
-    {
-      "name": "HTML",
-      "color": "#e34c26",
-      "bytes": 101875,
-      "percent": 0.7
+      "bytes": 549001,
+      "percent": 8.3
     },
     {
       "name": "CSS",
       "color": "#663399",
-      "bytes": 82530,
-      "percent": 0.6
+      "bytes": 49874,
+      "percent": 0.8
+    },
+    {
+      "name": "HTML",
+      "color": "#e34c26",
+      "bytes": 34275,
+      "percent": 0.5
     },
     {
       "name": "HCL",
       "color": "#844FBA",
       "bytes": 15262,
-      "percent": 0.1
+      "percent": 0.2
     },
     {
       "name": "Tree-sitter Query",
       "color": "#8ea64c",
       "bytes": 15101,
-      "percent": 0.1
+      "percent": 0.2
     },
     {
       "name": "Dockerfile",
       "color": "#384d54",
-      "bytes": 10434,
-      "percent": 0.1
-    },
-    {
-      "name": "Lua",
-      "color": "#000080",
-      "bytes": 8144,
+      "bytes": 5752,
       "percent": 0.1
     },
     {
       "name": "Shell",
       "color": "#89e051",
       "bytes": 3236,
-      "percent": 0
-    },
-    {
-      "name": "CMake",
-      "color": "#DA3434",
-      "bytes": 2675,
       "percent": 0
     },
     {
@@ -854,15 +778,15 @@
       "percent": 0
     },
     {
-      "name": "Jinja",
-      "color": "#a52a22",
-      "bytes": 754,
-      "percent": 0
-    },
-    {
       "name": "Mako",
       "color": "#7e858d",
       "bytes": 635,
+      "percent": 0
+    },
+    {
+      "name": "Jinja",
+      "color": "#a52a22",
+      "bytes": 362,
       "percent": 0
     },
     {
@@ -1522,69 +1446,6 @@
       ]
     },
     {
-      "month": "2025-10",
-      "commits": [
-        {
-          "repo": "shivprasad08/DMW_mini-project",
-          "url": "https://github.com/shivprasad08/DMW_mini-project",
-          "count": 5
-        }
-      ],
-      "pullRequests": [],
-      "reposCreated": [
-        {
-          "repo": "shivprasad08/DMW_mini-project",
-          "url": "https://github.com/shivprasad08/DMW_mini-project",
-          "createdAt": "2025-10-28T07:49:35Z",
-          "language": {
-            "name": "Python",
-            "color": "#3572A5"
-          }
-        }
-      ]
-    },
-    {
-      "month": "2025-09",
-      "commits": [
-        {
-          "repo": "shivprasad08/Job_Salary_Predictor",
-          "url": "https://github.com/shivprasad08/Job_Salary_Predictor",
-          "count": 3
-        }
-      ],
-      "pullRequests": [
-        {
-          "repo": "shivprasad08/Job_Salary_Predictor",
-          "url": "https://github.com/shivprasad08/Job_Salary_Predictor",
-          "opened": 1,
-          "merged": 1
-        }
-      ],
-      "reposCreated": []
-    },
-    {
-      "month": "2025-07",
-      "commits": [
-        {
-          "repo": "shivprasad08/Job_Salary_Predictor",
-          "url": "https://github.com/shivprasad08/Job_Salary_Predictor",
-          "count": 12
-        }
-      ],
-      "pullRequests": [],
-      "reposCreated": [
-        {
-          "repo": "shivprasad08/Job_Salary_Predictor",
-          "url": "https://github.com/shivprasad08/Job_Salary_Predictor",
-          "createdAt": "2025-07-26T19:46:09Z",
-          "language": {
-            "name": "Jupyter Notebook",
-            "color": "#DA5B0B"
-          }
-        }
-      ]
-    },
-    {
       "month": "2025-05",
       "commits": [
         {
@@ -1665,28 +1526,13 @@
       "month": "2024-11",
       "commits": [
         {
-          "repo": "shivprasad08/DEVL-Mini-Project",
-          "url": "https://github.com/shivprasad08/DEVL-Mini-Project",
-          "count": 2
-        },
-        {
           "repo": "shivprasad08/DSA",
           "url": "https://github.com/shivprasad08/DSA",
           "count": 2
         }
       ],
       "pullRequests": [],
-      "reposCreated": [
-        {
-          "repo": "shivprasad08/DEVL-Mini-Project",
-          "url": "https://github.com/shivprasad08/DEVL-Mini-Project",
-          "createdAt": "2024-11-15T04:17:06Z",
-          "language": {
-            "name": "Jupyter Notebook",
-            "color": "#DA5B0B"
-          }
-        }
-      ]
+      "reposCreated": []
     },
     {
       "month": "2024-10",

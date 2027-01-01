@@ -1,7 +1,14 @@
 // Fetches and shapes the GitHub data. Shared by ./index.ts and scripts/github-snapshot.mts,
 // so imports are relative and keep their .ts extension for Node.
 
-import { FIRST_YEAR, GITHUB_USERNAME, IGNORED_REPOS, TIME_ZONE } from "../../content/github.ts";
+import {
+  excludedExternalRepos,
+  FIRST_YEAR,
+  GITHUB_USERNAME,
+  IGNORED_REPOS,
+  prominentExternalRepos,
+  TIME_ZONE,
+} from "../../content/github.ts";
 import { projects } from "../../content/projects.ts";
 import { graphql } from "./client.ts";
 import type {
@@ -298,13 +305,32 @@ const toRepository = (repo: RawRepository): Repository => ({
   isPrivate: false,
 });
 
-const toProjectRepos = (repos: RawRepository[]) =>
-  repos.filter((repo) => projects.some((p) => p.repo === repo.name)).map(toRepository);
+const isProject = (repo: RawRepository) => projects.some((p) => p.repo === repo.name);
+const toProjectRepos = (repos: RawRepository[]) => repos.filter(isProject).map(toRepository);
+
+/** Position of a repository in a list of owner/name entries, or -1. */
+const indexOfRepo = (list: string[], repo: string) =>
+  list.findIndex((entry) => entry.toLowerCase() === repo.toLowerCase());
+
+/** `pullRequests` must be newest first; the sort keeps that order within a repository. */
+function groupPullRequests(pullRequests: PullRequest[]): GitHubData["pullRequests"] {
+  const rank = (pr: PullRequest) => {
+    const index = indexOfRepo(prominentExternalRepos, pr.repo);
+    return index === -1 ? prominentExternalRepos.length : index;
+  };
+  const external = pullRequests
+    .filter((pr) => !pr.isOwnRepo && indexOfRepo(excludedExternalRepos, pr.repo) === -1)
+    .sort((a, b) => rank(a) - rank(b));
+  return {
+    external: external.filter((pr) => pr.state !== "CLOSED"),
+    externalClosed: external.filter((pr) => pr.state === "CLOSED"),
+    own: pullRequests.filter((pr) => pr.isOwnRepo),
+  };
+}
 
 function toLanguages(repos: RawRepository[]): LanguageShare[] {
   const totals = new Map<string, { color: string | null; bytes: number }>();
   for (const repo of repos) {
-    if (repo.isFork || isIgnored(repo)) continue;
     for (const { size, node } of repo.languages.edges) {
       totals.set(node.name, { color: node.color, bytes: (totals.get(node.name)?.bytes ?? 0) + size });
     }
@@ -384,12 +410,9 @@ export async function fetchGitHubData(now = new Date()): Promise<GitHubData> {
     years: years
       .map((year): YearCalendar => ({ year, ...toCalendar(calendars[`y${year}`], publicDays) }))
       .reverse(),
-    pullRequests: {
-      external: recent.filter((pr) => !pr.isOwnRepo),
-      own: recent.filter((pr) => pr.isOwnRepo),
-    },
+    pullRequests: groupPullRequests(recent),
     projectRepos: toProjectRepos(repos),
-    languages: toLanguages(repos),
+    languages: toLanguages(repos.filter(isProject)),
     activity: toActivity(months, pullRequests, repos),
   };
   if (data.lastYear.total === 0 || !data.languages.length || !data.activity.length) {

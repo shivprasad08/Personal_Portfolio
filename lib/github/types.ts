@@ -72,11 +72,18 @@ export interface GitHubData {
   lastYear: ContributionCalendar;
   /** Newest first. */
   years: YearCalendar[];
-  /** Opened in the last 12 months, newest first. */
-  pullRequests: { external: PullRequest[]; own: PullRequest[] };
+  /** Opened in the last 12 months. */
+  pullRequests: {
+    /** Open and merged, most prominent repository first, then newest first. */
+    external: PullRequest[];
+    /** Same order. Hidden unless the visitor asks for them. */
+    externalClosed: PullRequest[];
+    /** Newest first. */
+    own: PullRequest[];
+  };
   /** The repositories named in content/projects.ts. */
   projectRepos: Repository[];
-  /** Largest first. */
+  /** Across the repositories in content/projects.ts, largest first. */
   languages: LanguageShare[];
   /** Newest first; months without activity are left out. */
   activity: MonthActivity[];

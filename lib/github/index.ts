@@ -2,7 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { FIRST_YEAR, IGNORED_REPOS, TIME_ZONE } from "@/content/github";
+import * as settings from "@/content/github";
 import { type Project, projects } from "@/content/projects";
 import snapshot from "@/data/github-snapshot.json";
 import { fetchGitHubData, fetchProjectRepos, findMissingProjects } from "./fetch";
@@ -11,7 +11,7 @@ import type { GitHubData, Repository } from "./types";
 const SIX_HOURS = 21_600;
 const TEN_MINUTES = 600;
 /** Raise this when the shape of GitHubData changes, so old cache entries aren't reused. */
-const CACHE_VERSION = "1";
+const CACHE_VERSION = "2";
 
 const isBuild = process.env.NEXT_PHASE === "phase-production-build";
 
@@ -21,7 +21,7 @@ const fetchCached = unstable_cache(
   [
     "github-data",
     CACHE_VERSION,
-    JSON.stringify([projects.map((p) => p.repo), FIRST_YEAR, IGNORED_REPOS, TIME_ZONE]),
+    JSON.stringify([projects.map((p) => p.repo), settings]),
   ],
   { revalidate: SIX_HOURS }
 );
