@@ -29,10 +29,11 @@ export interface Project {
   demoUrl?: string;
   /** Shown at the top of the pinned card. Made with `npm run capture:media`. */
   media?: ProjectMedia | ProjectIllustration;
-  /** Pull requests worth reading, linked from the showcase. */
+  /** Pull requests worth reading, linked from the showcase and the case study. */
   keyPullRequests?: { number: number; label: string }[];
   /** A number for the stats strip. The label says exactly what it counts. */
   stat?: { value: string; label: string };
+  /** Its page at /work/[slug], written in content/case-studies/[slug].mdx. */
   caseStudySlug?: string;
   featured: boolean;
   order: number;
@@ -55,6 +56,7 @@ export const projects: Project[] = [
     ],
     // README, "Testing": "About 1,940 tests run in CI on Linux, macOS and Windows".
     stat: { value: "~1,940", label: "Mini-Redis tests run in CI" },
+    caseStudySlug: "mini-redis",
     featured: true,
     order: 1,
   },
@@ -76,6 +78,7 @@ export const projects: Project[] = [
       height: 800,
       alt: "CodeGraph showing the pallets/click repository as a graph of 560 nodes, grouped by related files",
     },
+    caseStudySlug: "codegraph",
     featured: true,
     order: 2,
   },
@@ -103,6 +106,12 @@ export const projects: Project[] = [
         alt: "A Briefly chat answering a question about an uploaded PDF, with citations",
       },
     },
+    keyPullRequests: [
+      { number: 4, label: "PDF viewer with citation highlights" },
+      { number: 5, label: "Local reranker and token limits" },
+      { number: 6, label: "Deployment in 512 MB" },
+    ],
+    caseStudySlug: "briefly",
     featured: true,
     order: 3,
   },
@@ -122,6 +131,7 @@ export const projects: Project[] = [
       name: "code-editor",
       alt: "Architecture: editors in the browser sync through a Socket.IO room server. Code to run goes to a submit API, which queues it in Redis. A pool of workers takes jobs from the queue, runs them in Docker containers and publishes the output through Redis to the room server, which sends it to everyone in the room.",
     },
+    caseStudySlug: "collaborative-code-editor",
     featured: true,
     order: 4,
   },

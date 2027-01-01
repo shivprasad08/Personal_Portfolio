@@ -7,7 +7,19 @@ const FILES = (process.env.MEDIA_FILES ?? "").split(",");
 
 const CLASS_NAME = "aspect-[16/10] w-full rounded-md border border-border object-cover object-top";
 
-export default function ProjectMedia({ media }: { media: Media | ProjectIllustration }) {
+interface ProjectMediaProps {
+  media: Media | ProjectIllustration;
+  /** The widths it is shown at. By default those of a pinned card. */
+  sizes?: string;
+  /** For media at the top of a page. */
+  preload?: boolean;
+}
+
+export default function ProjectMedia({
+  media,
+  sizes = "(min-width: 1024px) 306px, (min-width: 768px) 382px, calc(100vw - 66px)",
+  preload = false,
+}: ProjectMediaProps) {
   if (media.type === "illustration") {
     return <CodeEditorArchitecture alt={media.alt} className={`bg-canvas ${CLASS_NAME}`} />;
   }
@@ -38,7 +50,8 @@ export default function ProjectMedia({ media }: { media: Media | ProjectIllustra
       width={width}
       height={height}
       alt={alt}
-      sizes="(min-width: 1024px) 306px, (min-width: 768px) 382px, calc(100vw - 66px)"
+      sizes={sizes}
+      preload={preload}
       className={CLASS_NAME}
     />
   );

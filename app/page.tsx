@@ -1,3 +1,4 @@
+import { HomePosition } from "@/components/case-study/ReturnToProjects";
 import Contact from "@/components/Contact";
 import ContributionActivity from "@/components/ContributionActivity";
 import ContributionGraph from "@/components/ContributionGraph";
@@ -36,6 +37,7 @@ export default async function Home() {
       id="overview"
       className="mx-auto grid max-w-page gap-8 px-4 py-8 md:grid-cols-[296px_minmax(0,1fr)] md:gap-6"
     >
+      <HomePosition />
       <Sidebar latestCommit={latestCommit} />
       <div className="min-w-0 space-y-8 md:space-y-12">
         {/* Not grouped with the README: the tabs stay on screen only as long as their parent does. */}

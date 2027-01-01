@@ -214,6 +214,58 @@ body:has(dialog[open], [aria-modal="true"]) .bottom-bar {
   }
 }
 
+/* Code from Shiki, which sets the colours (see lib/mdx/remark-case-study.mjs). */
+.code pre {
+  overflow-x: auto;
+  padding: 16px 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.code code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+
+.code .line {
+  display: inline-block;
+  width: 100%;
+  padding: 0 16px;
+}
+
+.code .marked {
+  background-color: var(--color-surface-hover);
+  box-shadow: inset 2px 0 var(--color-accent);
+}
+
+/* Mermaid diagrams in the illustration style of DESIGN.md. They name their colours through these variables. */
+.diagram {
+  --_text: var(--color-fg);
+  --_text-sec: var(--color-fg-muted);
+  --_text-muted: var(--color-fg-muted);
+  --_line: var(--color-fg-muted);
+  --_arrow: var(--color-fg-muted);
+  --_node-fill: var(--color-surface);
+  --_node-stroke: var(--color-fg-muted);
+  --_group-fill: transparent;
+  --_group-hdr: transparent;
+  --_inner-stroke: transparent;
+  --bg: var(--color-canvas);
+
+  text {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .edge,
+  .node > :not(text) {
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
 /* Card to case study: only the named media and title move (see lib/view-transitions.ts). */
 ::view-transition {
   pointer-events: none;

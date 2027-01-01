@@ -19,7 +19,7 @@ const SHOWCASE_REPO = "mini_redis";
 
 type ListedProject = ProjectWithRepo & { isLive: boolean };
 
-const caseStudyUrl = ({ caseStudySlug }: ListedProject) => caseStudySlug && `/projects/${caseStudySlug}`;
+const caseStudyUrl = ({ caseStudySlug }: ListedProject) => caseStudySlug && `/work/${caseStudySlug}`;
 
 function ProjectMeta({ project }: { project: ListedProject }) {
   const { title, demoUrl, isLive, github } = project;
