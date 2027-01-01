@@ -6,7 +6,7 @@ import Image from "next/image";
 
 export default function TechStack() {
   const skills = [
-    { name: "C++", slug: "C++ (CPlusPlus)", color: "00599C" },
+    { name: "C++", slug: "cplusplus", color: "00599C" },
     { name: "Python", slug: "Python", color: "3776AB" },
     { name: "JavaScript", slug: "JavaScript", color: "F7DF1E" },
     { name: "TypeScript", slug: "TypeScript", color: "3178C6" },

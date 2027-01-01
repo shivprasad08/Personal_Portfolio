@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://shivprasadportfolio.vercel.app/sitemap.xml
+Sitemap: https://shivprasadmahind.vercel.app/sitemap.xml

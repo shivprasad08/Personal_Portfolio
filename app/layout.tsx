@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 
-const BASE_URL = "https://shivprasadportfolio.vercel.app";
+const BASE_URL = "https://shivprasadmahind.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -96,10 +96,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-
-  verification: {
-    google: "YOUR_VERIFICATION_CODE_HERE",  // replaced from Search Console by user later if needed
-  },
 };
 
 export default function RootLayout({
@@ -117,7 +113,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Person",
               name: "Shivprasad Mahind",
-              url: "https://shivprasadportfolio.vercel.app",
+              url: "https://shivprasadmahind.vercel.app",
               image: "https://github.com/shivprasad08.png",
               sameAs: [
                 "https://github.com/shivprasad08",

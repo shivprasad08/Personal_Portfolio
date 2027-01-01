@@ -57,7 +57,7 @@ export async function GET() {
 
         {/* URL bottom right */}
         <div style={{ position: "absolute", bottom: "32px", right: "80px", color: "#484f58", fontSize: "16px" }}>
-          shivprasadportfolio.vercel.app
+          shivprasadmahind.vercel.app
         </div>
 
         {/* Green bottom bar */}
