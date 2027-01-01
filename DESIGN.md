@@ -23,11 +23,15 @@ Add these to the Tailwind theme as named colors/CSS variables.
 | `fg-muted` | `#8b949e` | Secondary text people need to read |
 | `fg-subtle` | `#6e7681` | Decorative/non-essential text ONLY |
 | `accent` | `#58a6ff` | Links |
-| `success` | `#3fb950` | ONLY for open/live/primary actions and the contribution graph |
+| `success` | `#3fb950` | ONLY for open/live/primary actions, the contribution graph and added lines in diff stats |
 | `success-emphasis` | `#238636` | ONLY for open/live/primary actions and the contribution graph |
 | `done` | `#8957e5` | Merged PRs (purple, as on GitHub; never green) |
-| `danger` | `#f85149` | |
+| `danger` | `#f85149` | Errors, closed PRs and deleted lines in diff stats |
 | `attention` | `#d29922` | |
+
+Diff stats: additions in `success`, deletions in `danger`, as on GitHub.
+
+State badges (merged, open, closed, live): a 15% tint of the state colour as background, border and icon in the state colour, label in `fg` so it stays readable on every tint. No solid fills.
 
 Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `#26a641`, `#39d353`.
 

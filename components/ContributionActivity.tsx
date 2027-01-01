@@ -118,7 +118,7 @@ const DiffBlocks = ({ additions, deletions }: { additions: number; deletions: nu
         <span key={`g-${i}`} className="w-1.5 h-1.5 bg-success"></span>
       ))}
       {[...Array(redCount)].map((_, i) => (
-        <span key={`r-${i}`} className="w-1.5 h-1.5 bg-danger/80"></span>
+        <span key={`r-${i}`} className="w-1.5 h-1.5 bg-danger"></span>
       ))}
       {[...Array(emptyCount)].map((_, i) => (
         <span key={`e-${i}`} className="w-1.5 h-1.5 bg-surface-hover border border-border/45"></span>
