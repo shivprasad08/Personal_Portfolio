@@ -28,7 +28,7 @@ export default function Toaster() {
     // Always in the page, as screen readers only announce changes inside an existing region.
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--bottom-bar)+16px)] z-50 flex justify-center"
+      className="pointer-events-none fixed inset-x-4 bottom-[calc(max(var(--bottom-bar),env(safe-area-inset-bottom))+16px)] z-50 flex justify-center"
     >
       {toast && (
         <p className="flex items-center gap-2 rounded-md border border-border bg-surface-hover px-4 py-3 text-sm text-fg">

@@ -30,7 +30,7 @@ export default function StickyAside({ label, className = "", children }: StickyA
   }, []);
 
   return (
-    <aside ref={ref} aria-label={label} className={`self-start ${fits ? "lg:sticky lg:top-[88px]" : ""} ${className}`}>
+    <aside ref={ref} aria-label={label} className={`min-w-0 self-start ${fits ? "lg:sticky lg:top-[88px]" : ""} ${className}`}>
       {children}
     </aside>
   );

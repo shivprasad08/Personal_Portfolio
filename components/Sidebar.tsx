@@ -6,6 +6,7 @@ import {
   MailIcon,
   MarkGithubIcon,
 } from "@primer/octicons-react";
+import BottomBarTrigger from "@/components/BottomBarTrigger";
 import CopyEmailButton from "@/components/CopyEmailButton";
 import LatestActivity from "@/components/LatestActivity";
 import StickyAside from "@/components/StickyAside";
@@ -59,7 +60,7 @@ export default function Sidebar({ latestCommit }: { latestCommit: Commit | null 
         <DotFillIcon size={16} className="mt-[2px] shrink-0 text-success" /> {profile.shortStatus}
       </p>
 
-      <div className="space-y-2">
+      <BottomBarTrigger className="space-y-2">
         <ButtonLink
           variant="primary"
           href={links.resume}
@@ -71,7 +72,7 @@ export default function Sidebar({ latestCommit }: { latestCommit: Commit | null 
           <DownloadIcon size={16} /> Download resume
         </ButtonLink>
         <CopyEmailButton source="sidebar" email={links.email} className="w-full" />
-      </div>
+      </BottomBarTrigger>
 
       <div className="space-y-2 text-sm text-fg">
         <p className="flex items-center gap-2">

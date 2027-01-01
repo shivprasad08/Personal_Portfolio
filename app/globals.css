@@ -73,12 +73,16 @@
     }
   }
 
-  /* Space the phone bottom bar takes up, including the safe area below it. */
   :root {
-    --bottom-bar: calc(60px + env(safe-area-inset-bottom));
+    --bottom-bar-height: calc(60px + env(safe-area-inset-bottom));
+    --bottom-bar: 0px; /* space the bar takes up now */
+  }
 
-    @media (width >= 768px) {
-      --bottom-bar: 0px;
+  /* While the phone bottom bar shows: see components/BottomBarTrigger.tsx. */
+  @media (width < 768px) {
+    html[data-bottom-bar],
+    html:not(:has([data-bottom-bar-trigger])) {
+      --bottom-bar: var(--bottom-bar-height);
     }
   }
 
@@ -104,6 +108,20 @@
   }
 }
 
+.bottom-bar {
+  visibility: hidden;
+  transform: translateY(100%);
+  transition:
+    transform 150ms ease-out,
+    visibility 150ms;
+}
+
+html[data-bottom-bar] .bottom-bar,
+html:not(:has([data-bottom-bar-trigger])) .bottom-bar {
+  visibility: visible;
+  transform: none;
+}
+
 /* Hides the bottom bar behind anything that takes over the screen. */
 body:has(dialog[open], [aria-modal="true"]) .bottom-bar {
   display: none;
@@ -114,6 +132,13 @@ body:has(dialog[open], [aria-modal="true"]) .bottom-bar {
 @media (prefers-reduced-motion: no-preference) and (width >= 768px) {
   html:not([data-entered]) .enter {
     animation: enter 200ms ease-out calc(var(--enter-order, 0) * 40ms) backwards;
+  }
+
+  /* The first pinned row is above the fold only on tall screens. */
+  @media (width >= 1024px) and (height >= 1200px) {
+    html:not([data-entered]) .enter-tall {
+      animation: enter 200ms ease-out calc(var(--enter-order, 0) * 40ms) backwards;
+    }
   }
 }
 

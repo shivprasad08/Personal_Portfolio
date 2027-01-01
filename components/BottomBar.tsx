@@ -7,12 +7,12 @@ import { trackClick } from "@/lib/analytics";
 const ITEM =
   "flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 text-xs text-fg transition-colors active:bg-surface-hover";
 
-/** The main actions within reach of the thumb, on phones only. `--bottom-bar` in globals.css is its height. */
+/** The main actions within reach of the thumb, on phones only. Shown by components/BottomBarTrigger.tsx. */
 export default function BottomBar() {
   return (
     <nav
       aria-label="Quick actions"
-      className="bottom-bar fixed inset-x-0 bottom-0 z-40 h-(--bottom-bar) border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="bottom-bar fixed inset-x-0 bottom-0 z-40 h-(--bottom-bar-height) border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid h-full grid-cols-3">
         <li>

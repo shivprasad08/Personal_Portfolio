@@ -50,6 +50,8 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 ## Layout & shape
 
 - Spacing scale only: 4, 8, 12, 16, 24, 32, 48, 64.
+- 32px between sections below 768px, 48px from there. 16px between a section heading's line and its content.
+- Section order: README, stats, Pinned, Experience, Education and certifications, Open source, Languages, contribution graph, Contribution activity, Contact.
 - Max content width 1012px (GitHub's).
 - Avatar: 240px in the sidebar, 96px beside the name on phones.
 - Two-column profile layout on desktop (sidebar 296px + main), single column under 768px.
@@ -87,6 +89,7 @@ One recipe, used nowhere else: opacity 0 to 1 and translateY 4px to 0, 200ms eas
 - Data visualisations and project demos may move to explain work.
 - They are paused until they are visible or the visitor interacts, and they stop off-screen.
 - At most 60 frames per second.
+- Raft diagram: labels sit outside the ring of nodes, so messages never cross them. Below 480px the nodes are smaller and terms are short ("leader · t1").
 - With `prefers-reduced-motion`, show a static frame with a caption instead.
 
 ## Illustration
@@ -105,7 +108,8 @@ One style for illustrations, project marks and the site mark, all drawn as SVG:
 
 - Primary (green) buttons are for the resume only.
 - Phones (<768px) have a bottom bar: Resume, Copy email, Projects. 44px touch targets or larger, 12px labels under the icons, `env(safe-area-inset-bottom)` respected.
-- The bar hides while a menu or dialog is open. The page has bottom padding, so the bar never covers content.
+- The bar never repeats buttons on screen: it slides up (150ms) once the sidebar's resume and email buttons have scrolled away, and back down when they return. The header's Resume button shows from 768px only.
+- The bar hides while a menu or dialog is open. The page has bottom padding while the bar shows, so it never covers content.
 
 ## Analytics
 

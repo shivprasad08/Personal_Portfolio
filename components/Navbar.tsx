@@ -19,7 +19,7 @@ export default function Navbar() {
             download={profile.resumeFileName}
             prefetch={false}
             // 44px to touch, 36px to see.
-            className="relative after:absolute after:inset-x-0 after:-inset-y-1"
+            className="relative max-md:hidden after:absolute after:inset-x-0 after:-inset-y-1"
             {...trackClick("resume_download", { source: "nav" })}
           >
             <DownloadIcon size={16} /> Resume
