@@ -142,6 +142,29 @@ describe("raft-sim", () => {
     }
   });
 
+  it("keeps what a stopped node had committed, and forgets it on restart", () => {
+    const c = createDemoCluster();
+    const { id } = findLeader(c)!;
+    const stopped = killNode(c, id);
+    expect(stopped.nodes[id].commit).toBe(c.nodes[id].commit);
+    expect(restartNode(stopped, id).nodes[id].commit).toBe(0);
+  });
+
+  it("records the last three milestones, newest first", () => {
+    const start = createDemoCluster();
+    const term = findLeader(start)!.term;
+    expect(start.events.map((e) => e.text)).toEqual(["k3 committed on 3/5", "k2 committed on 3/5", "k1 committed on 3/5"]);
+    const first = findLeader(start)!.id;
+    const c = run(killNode(run(writeKey(start), 1500), first), 40_000);
+    expect(c.events.map((e) => e.text)).toEqual([
+      `n${findLeader(c)!.id + 1} elected leader`,
+      `n${first + 1} stopped`,
+      "k4 committed on 3/5",
+    ]);
+    expect(c.events[2].term).toBe(term);
+    expect(c.events[0].term).toBe(findLeader(c)!.term);
+  });
+
   it("starts the demo with a leader and three committed keys", () => {
     const c = createDemoCluster();
     expect(findLeader(c)).toBeDefined();

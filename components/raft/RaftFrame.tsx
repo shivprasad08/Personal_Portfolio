@@ -1,10 +1,12 @@
 import type { ReactNode, Ref } from "react";
+import type { LogEvent } from "@/lib/raft-sim";
 
 interface RaftFrameProps {
   ref?: Ref<HTMLDivElement>;
   diagram: ReactNode;
   caption: ReactNode;
   controls: ReactNode;
+  events: LogEvent[];
 }
 
 const KEY = [
@@ -14,7 +16,7 @@ const KEY = [
 ];
 
 /** Layout shared by the static first frame and the simulation, so that swapping them moves nothing. */
-export default function RaftFrame({ ref, diagram, caption, controls }: RaftFrameProps) {
+export default function RaftFrame({ ref, diagram, caption, controls, events }: RaftFrameProps) {
   return (
     <div ref={ref} className="space-y-3">
       {diagram}
@@ -25,8 +27,15 @@ export default function RaftFrame({ ref, diagram, caption, controls }: RaftFrame
           </li>
         ))}
       </ul>
-      {/* Room for three lines, as captions differ in length. */}
-      <div className="h-16 text-center text-sm text-fg">{caption}</div>
+      {/* Always room for two lines of caption and three events, so that the controls never move. */}
+      <div className="min-h-[42px] text-center text-sm text-fg">{caption}</div>
+      <ol aria-label="Last events" className="h-[54px] text-center text-xs text-fg-muted">
+        {events.map(({ id, term, text }) => (
+          <li key={id}>
+            term {term} · {text}
+          </li>
+        ))}
+      </ol>
       {controls}
     </div>
   );

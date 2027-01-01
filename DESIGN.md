@@ -53,7 +53,7 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 - Avatar: 240px in the sidebar, 96px beside the name on phones.
 - Two-column profile layout on desktop (sidebar 296px + main), single column under 768px.
 - Borders 1px everywhere; radius 6px (cards), 2em (pills).
-- Shape exceptions: avatars are fully round; contribution-graph cells use a 2px radius. Everything else stays 6px or pill.
+- Shape exceptions: avatars are fully round; contribution-graph and Raft log cells use a 2px radius; label backdrops in the Raft diagram use 4px. Everything else stays 6px or pill.
 - No shadows, no glows, no gradients, no blur.
 
 ## Motion

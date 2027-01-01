@@ -12,7 +12,7 @@ import {
   writeKey,
 } from "@/lib/raft-sim";
 import RaftControls from "./RaftControls";
-import RaftDiagram, { messageTransform } from "./RaftDiagram";
+import RaftDiagram, { messageTransform, shownMessages } from "./RaftDiagram";
 import RaftFrame from "./RaftFrame";
 
 /** Caps fast displays at 60 frames per second. */
@@ -55,7 +55,7 @@ export default function RaftSim() {
       // Nothing happened, so only move the messages. This skips React between events.
       live.current = next;
       const marks = frame.current?.querySelector("[data-messages]")?.children ?? [];
-      next.messages.forEach((message, i) => marks[i]?.setAttribute("transform", messageTransform(message, next.now)));
+      shownMessages(next).forEach((message, i) => marks[i]?.setAttribute("transform", messageTransform(message, next.now)));
     });
     return () => cancelAnimationFrame(request);
   }, [running]);
@@ -73,6 +73,7 @@ export default function RaftSim() {
     <RaftFrame
       ref={frame}
       diagram={<RaftDiagram cluster={cluster} />}
+      events={cluster.events}
       caption={<p aria-live="polite">{cluster.caption}</p>}
       controls={
         <RaftControls

@@ -10,6 +10,8 @@ const HEARTBEAT_MS = 1000;
 const ELECTION_MS = [1500, 3000] as const;
 const DELIVERY_MS = [300, 450] as const;
 
+const EVENTS_KEPT = 3;
+
 export type Role = "follower" | "candidate" | "leader";
 
 export interface Entry {
@@ -52,6 +54,12 @@ export type Message = Body & {
   arrivesAt: number;
 };
 
+export interface LogEvent {
+  id: number;
+  term: number;
+  text: string;
+}
+
 export interface Cluster {
   now: number;
   random: number;
@@ -61,12 +69,18 @@ export interface Cluster {
   messages: Message[];
   /** What happened last, in plain language. */
   caption: string;
+  /** The last few milestones, newest first. */
+  events: LogEvent[];
 }
 
 export const nodeName = (id: number) => `n${id + 1}`;
 const others = (id: number) => Array.from({ length: NODE_COUNT }, (_, i) => i).filter((i) => i !== id);
 
 // ---------- Helpers that change the working copy ----------
+
+function record(c: Cluster, term: number, text: string) {
+  c.events = [{ id: c.nextId++, term, text }, ...c.events].slice(0, EVENTS_KEPT);
+}
 
 /** Next random number in [min, max], using mulberry32. */
 function random(c: Cluster, [min, max]: readonly [number, number]) {
@@ -130,6 +144,7 @@ function becomeLeader(c: Cluster, node: Node) {
   node.log.push({ term: node.term, key: null });
   broadcastEntries(c, node);
   c.caption = `${nodeName(node.id)} timed out → candidate for term ${node.term} → won ${node.votes.length}/${NODE_COUNT} votes → leader.`;
+  record(c, node.term, `${nodeName(node.id)} elected leader`);
 }
 
 /** Commits what a majority stores. Only entries of the leader's own term count (Raft paper, 5.4.2). */
@@ -141,7 +156,9 @@ function advanceCommit(c: Cluster, leader: Node) {
     const keys = leader.log.slice(leader.commit, size).flatMap((entry) => entry.key ?? []);
     leader.commit = size;
     if (keys.length > 0) {
-      c.caption = `${keys.join(", ")} stored on ${stored}/${NODE_COUNT} nodes → majority → committed.`;
+      const names = keys.length === 1 ? keys[0] : `${keys[0]}–${keys.at(-1)}`;
+      c.caption = `${names} stored on ${stored}/${NODE_COUNT} nodes → majority → committed.`;
+      record(c, leader.term, `${names} committed on ${stored}/${NODE_COUNT}`);
     }
     return;
   }
@@ -227,6 +244,7 @@ export function createCluster(seed: number): Cluster {
       match: [],
     })),
     caption: "Five followers, no leader yet. The first to time out asks for votes.",
+    events: [],
   };
   for (const node of c.nodes) resetTimeout(c, node);
   return c;
@@ -275,19 +293,20 @@ export function writeKey(cluster: Cluster): Cluster {
   return c;
 }
 
-/** Stops a node. It keeps its term, vote and log, and loses everything else. */
+/** Stops a node. What it keeps in memory is lost when it restarts. */
 export function killNode(cluster: Cluster, id: number): Cluster {
   const c = structuredClone(cluster);
   const node = c.nodes[id];
   if (!node.alive) return cluster;
   const wasLeader = node.role === "leader";
-  Object.assign(node, { alive: false, role: "follower", votes: [], commit: 0, next: [], match: [] });
+  Object.assign(node, { alive: false, role: "follower", votes: [] });
   const left = c.nodes.filter((n) => n.alive).length;
   const effect =
     left < MAJORITY
-      ? `Only ${left} of ${NODE_COUNT} nodes are left: no majority, so no leader and no writes.`
+      ? `${left} of ${NODE_COUNT} nodes left: no majority, so no leader and no writes.`
       : "The others wait for a heartbeat that won't come.";
   c.caption = `${nodeName(id)}${wasLeader ? ", the leader," : ""} stopped. ${effect}`;
+  record(c, node.term, `${nodeName(id)} stopped`);
   return c;
 }
 
@@ -296,9 +315,14 @@ export function restartNode(cluster: Cluster, id: number): Cluster {
   const c = structuredClone(cluster);
   const node = c.nodes[id];
   if (node.alive) return cluster;
-  node.alive = true;
+  Object.assign(node, { alive: true, commit: 0, next: [], match: [] });
   resetTimeout(c, node);
-  c.caption = `${nodeName(id)} restarted as a follower. The leader sends it the entries it missed.`;
+  const alive = c.nodes.filter((n) => n.alive).length;
+  let effect = "The leader sends it the entries it missed.";
+  if (alive < MAJORITY) effect = `${alive} of ${NODE_COUNT} nodes up: still no majority.`;
+  else if (!findLeader(c)) effect = "A majority is up, so a leader can be elected.";
+  c.caption = `${nodeName(id)} restarted as a follower. ${effect}`;
+  record(c, node.term, `${nodeName(id)} restarted`);
   return c;
 }
 

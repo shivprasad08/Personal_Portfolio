@@ -20,7 +20,7 @@ export default function MiniRedisShowcase({ project }: { project: ProjectWithRep
         <RepoIcon size={16} className="shrink-0 text-fg-muted" />
         <Link href={github.url}>{title}</Link>
       </h3>
-      <div className="mt-3 grid gap-6 lg:grid-cols-[2fr_3fr]">
+      <div className="mt-3 grid gap-6 lg:grid-cols-[2fr_3fr] lg:gap-4">
         <div className="min-w-0 lg:order-last">
           <LazyRaftSim>
             <RaftFrame
@@ -29,11 +29,11 @@ export default function MiniRedisShowcase({ project }: { project: ProjectWithRep
                 <>
                   <p className="motion-reduce:hidden">{firstFrame.caption}</p>
                   <p className="hidden motion-reduce:block">
-                    The leader (green ring) copies every write to its followers. An entry is committed once three of
-                    the five nodes store it.
+                    The leader (green ring) copies each write to the others. It is committed once 3 of 5 store it.
                   </p>
                 </>
               }
+              events={firstFrame.events}
               controls={
                 <div className="motion-reduce:hidden">
                   <RaftControls playing hasLeader hasStopped={false} />
