@@ -1,0 +1,74 @@
+# DESIGN.md
+
+Design spec for the portfolio redesign. Every later phase must follow it.
+
+## Direction
+
+The site is a polished, curated GitHub profile. One design language: GitHub Primer (dark). No gimmicks.
+
+Reference test for every element: "Would GitHub, Linear or Stripe ship this?"
+
+## Tokens
+
+Add these to the Tailwind theme as named colors/CSS variables.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `canvas` | `#0d1117` | |
+| `surface` | `#161b22` | |
+| `surface-hover` | `#1c2128` | |
+| `border` | `#30363d` | |
+| `border-muted` | `#21262d` | |
+| `fg` | `#e6edf3` | |
+| `fg-muted` | `#8b949e` | |
+| `fg-subtle` | `#6e7681` | |
+| `accent` | `#58a6ff` | Links |
+| `success` | `#3fb950` | ONLY for merged/live/contribution graph/primary button |
+| `success-emphasis` | `#238636` | ONLY for merged/live/contribution graph/primary button |
+| `done` | `#8957e5` | Merged PR |
+| `danger` | `#f85149` | |
+| `attention` | `#d29922` | |
+
+Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `#26a641`, `#39d353`.
+
+## Typography
+
+- Sans: "Mona Sans" (via `next/font`, fallback: `-apple-system, "Segoe UI", system-ui`).
+- Mono: `ui-monospace, "SF Mono", "JetBrains Mono"`.
+- Scale only: 12 / 14 / 16 / 20 / 32 px.
+- Weights only: 400, 600.
+- Body line-height 1.5.
+- Mono only for metadata: dates, commit hashes, diff stats, repo paths, topic pills.
+
+## Layout & shape
+
+- Spacing scale only: 4, 8, 12, 16, 24, 32, 48, 64.
+- Max content width 1012px (GitHub's).
+- Two-column profile layout on desktop (sidebar 296px + main), single column under 768px.
+- Borders 1px everywhere; radius 6px (cards), 2em (pills).
+- No shadows, no glows, no gradients, no blur.
+
+## Motion
+
+- Only 150ms color/background transitions on hover/focus.
+- No entrance animations, no parallax, no typewriter.
+- Respect `prefers-reduced-motion`.
+
+## Banned
+
+- Pong hero
+- Pixel/arcade fonts
+- Typewriter text
+- Terminal-styled UI (fake shell prompts, "node send.js")
+- Particle/aurora/meteor backgrounds
+- Spotlight/glow/tilt cards
+- Gradient text
+- Icon grids for tech stack
+- Streak counters
+- Emoji in headings
+
+## Content rules
+
+- Never invent metrics, dates, stars, or claims. If a value is unknown, use a clearly marked TODO in content files, never in rendered UI.
+- The Deloitte internship is described ONLY as Icertis CLM configuration and API integration work.
+- Don't list Linux, Spark, or Hadoop as skills.
