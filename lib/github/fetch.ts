@@ -13,6 +13,7 @@ import {
 import { projects } from "../../content/projects.ts";
 import { graphql } from "./client.ts";
 import type {
+  Commit,
   ContributionCalendar,
   ContributionLevel,
   GitHubData,
@@ -182,9 +183,10 @@ async function fetchPullRequests() {
 async function fetchCalendars(years: number[]) {
   const selection = "contributionCalendar { weeks { contributionDays { date contributionCount contributionLevel } } }";
   const { user } = await graphql<{
-    user: { createdAt: string; lastYear: RawCalendar } & Record<`y${number}`, RawCalendar>;
+    user: { id: string; createdAt: string; lastYear: RawCalendar } & Record<`y${number}`, RawCalendar>;
   }>(`{
     user(login: "${GITHUB_USERNAME}") {
+      id
       createdAt
       lastYear: contributionsCollection { ${selection} }
       ${years
@@ -193,6 +195,46 @@ async function fetchCalendars(years: number[]) {
     }
   }`);
   return user;
+}
+
+/** My newest public commit, looked up in the repositories pushed to most recently. */
+async function fetchLatestCommit(authorId: string): Promise<Commit | null> {
+  interface RawCommit {
+    messageHeadline: string;
+    url: string;
+    committedDate: string;
+  }
+  const { user } = await graphql<{
+    user: {
+      repositories: {
+        nodes: (RepoRef & { defaultBranchRef: { target: { history?: { nodes: RawCommit[] } } } | null })[];
+      };
+    };
+  }>(`{
+    user(login: "${GITHUB_USERNAME}") {
+      repositories(first: 20, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false, orderBy: { field: PUSHED_AT, direction: DESC }) {
+        nodes {
+          ${REPO_REF}
+          defaultBranchRef { target { ... on Commit {
+            history(first: 1, author: { id: "${authorId}" }) { nodes { messageHeadline url committedDate } }
+          } } }
+        }
+      }
+    }
+  }`);
+  return (
+    user.repositories.nodes
+      .filter((repo) => isPublic(repo) && !isIgnored(repo))
+      .flatMap((repo) =>
+        (repo.defaultBranchRef?.target.history?.nodes ?? []).map((commit) => ({
+          repo: repo.name,
+          message: commit.messageHeadline,
+          url: commit.url,
+          committedAt: commit.committedDate,
+        }))
+      )
+      .sort((a, b) => Date.parse(b.committedAt) - Date.parse(a.committedAt))[0] ?? null
+  );
 }
 
 /** Every contribution of one year, month by month. */
@@ -400,6 +442,8 @@ export async function fetchGitHubData(now = new Date()): Promise<GitHubData> {
     fetchPullRequests(),
   ]);
 
+  const latestCommit = await fetchLatestCommit(calendars.id);
+
   const months = monthsByYear.flat();
   const publicDays = countPublicDays(months, calendars.createdAt);
   const lastYear = toCalendar(calendars.lastYear, publicDays);
@@ -407,6 +451,7 @@ export async function fetchGitHubData(now = new Date()): Promise<GitHubData> {
 
   const data: GitHubData = {
     fetchedAt: now.toISOString(),
+    latestCommit,
     lastYear,
     years: years
       .map((year): YearCalendar => ({ year, ...toCalendar(calendars[`y${year}`], publicDays) }))

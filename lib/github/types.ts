@@ -68,8 +68,19 @@ export interface MonthActivity {
   reposCreated: { repo: string; url: string; createdAt: string; language: Language | null }[];
 }
 
+/** A commit on the default branch of one of my repositories. */
+export interface Commit {
+  /** Repository name without the owner. */
+  repo: string;
+  /** First line of the message. */
+  message: string;
+  url: string;
+  committedAt: string;
+}
+
 export interface GitHubData {
   fetchedAt: string;
+  latestCommit: Commit | null;
   /** Rolling last 12 months. */
   lastYear: ContributionCalendar;
   /** Newest first. */

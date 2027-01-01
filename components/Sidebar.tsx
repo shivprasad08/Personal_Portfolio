@@ -2,24 +2,26 @@ import Image from "next/image";
 import {
   DotFillIcon,
   DownloadIcon,
-  LinkIcon,
   LocationIcon,
   MailIcon,
   MarkGithubIcon,
 } from "@primer/octicons-react";
 import CopyEmailButton from "@/components/CopyEmailButton";
+import LatestActivity from "@/components/LatestActivity";
 import StickyAside from "@/components/StickyAside";
+import { KaggleIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { ButtonLink } from "@/components/ui/Button";
 import Link from "@/components/ui/Link";
 import { profile } from "@/content/profile";
+import type { Commit } from "@/lib/github/types";
 
 const { links } = profile;
 
 const META_LINKS = [
-  { label: links.email, href: `mailto:${links.email}`, Icon: MailIcon },
-  { label: "LinkedIn", href: links.linkedin, Icon: LinkIcon },
-  { label: "GitHub", href: links.github, Icon: MarkGithubIcon },
-  { label: "Kaggle", href: links.kaggle, Icon: LinkIcon },
+  { name: "Email", label: links.email, href: `mailto:${links.email}`, Icon: MailIcon },
+  { name: "LinkedIn", label: "LinkedIn", href: links.linkedin, Icon: LinkedInIcon },
+  { name: "GitHub", label: "GitHub", href: links.github, Icon: MarkGithubIcon },
+  { name: "Kaggle", label: "Kaggle", href: links.kaggle, Icon: KaggleIcon },
 ];
 
 // Hidden until every detail is known; see the TODOs in content/profile.ts.
@@ -27,7 +29,7 @@ const research = profile.research.flatMap(({ title, venue, status, link }) =>
   title && venue && status && link ? [{ title, venue, status, link }] : []
 );
 
-export default function Sidebar() {
+export default function Sidebar({ latestCommit }: { latestCommit: Commit | null }) {
   return (
     <StickyAside label="Profile" className="space-y-4">
       <div className="flex items-center gap-4 md:block">
@@ -69,19 +71,28 @@ export default function Sidebar() {
         <CopyEmailButton email={links.email} className="w-full" />
       </div>
 
-      <ul className="space-y-2 text-sm text-fg">
-        <li className="flex items-center gap-2">
+      <div className="space-y-2 text-sm text-fg">
+        <p className="flex items-center gap-2">
           <LocationIcon size={16} className="shrink-0 text-fg-muted" /> {profile.location}
-        </li>
-        {META_LINKS.map(({ label, href, Icon }) => (
-          <li key={href} className="flex items-center gap-2">
-            <Icon size={16} className="shrink-0 text-fg-muted" />
-            <Link href={href} className="min-w-0 break-words">
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+        </p>
+        {/* A row of icon buttons on phones, a list from 768px up. */}
+        <ul className="flex gap-2 md:block md:space-y-2">
+          {META_LINKS.map(({ name, label, href, Icon }) => (
+            <li key={name}>
+              <Link
+                href={href}
+                title={name}
+                className="flex h-12 w-12 items-center justify-center gap-2 rounded-md border border-border bg-surface md:h-auto md:w-auto md:justify-start md:border-0 md:bg-transparent"
+              >
+                <Icon size={16} className="shrink-0 text-fg-muted" />
+                <span className="sr-only min-w-0 break-words md:not-sr-only">{label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {latestCommit && <LatestActivity commit={latestCommit} />}
 
       {research.length > 0 && (
         <section aria-label="Research" className="border-t border-border pt-4">

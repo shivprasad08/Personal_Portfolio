@@ -1,5 +1,6 @@
-import { DotFillIcon, LinkIcon, MarkGithubIcon } from "@primer/octicons-react";
+import { DotFillIcon, MarkGithubIcon } from "@primer/octicons-react";
 import CopyEmailButton from "@/components/CopyEmailButton";
+import { LinkedInIcon } from "@/components/ui/BrandIcons";
 import Link from "@/components/ui/Link";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { profile } from "@/content/profile";
@@ -17,7 +18,7 @@ export default function Contact() {
       </div>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg-muted">
         <li className="flex items-center gap-2">
-          <LinkIcon size={16} /> <Link href={profile.links.linkedin}>LinkedIn</Link>
+          <LinkedInIcon size={16} /> <Link href={profile.links.linkedin}>LinkedIn</Link>
         </li>
         <li className="flex items-center gap-2">
           <MarkGithubIcon size={16} /> <Link href={profile.links.github}>GitHub</Link>

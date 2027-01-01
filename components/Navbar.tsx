@@ -6,7 +6,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 h-16 border-b border-border bg-surface">
       <nav aria-label="Main" className="mx-auto flex h-full max-w-page items-center justify-between px-4">
-        <Link href="/" aria-label={`${profile.name}, home`} className="py-2 text-lg font-semibold text-fg">
+        <Link href="/" aria-label={`S. (${profile.name}, home)`} className="py-2 text-lg font-semibold text-fg">
           S.
         </Link>
         <div className="flex items-center gap-2 text-fg">

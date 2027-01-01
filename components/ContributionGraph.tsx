@@ -105,7 +105,7 @@ export default function ContributionGraph({ lastYear, years }: ContributionGraph
                 {cells.map((day, i) => (
                   <span
                     key={i}
-                    className={`h-[10px] w-[10px] rounded-cell ${day ? LEVEL_COLORS[day.level] : ""}`}
+                    className={`h-[10px] w-[10px] rounded-cell ${day ? `${LEVEL_COLORS[day.level]} hover:outline-1 hover:outline-fg` : ""}`}
                     {...(day &&
                       day.time <= today && {
                         "data-tooltip-id": "contribution-tooltip",

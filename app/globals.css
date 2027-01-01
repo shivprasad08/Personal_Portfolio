@@ -61,7 +61,11 @@
 @layer base {
   html {
     color-scheme: dark;
-    scroll-padding-top: 80px; /* sticky header plus 16px */
+    scroll-padding-top: 128px; /* sticky header and tabs plus 16px */
+
+    @media (width >= 768px) {
+      scroll-padding-top: 80px; /* sticky header plus 16px */
+    }
   }
 
   body {

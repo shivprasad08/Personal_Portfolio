@@ -1,6 +1,16 @@
 // Single source of truth for projects. Stars, languages and dates come from GitHub.
 // Every summary and highlight is taken from the project's README or code.
 
+export interface ProjectMedia {
+  type: "image" | "video";
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  /** Videos only: shown until it is played. */
+  poster?: string;
+}
+
 export interface Project {
   /** Exact repository name under the GitHub account; the build fails if it isn't public. */
   repo: string;
@@ -8,6 +18,12 @@ export interface Project {
   summary: string;
   highlights: string[];
   demoUrl?: string;
+  /** Shown at the top of the pinned card. Made with `npm run capture:media`. */
+  media?: ProjectMedia;
+  /** Pull requests worth reading, linked from the showcase. */
+  keyPullRequests?: { number: number; label: string }[];
+  /** A number for the stats strip. The label says exactly what it counts. */
+  stat?: { value: string; label: string };
   caseStudySlug?: string;
   featured: boolean;
   order: number;
@@ -24,6 +40,12 @@ export const projects: Project[] = [
       "Raft election cut stress runs with a linearizability violation from 7 of 30 to 0 of 30.",
       "About 1,940 tests run in CI on Linux, macOS and Windows.",
     ],
+    keyPullRequests: [
+      { number: 38, label: "Raft snapshots" },
+      { number: 34, label: "Linearizable reads" },
+    ],
+    // README, "Testing": "About 1,940 tests run in CI on Linux, macOS and Windows".
+    stat: { value: "~1,940", label: "Mini-Redis tests run in CI" },
     featured: true,
     order: 1,
   },
@@ -38,6 +60,13 @@ export const projects: Project[] = [
       "Maps a pull request's changed lines to functions and traces their callers to score its risk.",
     ],
     demoUrl: "https://code-graph-ashy.vercel.app",
+    media: {
+      type: "image",
+      src: "/media/codegraph.webp",
+      width: 1280,
+      height: 800,
+      alt: "CodeGraph showing the pallets/click repository as a graph of 560 nodes, grouped by related files",
+    },
     featured: true,
     order: 2,
   },

@@ -9,16 +9,26 @@ import ProfileTabs from "@/components/ProfileTabs";
 import Projects from "@/components/Projects";
 import Readme from "@/components/Readme";
 import Sidebar from "@/components/Sidebar";
+import Stats from "@/components/Stats";
+import { getLiveDemos } from "@/lib/demos";
 import { getGitHubData, getProjects } from "@/lib/github";
 
 // Six hours. Must be a literal, as Next.js reads it without running the code.
 export const revalidate = 21600;
 
 export default async function Home() {
-  const [projects, { lastYear, years, languages, activity, pullRequests }] = await Promise.all([
-    getProjects(),
-    getGitHubData(),
-  ]);
+  const [allProjects, liveDemos, github] = await Promise.all([getProjects(), getLiveDemos(), getGitHubData()]);
+  const { latestCommit, lastYear, years, languages, activity, pullRequests } = github;
+  const projects = allProjects.map((project) => ({
+    ...project,
+    isLive: project.demoUrl !== undefined && liveDemos.includes(project.demoUrl),
+  }));
+  const stats = [
+    { value: lastYear.total, label: "contributions in the last year" },
+    ...projects.flatMap((project) => project.stat ?? []),
+    { value: pullRequests.external.length, label: "open-source pull requests" },
+    { value: liveDemos.length, label: liveDemos.length === 1 ? "live demo" : "live demos" },
+  ];
   const topics = [...new Set(projects.flatMap((project) => project.github.topics))];
 
   return (
@@ -26,11 +36,13 @@ export default async function Home() {
       id="overview"
       className="mx-auto grid max-w-page gap-8 px-4 py-8 md:grid-cols-[296px_minmax(0,1fr)] md:gap-6"
     >
-      <Sidebar />
+      <Sidebar latestCommit={latestCommit} />
       <div className="min-w-0 space-y-12">
-        <div className="space-y-6">
-          <ProfileTabs projectCount={projects.length} contributionCount={lastYear.total} />
+        {/* Not grouped with the README: the tabs stay on screen only as long as their parent does. */}
+        <ProfileTabs projectCount={projects.length} contributionCount={lastYear.total} />
+        <div className="-mt-6 space-y-4">
           <Readme />
+          <Stats items={stats} />
         </div>
         <Experience />
         <Education />

@@ -1,4 +1,4 @@
-import LanguageDot from "@/components/ui/LanguageDot";
+import LanguageBar from "@/components/LanguageBar";
 import Pill from "@/components/ui/Pill";
 import SectionHeading from "@/components/ui/SectionHeading";
 import type { LanguageShare } from "@/lib/github/types";
@@ -19,23 +19,7 @@ export default function Languages({ languages, topics }: LanguagesProps) {
   return (
     <section id="languages" aria-label="Languages and topics">
       <SectionHeading>{topics.length > 0 ? "Languages & topics" : "Languages"}</SectionHeading>
-      <div aria-hidden className="flex h-2 gap-[2px] overflow-hidden rounded-pill">
-        {shown.map(({ name, color, percent }) => (
-          <span
-            key={name}
-            className="bg-fg-subtle"
-            style={{ width: `${percent}%`, backgroundColor: color ?? undefined }}
-          />
-        ))}
-      </div>
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg">
-        {shown.map((language) => (
-          <li key={language.name} className="flex items-center gap-1">
-            <LanguageDot language={language} />
-            <span className="text-fg-muted">{language.percent.toFixed(1)}%</span>
-          </li>
-        ))}
-      </ul>
+      <LanguageBar languages={shown} />
       {topics.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-2">
           {topics.map((topic) => (

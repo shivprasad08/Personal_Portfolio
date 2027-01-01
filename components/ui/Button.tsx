@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import NextLink from "next/link";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition-colors cursor-pointer aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
 
 const VARIANTS = {
   default: "border-border bg-surface text-fg hover:bg-surface-hover",

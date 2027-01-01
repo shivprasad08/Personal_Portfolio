@@ -19,7 +19,10 @@ function findStrings(value: unknown): string[] {
 const strings = findStrings([profile, projects, certificates]);
 const urls = new Set([
   ...strings.flatMap((text) => text.match(/https?:\/\/[^\s"')]+/g) ?? []),
-  ...projects.map((project) => `${profile.links.github}/${project.repo}`),
+  ...projects.flatMap(({ repo, keyPullRequests = [] }) => [
+    `${profile.links.github}/${repo}`,
+    ...keyPullRequests.map(({ number }) => `${profile.links.github}/${repo}/pull/${number}`),
+  ]),
 ]);
 const files = new Set(strings.filter((text) => /^\/[^/]/.test(text)));
 

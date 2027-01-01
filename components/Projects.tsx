@@ -1,4 +1,6 @@
 import { RepoIcon, StarIcon } from "@primer/octicons-react";
+import MiniRedisShowcase from "@/components/MiniRedisShowcase";
+import ProjectMedia from "@/components/ProjectMedia";
 import Box from "@/components/ui/Box";
 import { buttonClasses } from "@/components/ui/Button";
 import LanguageDot from "@/components/ui/LanguageDot";
@@ -8,16 +10,19 @@ import { profile } from "@/content/profile";
 import { formatDate } from "@/lib/format";
 import type { ProjectWithRepo } from "@/lib/github";
 
-function ProjectName({ title, github }: ProjectWithRepo) {
-  return (
-    <h3 className="flex items-center gap-2 text-sm font-semibold">
-      <RepoIcon size={16} className="shrink-0 text-fg-muted" />
-      <Link href={github.url}>{title}</Link>
-    </h3>
-  );
-}
+/** This project gets the full-width showcase instead of a card. */
+const SHOWCASE_REPO = "mini_redis";
 
-function ProjectMeta({ title, demoUrl, caseStudySlug, github }: ProjectWithRepo) {
+type ListedProject = ProjectWithRepo & { isLive: boolean };
+
+const caseStudyUrl = ({ caseStudySlug }: ListedProject) => caseStudySlug && `/projects/${caseStudySlug}`;
+
+function ProjectMeta({ project }: { project: ListedProject }) {
+  const { title, demoUrl, isLive, github } = project;
+  const caseStudy = caseStudyUrl(project);
+  // Above the link that covers a pinned card.
+  const linkClass = "relative inline-flex items-center gap-1";
+
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">
       {github.primaryLanguage && <LanguageDot language={github.primaryLanguage} />}
@@ -26,27 +31,62 @@ function ProjectMeta({ title, demoUrl, caseStudySlug, github }: ProjectWithRepo)
           <StarIcon size={12} aria-label="Stars" /> {github.stars}
         </span>
       )}
-      {github.pushedAt && (
-        <span className="whitespace-nowrap">
-          Updated {formatDate(github.pushedAt)}
-        </span>
-      )}
+      {github.pushedAt && <span className="whitespace-nowrap">Updated {formatDate(github.pushedAt)}</span>}
       {demoUrl && (
-        <Link href={demoUrl} aria-label={`${title} demo`}>
-          Demo
+        <Link
+          href={demoUrl}
+          muted={!isLive}
+          aria-label={`${title} ${isLive ? "live demo" : "demo"}`}
+          className={linkClass}
+        >
+          <span className={`h-2 w-2 rounded-pill ${isLive ? "bg-success" : "bg-fg-subtle"}`} />
+          {isLive ? "Live" : "Demo"}
         </Link>
       )}
-      {caseStudySlug && (
-        <Link href={`/projects/${caseStudySlug}`} aria-label={`${title} case study`}>
-          Case study
-        </Link>
+      {caseStudy && (
+        <>
+          <Link href={github.url} aria-label={`${title} code`} className={linkClass}>
+            Code
+          </Link>
+          <Link href={caseStudy} aria-label={`${title} case study`} className={linkClass}>
+            Case study
+          </Link>
+        </>
       )}
     </div>
   );
 }
 
-export default function Projects({ projects }: { projects: ProjectWithRepo[] }) {
-  const pinned = projects.filter((project) => project.featured);
+/** The whole card opens the case study, or the repository if there is none. */
+function PinnedCard({ project }: { project: ListedProject }) {
+  const { title, summary, highlights, media, github } = project;
+  return (
+    <Box
+      // A card with an image is about as tall as two without.
+      className={`relative transition-colors hover:border-fg-subtle hover:bg-surface-hover ${media ? "lg:row-span-2" : ""}`}
+      bodyClassName="flex flex-col gap-3"
+    >
+      {media && <ProjectMedia media={media} />}
+      <h3 className="flex items-center gap-2 text-sm font-semibold">
+        <RepoIcon size={16} className="shrink-0 text-fg-muted" />
+        <Link href={caseStudyUrl(project) ?? github.url} className="after:absolute after:inset-0">
+          {title}
+        </Link>
+      </h3>
+      <p className="text-sm text-fg-muted">{summary}</p>
+      <ul className="flex-1 list-disc space-y-1 pl-4 text-xs text-fg-muted">
+        {highlights.map((highlight) => (
+          <li key={highlight}>{highlight}</li>
+        ))}
+      </ul>
+      <ProjectMeta project={project} />
+    </Box>
+  );
+}
+
+export default function Projects({ projects }: { projects: ListedProject[] }) {
+  const showcase = projects.find((project) => project.repo === SHOWCASE_REPO);
+  const pinned = projects.filter((project) => project.featured && project !== showcase);
   const others = projects.filter((project) => !project.featured);
 
   return (
@@ -61,19 +101,13 @@ export default function Projects({ projects }: { projects: ProjectWithRepo[] }) 
         Pinned
       </SectionHeading>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {pinned.map((project) => (
-          <Box key={project.repo} bodyClassName="flex flex-col gap-3">
-            <ProjectName {...project} />
-            <p className="text-sm text-fg-muted">{project.summary}</p>
-            <ul className="flex-1 list-disc space-y-1 pl-4 text-xs text-fg-muted">
-              {project.highlights.map((highlight) => (
-                <li key={highlight}>{highlight}</li>
-              ))}
-            </ul>
-            <ProjectMeta {...project} />
-          </Box>
-        ))}
+      <div className="space-y-4">
+        {showcase && <MiniRedisShowcase project={showcase} />}
+        <div className="grid gap-4 lg:grid-cols-2">
+          {pinned.map((project) => (
+            <PinnedCard key={project.repo} project={project} />
+          ))}
+        </div>
       </div>
 
       {others.length > 0 && (
@@ -86,9 +120,12 @@ export default function Projects({ projects }: { projects: ProjectWithRepo[] }) 
             <ul className="divide-y divide-border-muted">
               {others.map((project) => (
                 <li key={project.repo} className="space-y-1 py-4 first:pt-0 last:pb-0">
-                  <ProjectName {...project} />
+                  <h3 className="flex items-center gap-2 text-sm font-semibold">
+                    <RepoIcon size={16} className="shrink-0 text-fg-muted" />
+                    <Link href={project.github.url}>{project.title}</Link>
+                  </h3>
                   <p className="text-sm text-fg-muted">{project.summary}</p>
-                  <ProjectMeta {...project} />
+                  <ProjectMeta project={project} />
                 </li>
               ))}
             </ul>
