@@ -120,24 +120,12 @@ export const projects: Project[] = [
     order: 8,
   },
   {
-    repo: "HobbyMatch",
-    title: "HobbyMatch",
-    summary:
-      "Full-stack app for finding, hosting, and joining local hobby activities, built with React, Express, and MongoDB.",
-    highlights: [
-      "Browse activities by city and category.",
-      "Host an activity with a participant limit; joining closes when it is full.",
-    ],
-    featured: false,
-    order: 9,
-  },
-  {
     repo: "BudgetBuddy",
     title: "BudgetBuddy",
     summary: "Personal finance dashboard for recording expenses, built with React and Supabase.",
     highlights: ["Add, edit and delete expenses, stored in Supabase.", "Charts built with Recharts."],
     featured: false,
-    order: 10,
+    order: 9,
   },
   {
     repo: "Prep",
@@ -150,6 +138,6 @@ export const projects: Project[] = [
       "Tracks weak areas it detects in interview feedback.",
     ],
     featured: false,
-    order: 11,
+    order: 10,
   },
 ];
