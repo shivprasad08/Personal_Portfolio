@@ -73,12 +73,12 @@ function ProjectMeta({ project }: { project: ListedProject }) {
 }
 
 /** The whole card opens the case study, or the repository if there is none. */
-function PinnedCard({ project }: { project: ListedProject }) {
+function PinnedCard({ project, className = "" }: { project: ListedProject; className?: string }) {
   const { repo, title, summary, highlights, media, github } = project;
   const caseStudy = caseStudyUrl(project);
   return (
     <Box
-      className="relative transition-colors hover:border-fg-subtle hover:bg-surface-hover"
+      className={`relative transition-colors hover:border-fg-subtle hover:bg-surface-hover ${className}`}
       bodyClassName="flex flex-col gap-3"
     >
       {media && (
@@ -131,8 +131,12 @@ export default function Projects({ projects }: { projects: ListedProject[] }) {
       <div className="space-y-4">
         {showcase && <MiniRedisShowcase project={showcase} />}
         <div className="grid gap-4 lg:grid-cols-2">
-          {pinned.map((project) => (
-            <PinnedCard key={project.repo} project={project} />
+          {pinned.map((project, i) => (
+            <PinnedCard
+              key={project.repo}
+              project={project}
+              className={i < 2 ? "enter-tall [--enter-order:3]" : undefined}
+            />
           ))}
         </div>
       </div>

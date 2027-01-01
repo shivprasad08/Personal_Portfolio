@@ -37,10 +37,10 @@ export default async function Home() {
       className="mx-auto grid max-w-page gap-8 px-4 py-8 md:grid-cols-[296px_minmax(0,1fr)] md:gap-6"
     >
       <Sidebar latestCommit={latestCommit} />
-      <div className="min-w-0 space-y-12">
+      <div className="min-w-0 space-y-8 md:space-y-12">
         {/* Not grouped with the README: the tabs stay on screen only as long as their parent does. */}
         <ProfileTabs projectCount={projects.length} contributionCount={lastYear.total} />
-        <div className="-mt-6 space-y-4">
+        <div className="-mt-2 space-y-4 md:-mt-6">
           <div className="enter [--enter-order:1]">
             <Readme />
           </div>
@@ -48,12 +48,12 @@ export default async function Home() {
             <Stats items={stats} />
           </div>
         </div>
+        <Projects projects={projects} />
         <Experience />
         <Education />
-        <Projects projects={projects} />
+        <OpenSource pullRequests={pullRequests.external} />
         <Languages languages={languages} topics={topics} />
         <ContributionGraph lastYear={lastYear} years={years} />
-        <OpenSource pullRequests={pullRequests.external} />
         <ContributionActivity months={activity} />
         <Contact />
       </div>

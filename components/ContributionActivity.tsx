@@ -135,7 +135,7 @@ export default function ContributionActivity({ months }: { months: MonthActivity
         {months.slice(0, shown).map(({ month, commits, pullRequests, reposCreated }, i) => (
           <div key={month} className={i >= MONTHS_PER_STEP ? "reveal" : undefined}>
             <div>
-              <h3 className="mb-1 text-xs font-semibold text-fg">{monthFormat.format(new Date(`${month}-01`))}</h3>
+              <h3 className="mb-4 text-xs font-semibold text-fg">{monthFormat.format(new Date(`${month}-01`))}</h3>
               <ul>
                 {commits.length > 0 && <Commits commits={commits} />}
                 {reposCreated.length > 0 && <CreatedRepositories reposCreated={reposCreated} />}

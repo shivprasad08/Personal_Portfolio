@@ -27,10 +27,12 @@ export default function ProfileTabs({ projectCount, contributionCount }: Profile
   // The tabs stay on screen on phones, so the marked one has to follow the page.
   useEffect(() => {
     const update = () => {
-      const reached = ["activity", "projects"].find(
-        (id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= REACHED_PX
-      );
-      setCurrent(reached ?? "overview");
+      const box = (id: string) => document.getElementById(id)?.getBoundingClientRect();
+      const [projects, activity] = [box("projects"), box("activity")];
+      if (activity && activity.top <= REACHED_PX) setCurrent("activity");
+      // Experience and the other sections after the projects belong to the overview again.
+      else if (projects && projects.top <= REACHED_PX && projects.bottom > REACHED_PX) setCurrent("projects");
+      else setCurrent("overview");
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
