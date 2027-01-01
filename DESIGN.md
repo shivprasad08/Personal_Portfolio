@@ -31,7 +31,7 @@ Add these to the Tailwind theme as named colors/CSS variables.
 
 Diff stats: additions in `success`, deletions in `danger`, as on GitHub.
 
-Raft visualisation: leader and committed entries in `success`, candidate in `attention`, follower in `fg-muted`, messages in `accent`. Every state also has a text label.
+Raft visualisation: leader and committed entries in `success`, candidate in `attention`, follower in `fg-muted`, messages in `accent`. A snapshot is a wide `success` outline in front of the log, a snapshot being sent is a square. Every state also has a text label.
 
 State badges (merged, open, closed, live): a 15% tint of the state colour as background, border and icon in the state colour, label in `fg` so it stays readable on every tint. No solid fills.
 
@@ -40,12 +40,12 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 ## Typography
 
 - Sans: "Mona Sans" (via `next/font`, fallback: `-apple-system, "Segoe UI", system-ui`). Used for everything except the next line.
-- Display: "Hubot Sans" (via `next/font`), weight 600, letter-spacing -0.01em. ONLY for the profile name and section headings.
+- Display: "Hubot Sans" (via `next/font`), weight 600, letter-spacing -0.01em. ONLY for the profile name, case study titles and section headings.
 - Mono: `ui-monospace, "SF Mono", "JetBrains Mono"`.
-- Scale only: 12 / 14 / 16 / 20 / 24 / 32 px. Section headings are 20. 24 and 32 are for the name only: 24 on phones, 32 from 768px.
+- Scale only: 12 / 14 / 16 / 20 / 24 / 32 px. Section headings are 20. 24 and 32 are for the name and case study titles only: 24 on phones, 32 from 768px.
 - Weights only: 400, 600.
 - Body line-height 1.5.
-- Mono only for diff stats, commit counts, repo and file paths, and topic pills. Dates and other metadata use sans, one font per line.
+- Mono only for code, diff stats, commit counts, repo and file paths, and topic pills. Dates and other metadata use sans, one font per line.
 
 ## Layout & shape
 
@@ -92,6 +92,16 @@ One recipe, used nowhere else: opacity 0 to 1 and translateY 4px to 0, 200ms eas
 - Raft diagram: labels sit outside the ring of nodes, so messages never cross them. Below 480px the nodes are smaller and terms are short ("leader · t1").
 - With `prefers-reduced-motion`, show a static frame with a caption instead.
 
+### Scroll storytelling
+
+Only on the Mini-Redis case study, in its Architecture section.
+
+- Normal scrolling only. The page never moves, snaps or holds the visitor.
+- From 1024px: the steps are on the left and one sticky visualisation is on the right. It starts the scene of the step that crosses the middle of the screen.
+- Below 1024px: each step has its own compact visualisation above its text.
+- Scenes are seeded and scripted, so everyone sees the same run. They repeat, and can be paused.
+- With `prefers-reduced-motion`, each step shows one static frame.
+
 ## Illustration
 
 One style for illustrations, project marks and the site mark, all drawn as SVG:
@@ -103,6 +113,18 @@ One style for illustrations, project marks and the site mark, all drawn as SVG:
 - An illustration shows how the code works and uses the same 16:10 box as other card media. Its alt text describes the architecture.
 - Project marks are 20px monograms. Only pinned projects and the showcase have one; other projects use the repository icon.
 - The site mark is the "S." monogram. Its source is `assets/s-mark.svg`.
+
+## Case studies
+
+Pages at `/work/[slug]`, written in MDX in `content/case-studies`.
+
+- Header: back link, breadcrumb (owner / repository), title, one-line summary, reading time and last update, topic pills, links, media. Title and media are the targets of the card's View Transition.
+- Body: 16px text, at most 744px wide. Level 2 headings are section headings with a bottom border; level 3 headings are 16px, weight 600, without one.
+- "On this page": a sticky right column from 1024px that marks the current section, and a disclosure at the top below that.
+- Code: Shiki with the "GitHub Dark Default" theme on `canvas`, a border, and a header with the file path that links to the exact lines. At most 15 lines. Highlighted lines have a `surface-hover` background and an `accent` bar.
+- Callouts as on GitHub: a 4px bar and icon in `accent` (note) or `done` (important), title in `fg`.
+- Diagrams are Mermaid, drawn as SVG when the site is built, in the illustration style below. Wide diagrams, tables and code scroll inside their own box, never the page.
+- Every claim links to its source: code at a fixed commit, a test, a pull request or a commit. What can't be verified is a `TODO(Shivprasad)` comment in the MDX file, which is never rendered.
 
 ## Actions
 
