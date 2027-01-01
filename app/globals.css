@@ -78,6 +78,11 @@
     outline: none;
   }
 
+  /* Browsers also match :focus-visible on a clicked dropdown; see components/InputMode.tsx. */
+  html[data-input="pointer"] :focus-visible {
+    outline: none;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
