@@ -44,6 +44,8 @@ export interface Profile {
   shortStatus: string;
   location: string;
   links: { github: string; linkedin: string; kaggle: string; email: string; resume: string };
+  /** What the downloaded resume is called. */
+  resumeFileName: string;
   education: Education;
   /** Current position first. */
   experience: [Experience, ...Experience[]];
@@ -70,6 +72,7 @@ export const profile: Profile = {
     email: "shivprasad.mahind@gmail.com",
     resume: "/resume.pdf",
   },
+  resumeFileName: "Shivprasad_Mahind_Resume.pdf",
   education: {
     institution: "Pimpri Chinchwad College of Engineering",
     shortName: "PCCOE",

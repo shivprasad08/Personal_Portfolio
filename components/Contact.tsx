@@ -14,7 +14,7 @@ export default function Contact() {
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <Link href={`mailto:${profile.links.email}`}>{profile.links.email}</Link>
-        <CopyEmailButton email={profile.links.email} />
+        <CopyEmailButton source="contact" email={profile.links.email} />
       </div>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg-muted">
         <li className="flex items-center gap-2">

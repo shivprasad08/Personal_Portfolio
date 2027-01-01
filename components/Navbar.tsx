@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { MarkGithubIcon } from "@primer/octicons-react";
+import { DownloadIcon, MarkGithubIcon } from "@primer/octicons-react";
+import { ButtonLink } from "@/components/ui/Button";
 import { profile } from "@/content/profile";
+import { trackClick } from "@/lib/analytics";
 
 export default function Navbar() {
   return (
@@ -10,9 +12,18 @@ export default function Navbar() {
           S.
         </Link>
         <div className="flex items-center gap-2 text-fg">
-          <a href={profile.links.resume} className="p-3 text-sm transition-colors hover:text-accent">
-            Resume
-          </a>
+          <ButtonLink
+            variant="primary"
+            size="small"
+            href={profile.links.resume}
+            download={profile.resumeFileName}
+            prefetch={false}
+            // 44px to touch, 36px to see.
+            className="relative after:absolute after:inset-x-0 after:-inset-y-1"
+            {...trackClick("resume_download", { source: "nav" })}
+          >
+            <DownloadIcon size={16} /> Resume
+          </ButtonLink>
           <a
             href={profile.links.github}
             target="_blank"

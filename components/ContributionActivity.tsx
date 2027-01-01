@@ -76,7 +76,7 @@ function PullRequests({ pullRequests }: Pick<MonthActivity, "pullRequests">) {
                 </Link>
                 {merged > 0 && <StateBadge state="merged">{merged} merged</StateBadge>}
               </div>
-              <details className="group">
+              <details className="disclosure group">
                 <summary className="w-fit cursor-pointer py-1 transition-colors hover:text-accent">
                   <span className="group-open:hidden">Show</span>
                   <span className="hidden group-open:inline">Hide</span> {plural(opened.length, "pull request")}
@@ -132,14 +132,16 @@ export default function ContributionActivity({ months }: { months: MonthActivity
       <SectionHeading>Contribution activity</SectionHeading>
 
       <div className="space-y-6">
-        {months.slice(0, shown).map(({ month, commits, pullRequests, reposCreated }) => (
-          <div key={month}>
-            <h3 className="mb-1 text-xs font-semibold text-fg">{monthFormat.format(new Date(`${month}-01`))}</h3>
-            <ul>
-              {commits.length > 0 && <Commits commits={commits} />}
-              {reposCreated.length > 0 && <CreatedRepositories reposCreated={reposCreated} />}
-              {pullRequests.length > 0 && <PullRequests pullRequests={pullRequests} />}
-            </ul>
+        {months.slice(0, shown).map(({ month, commits, pullRequests, reposCreated }, i) => (
+          <div key={month} className={i >= MONTHS_PER_STEP ? "reveal" : undefined}>
+            <div>
+              <h3 className="mb-1 text-xs font-semibold text-fg">{monthFormat.format(new Date(`${month}-01`))}</h3>
+              <ul>
+                {commits.length > 0 && <Commits commits={commits} />}
+                {reposCreated.length > 0 && <CreatedRepositories reposCreated={reposCreated} />}
+                {pullRequests.length > 0 && <PullRequests pullRequests={pullRequests} />}
+              </ul>
+            </div>
           </div>
         ))}
       </div>

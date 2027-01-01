@@ -13,6 +13,7 @@ import { KaggleIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { ButtonLink } from "@/components/ui/Button";
 import Link from "@/components/ui/Link";
 import { profile } from "@/content/profile";
+import { trackClick } from "@/lib/analytics";
 import type { Commit } from "@/lib/github/types";
 
 const { links } = profile;
@@ -31,7 +32,7 @@ const research = profile.research.flatMap(({ title, venue, status, link }) =>
 
 export default function Sidebar({ latestCommit }: { latestCommit: Commit | null }) {
   return (
-    <StickyAside label="Profile" className="space-y-4">
+    <StickyAside label="Profile" className="enter space-y-4">
       <div className="flex items-center gap-4 md:block">
         <Image
           src="/Shiv_Mahind.png"
@@ -44,7 +45,7 @@ export default function Sidebar({ latestCommit }: { latestCommit: Commit | null 
           className="aspect-square w-24 shrink-0 rounded-full border border-border bg-surface object-cover md:w-60"
         />
         <div className="min-w-0 md:mt-4">
-          <h1 className="text-xl font-semibold text-fg">{profile.name}</h1>
+          <h1 className="font-display text-xl leading-tight font-semibold tracking-display text-fg md:text-2xl md:whitespace-nowrap">{profile.name}</h1>
           <p className="text-lg text-fg-muted">{profile.handle}</p>
         </div>
       </div>
@@ -62,13 +63,14 @@ export default function Sidebar({ latestCommit }: { latestCommit: Commit | null 
         <ButtonLink
           variant="primary"
           href={links.resume}
-          download="Shivprasad_Mahind_Resume.pdf"
+          download={profile.resumeFileName}
           prefetch={false}
+          {...trackClick("resume_download", { source: "sidebar" })}
           className="w-full"
         >
           <DownloadIcon size={16} /> Download resume
         </ButtonLink>
-        <CopyEmailButton email={links.email} className="w-full" />
+        <CopyEmailButton source="sidebar" email={links.email} className="w-full" />
       </div>
 
       <div className="space-y-2 text-sm text-fg">

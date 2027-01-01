@@ -1,14 +1,24 @@
-import type { Metadata } from "next";
-import { Mona_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Hubot_Sans, Mona_Sans } from "next/font/google";
 import "./globals.css";
+import Analytics from "@/components/Analytics";
+import BottomBar from "@/components/BottomBar";
 import InputMode from "@/components/InputMode";
 import Navbar from "@/components/Navbar";
+import EntranceOnce from "@/components/EntranceOnce";
 import Footer from "@/components/Footer";
+import Toaster from "@/components/Toaster";
 import { profile } from "@/content/profile";
 
 const monaSans = Mona_Sans({
   subsets: ["latin"],
   variable: "--font-mona-sans",
+});
+
+const hubotSans = Hubot_Sans({
+  subsets: ["latin"],
+  weight: "600",
+  variable: "--font-hubot-sans",
 });
 
 const BASE_URL = "https://shivprasadmahind.vercel.app";
@@ -34,6 +44,9 @@ const jsonLd = {
   email: profile.links.email,
   sameAs: [profile.links.github, profile.links.linkedin, profile.links.kaggle],
 };
+
+// Lets the page reach the screen edges, so that the bottom bar can use the safe-area insets.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -122,7 +135,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={monaSans.variable}>
+    <html lang="en" className={`${monaSans.variable} ${hubotSans.variable}`}>
       <body className="antialiased min-h-screen flex flex-col font-sans">
         <script
           type="application/ld+json"
@@ -137,6 +150,10 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <BottomBar />
+        <Toaster />
+        <EntranceOnce />
+        <Analytics />
       </body>
     </html>
   );

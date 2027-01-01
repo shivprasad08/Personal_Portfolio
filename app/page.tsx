@@ -41,8 +41,12 @@ export default async function Home() {
         {/* Not grouped with the README: the tabs stay on screen only as long as their parent does. */}
         <ProfileTabs projectCount={projects.length} contributionCount={lastYear.total} />
         <div className="-mt-6 space-y-4">
-          <Readme />
-          <Stats items={stats} />
+          <div className="enter [--enter-order:1]">
+            <Readme />
+          </div>
+          <div className="enter [--enter-order:2]">
+            <Stats items={stats} />
+          </div>
         </div>
         <Experience />
         <Education />

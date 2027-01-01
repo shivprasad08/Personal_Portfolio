@@ -34,6 +34,9 @@
   --text-xl: 24px;
   --text-2xl: 32px;
 
+  --tracking-*: initial;
+  --tracking-display: -0.01em;
+
   --font-weight-*: initial;
   --font-weight-normal: 400;
   --font-weight-semibold: 600;
@@ -55,6 +58,7 @@
 
 @theme inline {
   --font-sans: var(--font-mona-sans), -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-hubot-sans), var(--font-mona-sans), -apple-system, "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
 }
 
@@ -62,13 +66,24 @@
   html {
     color-scheme: dark;
     scroll-padding-top: 128px; /* sticky header and tabs plus 16px */
+    scroll-padding-bottom: calc(var(--bottom-bar) + 16px);
 
     @media (width >= 768px) {
       scroll-padding-top: 80px; /* sticky header plus 16px */
     }
   }
 
+  /* Space the phone bottom bar takes up, including the safe area below it. */
+  :root {
+    --bottom-bar: calc(60px + env(safe-area-inset-bottom));
+
+    @media (width >= 768px) {
+      --bottom-bar: 0px;
+    }
+  }
+
   body {
+    padding: 0 env(safe-area-inset-right) var(--bottom-bar) env(safe-area-inset-left);
     background-color: var(--color-canvas);
     color: var(--color-fg);
     line-height: 1.5;
@@ -89,10 +104,115 @@
   }
 }
 
+/* Hides the bottom bar behind anything that takes over the screen. */
+body:has(dialog[open], [aria-modal="true"]) .bottom-bar {
+  display: none;
+}
+
+/* The one entrance: blocks above the fold, once per page load (see components/EntranceOnce.tsx).
+   Not on phones, where only the sidebar is above the fold and fading it in delays the first text. */
+@media (prefers-reduced-motion: no-preference) and (width >= 768px) {
+  html:not([data-entered]) .enter {
+    animation: enter 200ms ease-out calc(var(--enter-order, 0) * 40ms) backwards;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Smooth height for <details class="disclosure"> and for content added as <div class="reveal">.
+   Browsers with none of this open them at once. */
+@supports (interpolate-size: allow-keywords) {
+  .disclosure,
+  .reveal {
+    interpolate-size: allow-keywords;
+  }
+
+  .disclosure::details-content {
+    display: flow-root;
+    block-size: 0;
+    overflow: clip;
+    overflow-clip-margin: 4px; /* room for focus rings */
+    transition:
+      block-size 200ms ease-out,
+      content-visibility 200ms allow-discrete;
+  }
+
+  .disclosure[open]::details-content {
+    block-size: auto;
+  }
+
+  .reveal {
+    overflow: clip;
+    overflow-clip-margin: 4px;
+    block-size: auto;
+    transition: block-size 200ms ease-out;
+
+    @starting-style {
+      block-size: 0;
+    }
+  }
+}
+
+@supports not (interpolate-size: allow-keywords) {
+  .disclosure::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows 200ms ease-out,
+      content-visibility 200ms allow-discrete;
+  }
+
+  .disclosure[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  .reveal {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 200ms ease-out;
+
+    @starting-style {
+      grid-template-rows: 0fr;
+    }
+  }
+
+  .disclosure > :not(summary),
+  .reveal > * {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+}
+
+/* Card to case study: only the named media and title move (see lib/view-transitions.ts). */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 200ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
     transition-duration: 0s !important;
+  }
+
+  /* Separate rules: a browser that doesn't know one of these selectors drops its whole rule. */
+  ::details-content {
+    transition-duration: 0s !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
   }
 }
