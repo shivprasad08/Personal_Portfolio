@@ -39,6 +39,8 @@ export interface Profile {
   /** Lines of the README panel. */
   readme: string[];
   status: string;
+  /** Shorter status for the sidebar. */
+  shortStatus: string;
   location: string;
   links: { github: string; linkedin: string; kaggle: string; email: string; resume: string };
   education: Education;
@@ -53,11 +55,12 @@ export const profile: Profile = {
   headline: "Backend & AI Engineer",
   bio: "Final-year Computer Engineering student at PCCOE (2027). I build backend services, LLM applications, and distributed systems.",
   readme: [
-    "I build backend services, LLM applications, and distributed systems.",
-    "Technology / CLM Intern at Deloitte: Icertis contract lifecycle management configuration and API integrations.",
+    "Currently building: a Raft-replicated key-value store (Mini-Redis) — snapshots, linearizable reads, exactly-once sessions.",
+    "Focus: backend systems, distributed consensus, and LLM retrieval pipelines.",
     "Open-source contributor: pull requests to Kubernetes, TensorFlow and Sugar Labs.",
   ],
   status: "Open to 2027 SDE, backend and AI/ML roles",
+  shortStatus: "Open to 2027 SDE roles",
   location: "Pune, India",
   links: {
     github: `https://github.com/${GITHUB_USERNAME}`,

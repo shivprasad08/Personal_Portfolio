@@ -12,7 +12,7 @@ export default function Experience() {
           <TimelineItem key={`${company} ${start}`} icon={GitCommitIcon}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h3 className="text-sm font-semibold text-fg">{role}</h3>
-              <span className="font-mono text-xs text-fg-muted">
+              <span className="text-xs text-fg-muted">
                 {start} – {end}
               </span>
             </div>

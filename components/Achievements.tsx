@@ -20,7 +20,7 @@ export default function Achievements() {
                     {name}
                   </Link>
                   <p>
-                    {issuer}, <span className="font-mono">{date}</span>
+                    {issuer}, {date}
                   </p>
                 </div>
               </li>

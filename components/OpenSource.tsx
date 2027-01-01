@@ -25,8 +25,8 @@ export default function OpenSource({ pullRequests }: { pullRequests: PullRequest
                 <h3 className="mt-1 text-sm font-semibold break-words">
                   <Link href={pr.url}>{pr.title}</Link>
                 </h3>
-                <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-fg-muted">
-                  <span>
+                <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted">
+                  <span className="font-mono">
                     <span className="text-success">+{pr.additions}</span>{" "}
                     <span className="text-danger">−{pr.deletions}</span>
                   </span>

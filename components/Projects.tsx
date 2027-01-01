@@ -1,5 +1,6 @@
 import { RepoIcon, StarIcon } from "@primer/octicons-react";
 import Box from "@/components/ui/Box";
+import { buttonClasses } from "@/components/ui/Button";
 import LanguageDot from "@/components/ui/LanguageDot";
 import Link from "@/components/ui/Link";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -27,7 +28,7 @@ function ProjectMeta({ title, demoUrl, caseStudySlug, github }: ProjectWithRepo)
       )}
       {github.pushedAt && (
         <span className="whitespace-nowrap">
-          Updated <span className="font-mono">{formatDate(github.pushedAt)}</span>
+          Updated {formatDate(github.pushedAt)}
         </span>
       )}
       {demoUrl && (
@@ -77,7 +78,7 @@ export default function Projects({ projects }: { projects: ProjectWithRepo[] }) 
 
       {others.length > 0 && (
         <details className="group mt-4">
-          <summary className="w-fit cursor-pointer text-sm text-accent transition-colors hover:underline">
+          <summary className={`${buttonClasses()} w-full [&::-webkit-details-marker]:hidden`}>
             <span className="group-open:hidden">Show more projects</span>
             <span className="hidden group-open:inline">Show fewer projects</span>
           </summary>

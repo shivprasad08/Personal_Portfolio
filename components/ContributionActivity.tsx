@@ -46,7 +46,7 @@ function Commits({ commits }: Pick<MonthActivity, "commits">) {
               <Link href={url} className="break-words">
                 {repo}
               </Link>
-              <span>{plural(count, "commit")}</span>
+              <span className="font-mono">{plural(count, "commit")}</span>
             </span>
             <span aria-hidden className="w-20 shrink-0 sm:w-32">
               <span className="block h-2 rounded-pill bg-graph-3" style={{ width: `${(count / most) * 100}%` }} />
@@ -88,7 +88,7 @@ function PullRequests({ pullRequests }: Pick<MonthActivity, "pullRequests">) {
                       <li key={pr.url} className="flex items-start gap-2">
                         <Icon size={12} aria-label={label} className={`mt-1 shrink-0 ${className}`} />
                         <span className="min-w-0 break-words">
-                          <Link href={pr.url}>{pr.title}</Link> <span className="font-mono">#{pr.number}</span>
+                          <Link href={pr.url}>{pr.title}</Link> #{pr.number}
                         </span>
                       </li>
                     );
@@ -115,7 +115,7 @@ function CreatedRepositories({ reposCreated }: Pick<MonthActivity, "reposCreated
             </Link>
             <span className="flex shrink-0 items-center gap-3">
               {language && <LanguageDot language={language} />}
-              <span className="font-mono">{dateFormat.format(new Date(createdAt))}</span>
+              <span>{dateFormat.format(new Date(createdAt))}</span>
             </span>
           </li>
         ))}

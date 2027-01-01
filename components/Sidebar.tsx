@@ -9,6 +9,7 @@ import {
 } from "@primer/octicons-react";
 import Achievements from "@/components/Achievements";
 import CopyEmailButton from "@/components/CopyEmailButton";
+import StickyAside from "@/components/StickyAside";
 import { ButtonLink } from "@/components/ui/Button";
 import Link from "@/components/ui/Link";
 import { profile } from "@/content/profile";
@@ -29,17 +30,17 @@ const research = profile.research.flatMap(({ title, venue, status, link }) =>
 
 export default function Sidebar() {
   return (
-    <aside aria-label="Profile" className="space-y-4">
+    <StickyAside label="Profile" className="space-y-4">
       <div className="flex items-center gap-4 md:block">
         <Image
           src="/Shiv_Mahind.png"
           alt={profile.name}
-          width={296}
-          height={296}
-          sizes="(min-width: 768px) 296px, 96px"
+          width={240}
+          height={240}
+          sizes="(min-width: 768px) 240px, 96px"
           preload
           fetchPriority="high"
-          className="aspect-square w-24 shrink-0 rounded-full border border-border bg-surface object-cover md:w-full"
+          className="aspect-square w-24 shrink-0 rounded-full border border-border bg-surface object-cover md:w-60"
         />
         <div className="min-w-0 md:mt-4">
           <h1 className="text-xl font-semibold text-fg">{profile.name}</h1>
@@ -53,7 +54,7 @@ export default function Sidebar() {
       </div>
 
       <p className="flex items-start gap-2 text-sm text-fg">
-        <DotFillIcon size={16} className="mt-[2px] shrink-0 text-success" /> {profile.status}
+        <DotFillIcon size={16} className="mt-[2px] shrink-0 text-success" /> {profile.shortStatus}
       </p>
 
       <div className="space-y-2">
@@ -91,7 +92,7 @@ export default function Sidebar() {
           <p className="text-fg">{education.degree}</p>
           <p>{education.institution}</p>
           <p>
-            <span className="font-mono">{education.end}</span>, CGPA {education.cgpa}
+            {education.end}, CGPA {education.cgpa}
           </p>
         </div>
       </section>
@@ -111,6 +112,6 @@ export default function Sidebar() {
           </ul>
         </section>
       )}
-    </aside>
+    </StickyAside>
   );
 }

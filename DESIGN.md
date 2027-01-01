@@ -42,12 +42,13 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 - Scale only: 12 / 14 / 16 / 20 / 24 / 32 px. 24 is for the name in the sidebar only.
 - Weights only: 400, 600.
 - Body line-height 1.5.
-- Mono only for metadata: dates, commit hashes, diff stats, repo paths, topic pills.
+- Mono only for diff stats, commit counts, repo and file paths, and topic pills. Dates and other metadata use sans, one font per line.
 
 ## Layout & shape
 
 - Spacing scale only: 4, 8, 12, 16, 24, 32, 48, 64.
 - Max content width 1012px (GitHub's).
+- Avatar: 240px in the sidebar, 96px beside the name on phones.
 - Two-column profile layout on desktop (sidebar 296px + main), single column under 768px.
 - Borders 1px everywhere; radius 6px (cards), 2em (pills).
 - Shape exceptions: avatars are fully round; contribution-graph cells use a 2px radius. Everything else stays 6px or pill.

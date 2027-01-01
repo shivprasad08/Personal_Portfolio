@@ -13,11 +13,14 @@ interface Variant {
   variant?: keyof typeof VARIANTS;
 }
 
+/** Button look for elements that can't be a button or link, such as `<summary>`. */
+export const buttonClasses = (variant: keyof typeof VARIANTS = "default") => `${BASE} ${VARIANTS[variant]}`;
+
 export default function Button({ variant = "default", className = "", type = "button", ...props }: Variant & ComponentProps<"button">) {
-  return <button type={type} className={`${BASE} ${VARIANTS[variant]} ${className}`} {...props} />;
+  return <button type={type} className={`${buttonClasses(variant)} ${className}`} {...props} />;
 }
 
 /** A link that looks like a button. */
 export function ButtonLink({ variant = "default", className = "", ...props }: Variant & ComponentProps<typeof NextLink>) {
-  return <NextLink className={`${BASE} ${VARIANTS[variant]} ${className}`} {...props} />;
+  return <NextLink className={`${buttonClasses(variant)} ${className}`} {...props} />;
 }

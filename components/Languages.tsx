@@ -32,7 +32,7 @@ export default function Languages({ languages, topics }: LanguagesProps) {
         {shown.map((language) => (
           <li key={language.name} className="flex items-center gap-1">
             <LanguageDot language={language} />
-            <span className="font-mono text-fg-muted">{language.percent.toFixed(1)}%</span>
+            <span className="text-fg-muted">{language.percent.toFixed(1)}%</span>
           </li>
         ))}
       </ul>
