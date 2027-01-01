@@ -1,0 +1,132 @@
+export const source = { repo: "CodeEditor", commit: "8b9c9f01c30b91d2a72344d0137ccb490a8cd8d2" };
+export const summary =
+  "A shared code editor where a room types together and runs code in eight languages, split into services around a Redis queue.";
+export const topics = ["nodejs", "socket.io", "redis", "docker", "react", "monaco", "mongodb"];
+
+## TL;DR
+
+- **What it is:** people join a room, edit one file together with live cursors, and run it. The output appears for everyone.
+- **The hardest problem:** running code from strangers without letting it block the editor or reach the network.
+- **The strongest result:** a run goes through a queue to separate workers and into a container with no network and hard limits on memory, CPU and processes. The room server never executes anything.
+
+The project has no automated tests. This page covers what the design does well and where it breaks.
+
+## Problem and constraints
+
+Two parts of this app pull in opposite directions. Typing needs a server that answers within milliseconds. Running code means compiling for seconds, with a program that may never stop. If both share a process, one person's endless loop freezes everyone's cursor.
+
+The constraints visible in the code:
+
+- **Untrusted input.** Anyone in a room can run any program.
+- **Everyone sees the same run.** Status and output belong to the room, not to the person who pressed the button.
+- **Eight languages**, each with its own compiler or runtime.
+
+{/* TODO(Shivprasad): the original goal. The repo contains an assignment report, so say whether this was coursework and which parts were required. */}
+
+## Architecture
+
+```mermaid alt="The path of one run. The editor posts it to the submit API, which adds a job to a Redis list. A worker takes the job, runs it in a Docker container and publishes the output to a Redis channel. The room server is subscribed to that channel and sends the output to every editor in the room."
+flowchart TD
+  E(Editor) -->|run| S(Submit API)
+  S -->|LPUSH| Q[(Redis list)]
+  Q -->|BRPOP| W(Worker)
+  W -->|docker run| D(Container)
+  W -->|publish output| C[(Redis channel)]
+  C -->|subscribe| R(Room server)
+  R --> A(Every editor in the room)
+  style D stroke:var(--color-accent)
+```
+
+- The [room server](src:server/services/websocket-server/src/index.js) relays edits and cursors over Socket.IO, and holds who is in which room.
+- The [submit API](src:server/services/submit-api/src/index.js#L74-L122) puts a run on a Redis list and answers `202 Accepted` with an id. It doesn't wait for the result.
+- The [workers](src:server/services/worker/src/index.js) take one job each. By default there are two processes, and the parent replaces any that dies.
+- Results travel over Redis publish/subscribe, on a channel named after the room. The room server subscribes [when the first person joins](src:server/services/websocket-server/src/index.js#L92-L115) and leaves with the last one.
+
+The worker doesn't know about sockets, and the room server doesn't know about Docker. Either can be restarted or scaled without the other.
+
+## Key decisions and trade-offs
+
+- **A queue over running code in the request.** A burst of runs waits in Redis instead of starting a container each. Cost: three services to run, and a result that arrives on a different connection from the request.
+- **The whole document over single edits.** Each change [sends the full text](src:server/services/websocket-server/src/index.js#L184-L194) to the others. It is simple, and a lost message is repaired by the next one. Cost: when two people type at the same moment, the last message wins and the other's keystrokes are gone.
+- **A new container for every run over a pool.** Nothing is left over from one run to the next. Cost: each run pays for starting a container, and for compiling from scratch.
+- **The Docker command line over a dedicated sandbox.** The limits are ordinary flags, easy to read and check. Cost: the worker needs access to the [Docker socket](src:docker-compose.yml#L68), which is close to root on the host.
+
+{/* TODO(Shivprasad): confirm these reasons. The code and commit messages show what was chosen, not why. In particular: did you consider operational transforms or a CRDT such as Yjs? */}
+
+## Hard problems
+
+### Running a stranger's program
+
+A submitted program may loop forever, allocate all memory, start thousands of processes or call other servers. Each of those has its own limit:
+
+```js file=server/services/shared/codeRunner.js#L153-L163 mark=4-5,6-7,10-11
+    'run',
+    '--rm',
+    '-i',
+    '--network',
+    'none',
+    '--memory',
+    '256m',
+    '--cpus',
+    '1.0',
+    '--pids-limit',
+    '128',
+```
+
+A timer stops the run [after 10 s by default](src:server/services/shared/codeRunner.js#L111-L114), or 60 s in the [Compose setup](src:docker-compose.yml#L63).
+
+> [!IMPORTANT]
+> Three gaps are visible in the code:
+>
+> - The timer kills the `docker` command, which doesn't guarantee that the container stops. It should be named and removed with `docker rm -f`.
+> - TypeScript runs through `npx -y tsx`, which downloads a package, while the container has no network. It can only work if the package is already in the image.
+> - The container's user, system calls and file system aren't restricted further.
+
+{/* TODO(Shivprasad): run a TypeScript program and an endless loop against the current build, and replace "can only work if" and "doesn't guarantee" with what really happens. */}
+
+### An edit that echoes back
+
+**What goes wrong.** When an edit arrives from someone else, the client puts it into the editor. The editor reports that as a change, and a change is what gets sent. Without protection, two browsers would send the same text to each other forever.
+
+**The fix** is a flag that marks the next change as coming from outside:
+
+```jsx file=client/src/App.jsx#L411-L423 mark=4-7
+  const handleCodeChange = (nextCode) => {
+    setCode(nextCode);
+
+    if (isRemoteUpdate.current) {
+      isRemoteUpdate.current = false;
+      return;
+    }
+
+    socket.emit('document-change', {
+      roomId,
+      content: nextCode,
+      language,
+    });
+```
+
+Cursors have the same problem, because text that arrives moves the local cursor. Those updates are held back for [180 ms after a remote edit](src:client/src/App.jsx#L215-L218).
+
+### Joining before the connection was ready
+
+**What broke.** The client sent its request to join a room and switched to the editor immediately. If the socket wasn't connected, people could land in a room they had never joined, with no error.
+
+**The fix** ([6fed255](commit:6fed255)) waits for the connection before asking, and opens the editor only when the server confirms. After 7 s without an answer it shows an error.
+
+## Testing and results
+
+There are no automated tests and no measurements in the repository, so this page has no performance numbers. A [Jenkins pipeline](src:Jenkinsfile) was added for deployment ([6daa930](commit:6daa930)).
+
+Each result message already carries its [time in the queue and its run time](src:server/services/worker/src/index.js#L67-L77), so a benchmark only has to collect them.
+
+{/* TODO(Shivprasad): queue wait and run time for, say, 50 Python runs with two workers, and the same with four. The fields are durationMs and queueWaitMs. */}
+
+## What I'd do next
+
+- **Merge edits instead of replacing them.** A CRDT such as Yjs would keep both people's keystrokes. It is the largest flaw in the app today.
+- **Don't lose jobs.** A worker removes a job from the list before running it, so a crash in between loses it. Moving it to a second list until it is done (`BLMOVE`) would fix that.
+- **Stop containers by name**, and test it with an endless loop.
+- **Share room state.** Rooms live in the memory of one process, so a second room server would not know about them.
+
+{/* TODO(Shivprasad): check that these are your plans and in this order. */}

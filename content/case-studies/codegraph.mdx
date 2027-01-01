@@ -1,0 +1,152 @@
+export const source = { repo: "CodeGraph", commit: "c4eb30b7f66845c311808724cb76e021c2d8386e" };
+export const summary =
+  "Turns a public GitHub repository into a graph of its code, then uses that graph to work out what a pull request can break.";
+export const topics = ["python", "fastapi", "tree-sitter", "networkx", "postgresql", "react", "server-sent-events"];
+
+## TL;DR
+
+- **What it is:** paste a repository URL and CodeGraph parses it, links files, classes and functions by imports and calls, and draws the result. Paste a pull request and it lists what the change can affect, with a risk score from 0 to 100.
+- **The hardest problem:** deciding what a call like `x.get()` refers to without running the code. The first version linked it to *every* function named `get`.
+- **The strongest result:** calls are now resolved through scope, and every edge says whether it is `exact` or `inferred`. That one label feeds the whole pull request analysis, where a guessed link counts half.
+
+## Problem and constraints
+
+Reading an unfamiliar codebase means following calls by hand. Reviewing a pull request means doing that backwards: who calls the thing that changed? Both are questions about a graph, so the graph has to be right.
+
+What shaped the design:
+
+- **No execution.** Repositories come from strangers, so everything is worked out from source text with [tree-sitter](src:backend/languages).
+- **Partial information.** Python rarely says what type a variable has, so some calls can't be resolved. The graph has to admit that.
+- **Small free services.** An analysis is limited to [60 files and 60 generated summaries](src:backend/config.py#L12-L14) by default, and the language models have tight rate limits.
+- **A server that restarts.** The host stops and restarts the process, sometimes in the middle of a job.
+
+{/* TODO(Shivprasad): why you built it and who you had in mind as the user. Nothing in the repo says. */}
+
+## Architecture
+
+```mermaid alt="The React app sends a repository URL to the FastAPI server, which stores a job in Postgres. A worker claims the job, parses the code with tree-sitter and builds the graph. The graph is stored in Postgres, and language models write summaries for its top 60 nodes."
+flowchart TD
+  U(React app) -->|repo or PR URL| A(FastAPI)
+  A --> P[(Jobs in Postgres)]
+  P -->|claim| W(Worker)
+  W --> T(tree-sitter)
+  T --> B(Graph builder)
+  B --> G[(Graph in Postgres)]
+  B -->|top 60 nodes| M(LLM summaries)
+  style B stroke:var(--color-accent)
+```
+
+1. **Ingest.** The worker downloads the files at one commit, which is part of the cache key. An analysis never mixes two versions of the code.
+2. **Parse.** tree-sitter turns each file into definitions, imports and call sites.
+3. **Link.** The [graph builder](src:backend/graph_builder.py) connects them. Python gets a resolver that follows scope. Other languages get a [simpler one](src:backend/generic_resolver.py) that matches names, and marks all of its edges as inferred.
+4. **Rank.** [PageRank](src:backend/graph_builder.py#L568) finds the code that the rest depends on, and the app shows it for each node.
+5. **Summarise.** The best-connected functions and classes get a one-line summary from a language model. This is the only step that isn't deterministic, and the graph doesn't depend on it.
+
+Progress is streamed to the browser while this runs. A [measured run](src:README.md#L77-L79) sent 101 events over 112 s, the first after 3.6 s, with no gap longer than 1.3 s.
+
+## Key decisions and trade-offs
+
+- **Two labelled kinds of edge over one.** Every call edge is `exact` or `inferred`, and the interface and the risk score treat them differently. Cost: each feature built on the graph has to handle both.
+- **A missing edge over a wrong one.** If several functions share a name, an unresolved call [links to none of them](src:backend/graph_builder.py#L429-L435). Cost: real callers can be missing from a pull request's impact.
+- **A points table over a model for risk.** The score adds up [six named factors](src:backend/pr_impact.py#L46-L47), each with a maximum and a written reason, so a reviewer can disagree with a specific line. Cost: the weights were set by hand.
+- **Postgres as the job queue over a separate broker.** Jobs sit next to the results and use one service less. Cost: the worker polls [every 3 seconds](src:backend/worker.py#L21) for jobs it wasn't woken for, and runs one at a time.
+- **A second provider over waiting.** When Groq limits requests, CodeGraph asks Mistral at once instead of sleeping ([f493958](commit:f493958)). Cost: summaries in one graph can come from two models that write differently.
+
+{/* TODO(Shivprasad): confirm the reasons for Postgres as the queue. The worker's comments explain how it works, not why it was chosen over Redis or similar. */}
+
+## Hard problems
+
+### Every get() was the same function
+
+**What broke.** The first graph builder kept one table from names to definitions. A call to `get` added an edge to every function called `get` in the repository, so dictionary lookups made unrelated code look heavily used. PageRank then ranked that noise.
+
+**The fix** replaced the table with a resolver ([4a9bcb6](commit:4a9bcb6), then [04259a9](commit:04259a9) for typed receivers). It follows local definitions, imports, the enclosing class and its bases. `self.store = Store()` is enough for it to know what `self.store.get()` means.
+
+Only when nothing is known about the receiver does it fall back to the name, under two conditions: the name isn't a common one such as `get` or `append`, and exactly one function has it.
+
+```py file=backend/graph_builder.py#L429-L435 mark=5-6
+    def _inferred(self, caller, method):
+        if method in GENERIC_METHOD_STOPLIST or _is_dunder(method):
+            return False
+        candidates = self.by_name.get(method, [])
+        if len(candidates) == 1:
+            return self.add_edge(caller, candidates[0], "calls", INFERRED)
+        return False
+```
+
+Each rule has a [test](src:backend/test_graph_builder.py), including the cases that must *not* make an edge: `dict.get`, calls into the standard library, and ambiguous names.
+
+### A changed comment looked like a risky change
+
+**What broke.** A pull request that only edited docstrings was scored as if it changed code. Editing one method also counted its class as changed, so a single edit was counted twice.
+
+**The fix** ([740749f](commit:740749f)) compares the syntax trees of both versions instead of their lines. If only comments and docstrings differ, the change is `docs`; if only layout differs, it is `format`. Both are shown but [never scored or traced](src:backend/pr_source.py#L1-L17). A class counts only when its own body changed.
+
+The [regression tests](src:backend/test_pr_calibration.py) build real diffs and run them through the real parser, rather than faking the input.
+
+### The summary said things the analysis didn't
+
+**What broke.** The text at the top of a pull request report comes from a language model. It could mention a changed signature, a breaking change or a number of callers that the analysis never found.
+
+**The fix** checks the text against the analysis before showing it. Three kinds of claim are tested: signatures, breaking changes and counts.
+
+```py file=backend/pr_impact.py#L865-L870 mark=1-2
+        problem = contradicts_facts(text, result) if text else None
+        if problem:
+            # The model contradicted the analysis: the rule-based summary states only facts
+            rule, node_ids = problem
+            logger.info(f"[pr] AI summary dropped by the {rule} check (nodes: {', '.join(node_ids) or 'none named'})")
+            text = None
+```
+
+A text that fails is replaced by one put together from the facts. Stored reports are [checked again when they are read](src:backend/pr_impact.py#L832), so older ones are covered too ([c4eb30b](commit:c4eb30b)).
+
+> [!NOTE]
+> The check matches word patterns, so it only catches the kinds of claim it knows. It lowers the risk of a made-up statement and doesn't remove it.
+
+### Analyses stalled on rate limits
+
+**What broke.** Summaries were requested one file at a time, with a 2 s pause after each and a 60 s sleep on every rate limit, and no timeout on the calls.
+
+**The fix** ([f493958](commit:f493958)) removed both waits, added a 30 s timeout and ran files in parallel. Then [8d1d50e](commit:8d1d50e) reduced the work itself: only the 60 best-connected nodes get a summary.
+
+{/* TODO(Shivprasad): a before/after time for the same repository. The commits have none. */}
+
+### Results vanished when the server restarted
+
+**What broke.** Analyses were cached in `/tmp`. After a restart the browser still showed a graph, but every question about it failed.
+
+**The fix** came in two steps. First, the client recognised the error and [analysed the repository again](commit:53a3371). Then results and jobs moved to Postgres ([a6fe872](commit:a6fe872)). A worker claims a job with a lock that expires after two minutes and renews it while it works. If the process dies, the lock runs out and the job is picked up again:
+
+```sql file=backend/store.py#L413-L418 mark=4-5
+update jobs set status = 'running', locked_by = %(w)s,
+ locked_until = now() + make_interval(secs => %(lock)s), attempts = attempts + 1, updated_at = now()
+ where id = (select id from jobs where status = 'queued'
+   or (status = 'running' and locked_until < now())
+   order by created_at for update skip locked limit 1)
+```
+
+`skip locked` lets a second worker take the next job instead of waiting for this one. A job that keeps failing stops after [three attempts](src:backend/worker.py#L43-L46).
+
+## Testing and results
+
+The repository has 285 backend test functions and 145 frontend tests. The Jenkins pipeline [runs both](src:Jenkinsfile#L52-L74) before it builds images.
+
+| What is tested | Where |
+| --- | --- |
+| Call and import resolution, 20 tests | [test_graph_builder.py](src:backend/test_graph_builder.py) |
+| Pull request impact and its scoring, 49 tests | [test_pr.py](src:backend/test_pr.py), [test_pr_calibration.py](src:backend/test_pr_calibration.py) |
+| Languages other than Python, 18 tests | [test_languages.py](src:backend/test_languages.py) |
+| Access and private analyses, 32 tests | [test_auth.py](src:backend/test_auth.py), [test_security.py](src:backend/test_security.py) |
+| Events arriving one by one: 101 over 112 s | [README](src:README.md#L77-L79) |
+
+> [!IMPORTANT]
+> Not measured yet: how many edges are correct on real repositories, and whether the risk score predicts anything. The tests prove that the rules do what they say, not that the rules are right.
+
+## What I'd do next
+
+- **Measure the graph.** Compare its edges with calls recorded while a project's own tests run, and report precision and recall for exact and inferred edges separately.
+- **Calibrate the score.** Run it over old pull requests that were later reverted, and adjust the weights from that.
+- **Real resolvers for more languages.** TypeScript first, as its types would turn many inferred edges into exact ones.
+
+{/* TODO(Shivprasad): check that these are your plans. They follow from the limits above; the repo has no roadmap. */}
