@@ -20,9 +20,18 @@ export const LinkedInIcon = (props: BrandIconProps) => (
   />
 );
 
-export const KaggleIcon = (props: BrandIconProps) => (
-  <BrandIcon
-    {...props}
-    path="M18.825 23.859c-.022.092-.117.141-.281.141h-3.139c-.187 0-.351-.082-.492-.248l-5.178-6.589-1.448 1.374v5.111c0 .235-.117.352-.351.352H5.505c-.236 0-.354-.117-.354-.352V.353c0-.233.118-.353.354-.353h2.431c.234 0 .351.12.351.353v14.343l6.203-6.272c.165-.165.33-.246.495-.246h3.239c.144 0 .236.06.285.18.046.149.034.255-.036.315l-6.555 6.344 6.836 8.507c.095.104.117.208.07.358"
-  />
+/** The "k" of the Simple Icons wordmark, which can't be read at 16px. The stroke gives it the weight of the others. */
+export const KaggleIcon = ({ size = 16, className }: BrandIconProps) => (
+  <svg
+    aria-hidden
+    width={size}
+    height={size}
+    viewBox="-0.9 7.125 7.4 7.4"
+    fill="currentColor"
+    stroke="currentColor"
+    strokeWidth={0.35}
+    className={className}
+  >
+    <path d="M.1025 7.3475c-.0681 0-.1022.0341-.1022.102v6.752c0 .0681.034.1022.1022.1022h.7049c.068 0 .1022-.034.1022-.1023v-1.481l.4187-.3985 1.5016 1.91c.041.0477.0884.0716.143.0716h.9091c.0476 0 .0748-.0135.0817-.0407.0135-.041.0066-.075-.0206-.1023l-1.9816-2.4618 1.9002-1.8384c.0204-.0205.0237-.051.01-.092-.0137-.0339-.0408-.051-.0816-.051h-.9398c-.0477 0-.0953.024-.143.0716L.9096 11.607V7.4496c0-.0679-.0342-.102-.1022-.102z" />
+  </svg>
 );
