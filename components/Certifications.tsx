@@ -3,11 +3,11 @@ import Link from "@/components/ui/Link";
 import { certificates } from "@/data/certificates";
 
 /** The certificates marked `featured`. Links go to the issuer's confirmation where there is one. */
-export default function Achievements() {
+export default function Certifications() {
   return (
-    <section aria-label="Achievements" className="border-t border-border pt-4">
-      <h2 className="text-sm font-semibold text-fg">Achievements</h2>
-      <ul className="mt-2 space-y-2 text-xs text-fg-muted">
+    <div className="mt-4 text-xs text-fg-muted">
+      <h3 className="font-semibold">Certifications</h3>
+      <ul className="mt-2 grid gap-x-4 gap-y-2 lg:grid-cols-3">
         {certificates
           .filter((certificate) => certificate.featured)
           .map(({ id, name, issuer, date, imagePath, verifyUrl }) => {
@@ -27,6 +27,6 @@ export default function Achievements() {
             );
           })}
       </ul>
-    </section>
+    </div>
   );
 }

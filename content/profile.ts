@@ -5,6 +5,7 @@ import { GITHUB_USERNAME } from "./github.ts";
 
 export interface Education {
   institution: string;
+  shortName: string;
   degree: string;
   /** Graduation year. */
   end: string;
@@ -71,6 +72,7 @@ export const profile: Profile = {
   },
   education: {
     institution: "Pimpri Chinchwad College of Engineering",
+    shortName: "PCCOE",
     degree: "B.Tech Computer Engineering",
     end: "2027",
     cgpa: "8.25",

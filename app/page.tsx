@@ -1,6 +1,7 @@
 import Contact from "@/components/Contact";
 import ContributionActivity from "@/components/ContributionActivity";
 import ContributionGraph from "@/components/ContributionGraph";
+import Education from "@/components/Education";
 import Experience from "@/components/Experience";
 import Languages from "@/components/Languages";
 import OpenSource from "@/components/OpenSource";
@@ -32,6 +33,7 @@ export default async function Home() {
           <Readme />
         </div>
         <Experience />
+        <Education />
         <Projects projects={projects} />
         <Languages languages={languages} topics={topics} />
         <ContributionGraph lastYear={lastYear} years={years} />

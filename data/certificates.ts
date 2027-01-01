@@ -6,7 +6,7 @@ export interface Certificate {
   imagePath: string;
   /** Issuer's page that confirms the certificate. */
   verifyUrl?: string;
-  /** Shown in the sidebar. Keep this to three at most. */
+  /** Shown in the Education section. Keep this to three at most. */
   featured?: boolean;
 }
 

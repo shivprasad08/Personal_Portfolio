@@ -7,14 +7,13 @@ import {
   MailIcon,
   MarkGithubIcon,
 } from "@primer/octicons-react";
-import Achievements from "@/components/Achievements";
 import CopyEmailButton from "@/components/CopyEmailButton";
 import StickyAside from "@/components/StickyAside";
 import { ButtonLink } from "@/components/ui/Button";
 import Link from "@/components/ui/Link";
 import { profile } from "@/content/profile";
 
-const { links, education } = profile;
+const { links } = profile;
 
 const META_LINKS = [
   { label: links.email, href: `mailto:${links.email}`, Icon: MailIcon },
@@ -83,19 +82,6 @@ export default function Sidebar() {
           </li>
         ))}
       </ul>
-
-      <Achievements />
-
-      <section aria-label="Education" className="border-t border-border pt-4">
-        <h2 className="text-sm font-semibold text-fg">Education</h2>
-        <div className="mt-2 text-xs text-fg-muted">
-          <p className="text-fg">{education.degree}</p>
-          <p>{education.institution}</p>
-          <p>
-            {education.end}, CGPA {education.cgpa}
-          </p>
-        </div>
-      </section>
 
       {research.length > 0 && (
         <section aria-label="Research" className="border-t border-border pt-4">
