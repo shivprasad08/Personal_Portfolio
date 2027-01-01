@@ -9,6 +9,8 @@ export interface ProjectMedia {
   alt: string;
   /** Videos only: shown until it is played. */
   poster?: string;
+  /** Used instead once this file is in public/media. Looked up when the site is built. */
+  replacement?: { src: string; width: number; height: number; alt: string };
 }
 
 export interface Project {
@@ -81,6 +83,19 @@ export const projects: Project[] = [
       "Creates embeddings locally with fastembed, without an external API.",
     ],
     demoUrl: "https://briefly-three-sigma.vercel.app",
+    media: {
+      type: "image",
+      src: "/media/briefly.webp",
+      width: 1280,
+      height: 800,
+      alt: "Briefly's landing-page demo with a sample document: an answer with two citations, and the cited passage highlighted in the PDF",
+      replacement: {
+        src: "/media/briefly-chat.png",
+        width: 1280,
+        height: 800,
+        alt: "A Briefly chat answering a question about an uploaded PDF, with citations",
+      },
+    },
     featured: true,
     order: 3,
   },

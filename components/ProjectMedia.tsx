@@ -1,9 +1,16 @@
 import Image from "next/image";
 import type { ProjectMedia as Media } from "@/content/projects";
 
-const CLASS_NAME = "aspect-[16/10] w-full rounded-md border border-border object-cover";
+/** Files in public/media when the site was built; see next.config.ts. */
+const FILES = (process.env.MEDIA_FILES ?? "").split(",");
 
-export default function ProjectMedia({ media: { type, src, width, height, alt, poster } }: { media: Media }) {
+const CLASS_NAME = "aspect-[16/10] w-full rounded-md border border-border object-cover object-top";
+
+export default function ProjectMedia({ media }: { media: Media }) {
+  const { type, poster, replacement } = media;
+  const hasReplacement = replacement !== undefined && FILES.includes(replacement.src.replace("/media/", ""));
+  const { src, width, height, alt } = hasReplacement ? replacement : media;
+
   if (type === "video") {
     return (
       <video

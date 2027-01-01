@@ -13,7 +13,9 @@ const BLOCKED_STATUSES = new Set([403, 429, 999]);
 
 function findStrings(value: unknown): string[] {
   if (typeof value === "string") return [value];
-  return typeof value === "object" && value !== null ? Object.values(value).flatMap(findStrings) : [];
+  if (typeof value !== "object" || value === null) return [];
+  // A replacement image may be missing; the site then shows the original.
+  return Object.entries(value).flatMap(([key, entry]) => (key === "replacement" ? [] : findStrings(entry)));
 }
 
 const strings = findStrings([profile, projects, certificates]);
