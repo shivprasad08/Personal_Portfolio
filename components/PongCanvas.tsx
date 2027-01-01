@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import Button from "@/components/ui/Button";
 
 // Self-playing Pong that bounces off a pixel-drawn "404 / PAGE NOT FOUND".
 const GLYPHS: Record<string, string[]> = {
@@ -56,6 +57,8 @@ function textPixels(text: string, centerX: number, y: number, size: number): Pix
 
 export default function PongCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const gameRef = useRef<{ play: () => void; pause: () => void }>(null);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -170,24 +173,58 @@ export default function PongCanvas() {
       frame = requestAnimationFrame(loop);
     };
 
-    // With reduced motion, show a single still frame instead of the game.
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const start = () => {
-      cancelAnimationFrame(frame);
-      reset();
-      if (reducedMotion.matches) draw();
-      else loop();
+    const pause = () => cancelAnimationFrame(frame);
+    const play = () => {
+      pause();
+      frame = requestAnimationFrame(loop);
     };
+    gameRef.current = { play, pause };
 
-    start();
-    window.addEventListener("resize", start);
-    reducedMotion.addEventListener("change", start);
+    // Resizing starts a new, paused round.
+    const observer = new ResizeObserver(() => {
+      if (canvas.clientWidth === width && canvas.clientHeight === height) return;
+      pause();
+      setPlaying(false);
+      reset();
+      draw();
+    });
+    observer.observe(canvas);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", start);
-      reducedMotion.removeEventListener("change", start);
+      pause();
+      observer.disconnect();
+      gameRef.current = null;
     };
   }, []);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />;
+  useEffect(() => {
+    if (playing) gameRef.current?.play();
+    else gameRef.current?.pause();
+  }, [playing]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+      // Space already activates focused buttons and links.
+      if ((e.target as Element).closest("a, button, input, textarea, select")) return;
+      // With reduced motion, only the button can start the animation.
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      e.preventDefault();
+      setPlaying((p) => !p);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return (
+    <div>
+      {/* 482px wide including the border, so the canvas itself is 480x270. */}
+      <div className="w-full max-w-[482px] overflow-hidden rounded-md border border-border">
+        <canvas ref={canvasRef} aria-hidden="true" className="block aspect-video w-full" />
+      </div>
+      <div className="mt-4 flex items-center gap-3">
+        <Button onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</Button>
+        <span className="text-xs text-fg-muted motion-reduce:hidden">or press Space</span>
+      </div>
+    </div>
+  );
 }
