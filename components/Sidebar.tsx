@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { LinkIcon, LocationIcon, MailIcon, MarkGithubIcon } from "@primer/octicons-react";
+import { DownloadIcon, LinkIcon, LocationIcon, MailIcon, MarkGithubIcon } from "@primer/octicons-react";
+import { ButtonLink } from "@/components/ui/Button";
 import Link from "@/components/ui/Link";
 import { GITHUB_USERNAME } from "@/config/github";
 import { EMAIL, GITHUB_URL, NAME, X_URL } from "@/config/profile";
@@ -30,6 +31,9 @@ export default function Sidebar() {
       <p className="mt-4 text-base text-fg-muted">
         Final-year Computer Engineering student at PCCOE, seeking full-time AI and software engineering roles.
       </p>
+      <ButtonLink href="/resume.pdf" download="Shivprasad_Mahind_Resume.pdf" prefetch={false} className="mt-4 w-full">
+        <DownloadIcon size={16} /> Download resume
+      </ButtonLink>
       <ul className="mt-4 space-y-2 text-sm">
         <li className="flex items-center gap-2 text-fg-muted">
           <LocationIcon size={16} /> Pimpri, Maharashtra
