@@ -40,7 +40,7 @@ export const profile: Profile = {
     "I am a Final-year Computer Engineering student at PCCOE, actively seeking full-time AI and software engineering roles.",
     "My journey spans building AI-powered systems and full-stack applications, competing in hackathons, and contributing to open source projects. I work across the entire stack — from backend APIs and modern frontends to LLM integrations and RAG pipelines — and I thrive in environments where I can solve complex problems and ship fast.",
     "Beyond writing code, I've co-authored a deep learning research paper on medical image classification. Whether working independently on a critical problem or collaborating in a fast-paced hackathon environment, I bring a calm, methodical approach to building impactful solutions.",
-    "Open-source contributions to Kubernetes and Sugar Labs (in review).",
+    "Open-source contributor: pull requests to Kubernetes, TensorFlow and Sugar Labs.",
     "I'm drawn to the intersection of AI and engineering — where cutting-edge models meet production systems. Currently exploring the AI/ML domain and open source. Let's connect!",
   ],
   status: "Open to 2027 SDE, backend and AI/ML roles.",
