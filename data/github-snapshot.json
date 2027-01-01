@@ -1,0 +1,1737 @@
+{
+  "fetchedAt": "2027-01-01T16:37:59.909Z",
+  "lastYear": {
+    "start": "2025-12-28",
+    "total": 654,
+    "counts": [2,0,0,0,0,0,0,0,5,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,12,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,1,0,0,0,0,0,0,2,20,0,0,8,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,13,0,0,0,0,0,0,0,1,0,4,2,0,1,0,0,0,0,2,3,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,6,9,1,0,0,2,0,0,0,0,6,0,5,0,0,0,1,6,6,4,1,0,2,2,0,0,0,3,0,0,0,0,5,3,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0,9,2,0,0,0,0,0,0,0,0,14,0,2,6,0,0,0,0,3,0,2,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,2,2,0,8,8,2,0,0,0,1,5,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,4,4,0,5,4,0,2,4,29,6,0,1,4,10,4,0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,22,20,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,21,0,0,1,4,0,0,0,0,0,0,0,0,0,2,64,22,11,0,0,0,0,0,12,3,28,11,1,0,7,0,33,23,10,9],
+    "levels": [1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,3,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,0,0,0,0,0,0,0,1,0,1,1,0,1,0,0,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,1,0,0,1,0,0,0,0,1,0,1,0,0,0,1,1,1,1,1,0,1,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,1,0,0,0,0,0,0,0,0,2,0,1,1,0,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,1,1,4,1,0,1,1,2,1,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,0,0,1,1,0,0,0,0,0,0,0,0,0,1,4,3,2,0,0,0,0,0,2,1,4,2,1,0,1,0,4,3,2,2]
+  },
+  "years": [
+    {
+      "year": 2027,
+      "start": "2027-01-01",
+      "total": 9,
+      "counts": [9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "levels": [4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    },
+    {
+      "year": 2026,
+      "start": "2026-01-01",
+      "total": 643,
+      "counts": [0,0,0,0,5,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,12,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,1,0,0,0,0,0,0,2,20,0,0,8,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,13,0,0,0,0,0,0,0,1,0,4,2,0,1,0,0,0,0,2,3,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,6,9,1,0,0,2,0,0,0,0,6,0,5,0,0,0,1,6,6,4,1,0,2,2,0,0,0,3,0,0,0,0,5,3,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0,9,2,0,0,0,0,0,0,0,0,14,0,2,6,0,0,0,0,3,0,2,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,2,2,0,8,8,2,0,0,0,1,5,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,4,4,0,5,4,0,2,4,29,6,0,1,4,10,4,0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,22,20,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,21,0,0,1,4,0,0,0,0,0,0,0,0,0,2,64,22,11,0,0,0,0,0,12,3,28,11,1,0,7,0,33,23,10],
+      "levels": [0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,3,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,0,0,0,0,0,0,0,1,0,1,1,0,1,0,0,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,1,0,0,1,0,0,0,0,1,0,1,0,0,0,1,1,1,1,1,0,1,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,1,0,0,0,0,0,0,0,0,2,0,1,1,0,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,1,1,4,1,0,1,1,2,1,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,0,0,1,1,0,0,0,0,0,0,0,0,0,1,4,3,2,0,0,0,0,0,2,1,4,2,1,0,1,0,4,3,2]
+    },
+    {
+      "year": 2025,
+      "start": "2025-01-01",
+      "total": 154,
+      "counts": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,1,1,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,11,0,3,0,0,0,0,11,0,10,0,0,0,0,0,0,0,0,0,0,0,0,10,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0,2,0,0,0],
+      "levels": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,3,0,1,0,0,0,0,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,1,0,0,0]
+    },
+    {
+      "year": 2024,
+      "start": "2024-01-01",
+      "total": 72,
+      "counts": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,1,0,3,0,0,0,0,0,3,0,9,0,0,0,0,0,0,0,0,0,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,17,2,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "levels": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,1,0,2,0,0,0,0,0,2,0,4,0,0,0,0,0,0,0,0,0,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,4,2,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    },
+    {
+      "year": 2023,
+      "start": "2023-01-01",
+      "total": 1,
+      "counts": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "levels": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    }
+  ],
+  "pullRequests": {
+    "external": [
+      {
+        "title": "client-go: replace deprecated wait.Poll* with context-based helpers",
+        "number": 144899,
+        "url": "https://github.com/kubernetes/kubernetes/pull/144899",
+        "state": "OPEN",
+        "createdAt": "2026-12-12T08:12:00Z",
+        "mergedAt": null,
+        "additions": 12,
+        "deletions": 8,
+        "comments": 8,
+        "repo": "kubernetes/kubernetes",
+        "isOwnRepo": false
+      },
+      {
+        "title": "Validate vocab_size against dataset cardinality in table_from_dataset",
+        "number": 123366,
+        "url": "https://github.com/tensorflow/tensorflow/pull/123366",
+        "state": "CLOSED",
+        "createdAt": "2026-07-16T04:14:33Z",
+        "mergedAt": null,
+        "additions": 64,
+        "deletions": 3,
+        "comments": 13,
+        "repo": "tensorflow/tensorflow",
+        "isOwnRepo": false
+      },
+      {
+        "title": "Enhance chat response quality.",
+        "number": 3,
+        "url": "https://github.com/RamanRed/Mental-Health/pull/3",
+        "state": "OPEN",
+        "createdAt": "2026-06-12T10:04:08Z",
+        "mergedAt": null,
+        "additions": 168975,
+        "deletions": 13430,
+        "comments": 0,
+        "repo": "RamanRed/Mental-Health",
+        "isOwnRepo": false
+      },
+      {
+        "title": "Add Twilio WhatsApp Groq chatbot integration",
+        "number": 2,
+        "url": "https://github.com/RamanRed/Mental-Health/pull/2",
+        "state": "MERGED",
+        "createdAt": "2026-05-26T02:07:05Z",
+        "mergedAt": "2026-05-26T02:07:13Z",
+        "additions": 1102,
+        "deletions": 2,
+        "comments": 0,
+        "repo": "RamanRed/Mental-Health",
+        "isOwnRepo": false
+      },
+      {
+        "title": "chore: migrate frontend landing page app with dependencies",
+        "number": 1,
+        "url": "https://github.com/RamanRed/Mental-Health/pull/1",
+        "state": "MERGED",
+        "createdAt": "2026-05-25T23:45:32Z",
+        "mergedAt": "2026-05-25T23:45:43Z",
+        "additions": 167192,
+        "deletions": 13426,
+        "comments": 0,
+        "repo": "RamanRed/Mental-Health",
+        "isOwnRepo": false
+      },
+      {
+        "title": "feat: add spelling correction layer for child users in TTS",
+        "number": 147,
+        "url": "https://github.com/sugarlabs/speak-ai/pull/147",
+        "state": "OPEN",
+        "createdAt": "2026-05-16T05:48:59Z",
+        "mergedAt": null,
+        "additions": 29,
+        "deletions": 0,
+        "comments": 1,
+        "repo": "sugarlabs/speak-ai",
+        "isOwnRepo": false
+      },
+      {
+        "title": "fix: apply 24h TTL to email verification tokens to match password reset flow",
+        "number": 1357,
+        "url": "https://github.com/DalgoT4D/DDP_backend/pull/1357",
+        "state": "CLOSED",
+        "createdAt": "2026-05-15T20:01:12Z",
+        "mergedAt": null,
+        "additions": 3,
+        "deletions": 1,
+        "comments": 1,
+        "repo": "DalgoT4D/DDP_backend",
+        "isOwnRepo": false
+      },
+      {
+        "title": "fix: handle DBus exception when Journal service is unavailable in photo face selection",
+        "number": 146,
+        "url": "https://github.com/sugarlabs/speak-ai/pull/146",
+        "state": "OPEN",
+        "createdAt": "2026-05-14T21:16:03Z",
+        "mergedAt": null,
+        "additions": 31,
+        "deletions": 17,
+        "comments": 3,
+        "repo": "sugarlabs/speak-ai",
+        "isOwnRepo": false
+      },
+      {
+        "title": "fix: initialize appsrc to None to prevent UnboundLocalError in Kokoro audio error path",
+        "number": 145,
+        "url": "https://github.com/sugarlabs/speak-ai/pull/145",
+        "state": "CLOSED",
+        "createdAt": "2026-05-14T21:04:38Z",
+        "mergedAt": null,
+        "additions": 2,
+        "deletions": 1,
+        "comments": 2,
+        "repo": "sugarlabs/speak-ai",
+        "isOwnRepo": false
+      }
+    ],
+    "own": [
+      {
+        "title": "fix(deps): update Next.js to 16.5.3 and remove unused nodemailer",
+        "number": 2,
+        "url": "https://github.com/shivprasad08/Personal_Portfolio/pull/2",
+        "state": "MERGED",
+        "createdAt": "2027-01-01T11:57:23Z",
+        "mergedAt": "2027-01-01T11:57:33Z",
+        "additions": 662,
+        "deletions": 469,
+        "comments": 1,
+        "repo": "shivprasad08/Personal_Portfolio",
+        "isOwnRepo": true
+      },
+      {
+        "title": "hotfix/remove admin",
+        "number": 1,
+        "url": "https://github.com/shivprasad08/Personal_Portfolio/pull/1",
+        "state": "MERGED",
+        "createdAt": "2027-01-01T11:39:13Z",
+        "mergedAt": "2027-01-01T11:41:39Z",
+        "additions": 73,
+        "deletions": 1160,
+        "comments": 1,
+        "repo": "shivprasad08/Personal_Portfolio",
+        "isOwnRepo": true
+      },
+      {
+        "title": "P7: Raft snapshots, log compaction and InstallSnapshot",
+        "number": 38,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/38",
+        "state": "MERGED",
+        "createdAt": "2026-12-31T10:19:30Z",
+        "mergedAt": "2026-12-31T18:10:28Z",
+        "additions": 6191,
+        "deletions": 412,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "fix: stop() and gateway close every client handler within a bound",
+        "number": 37,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/37",
+        "state": "MERGED",
+        "createdAt": "2026-12-30T13:24:47Z",
+        "mergedAt": "2026-12-30T14:14:28Z",
+        "additions": 227,
+        "deletions": 34,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "test: suite-wide Raft timing with lease headroom; first-election timeout setting",
+        "number": 36,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/36",
+        "state": "MERGED",
+        "createdAt": "2026-12-30T11:20:31Z",
+        "mergedAt": "2026-12-30T11:39:01Z",
+        "additions": 167,
+        "deletions": 27,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "test: send setup writes through sessions so lease step-downs don't fail setup",
+        "number": 35,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/35",
+        "state": "MERGED",
+        "createdAt": "2026-12-30T07:03:58Z",
+        "mergedAt": "2026-12-30T07:31:21Z",
+        "additions": 140,
+        "deletions": 31,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "P6: linearizable reads, leader redirects, exactly-once client sessions",
+        "number": 34,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/34",
+        "state": "MERGED",
+        "createdAt": "2026-12-30T05:57:32Z",
+        "mergedAt": "2026-12-30T06:13:41Z",
+        "additions": 5110,
+        "deletions": 303,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "fix: withdraw still-queued requests so never-sent writes are provably not applied",
+        "number": 33,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/33",
+        "state": "MERGED",
+        "createdAt": "2026-12-29T20:13:29Z",
+        "mergedAt": "2026-12-30T01:57:29Z",
+        "additions": 505,
+        "deletions": 35,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "docs: README results section and Raft-era corrections",
+        "number": 32,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/32",
+        "state": "MERGED",
+        "createdAt": "2026-12-29T18:28:29Z",
+        "mergedAt": "2026-12-29T18:44:23Z",
+        "additions": 100,
+        "deletions": 33,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "test: assert the SET entry is durable at ack, not all written bytes",
+        "number": 31,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/31",
+        "state": "MERGED",
+        "createdAt": "2026-12-29T17:56:04Z",
+        "mergedAt": "2026-12-29T18:09:15Z",
+        "additions": 50,
+        "deletions": 4,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "fix: async writes share fsyncs again; halted follower behaves as crashed (disk before memory)",
+        "number": 30,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/30",
+        "state": "MERGED",
+        "createdAt": "2026-12-29T15:27:46Z",
+        "mergedAt": "2026-12-29T16:56:38Z",
+        "additions": 502,
+        "deletions": 71,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "test: wait for sampler before asserting one primary; add outcome-unknown golden case",
+        "number": 29,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/29",
+        "state": "MERGED",
+        "createdAt": "2026-12-29T13:24:37Z",
+        "mergedAt": "2026-12-29T13:39:03Z",
+        "additions": 177,
+        "deletions": 38,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "P5: Raft log replication (fixes a, j; quorum by default)",
+        "number": 28,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/28",
+        "state": "MERGED",
+        "createdAt": "2026-12-29T12:07:40Z",
+        "mergedAt": "2026-12-29T13:01:28Z",
+        "additions": 5683,
+        "deletions": 1444,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "fix: config changes return at quorum; honest timeout/leadership-loss errors; shutdown leak",
+        "number": 27,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/27",
+        "state": "MERGED",
+        "createdAt": "2026-12-27T09:48:32Z",
+        "mergedAt": "2026-12-27T10:00:36Z",
+        "additions": 479,
+        "deletions": 116,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "test: per-test leak check; fix cascade (EpochMonitor) and gossip shutdown channel leak",
+        "number": 26,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/26",
+        "state": "MERGED",
+        "createdAt": "2026-12-24T16:29:14Z",
+        "mergedAt": "2026-12-27T05:19:26Z",
+        "additions": 709,
+        "deletions": 56,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "fix: ledger fsync off the event loop; fail-stop on ledger failure (item k)",
+        "number": 25,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/25",
+        "state": "MERGED",
+        "createdAt": "2026-12-23T12:36:54Z",
+        "mergedAt": "2026-12-23T12:49:13Z",
+        "additions": 1029,
+        "deletions": 136,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "P4: Raft leader election (fixes h, p, b; 7/30 → 0/30 stress violations)",
+        "number": 24,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/24",
+        "state": "MERGED",
+        "createdAt": "2026-12-23T07:06:12Z",
+        "mergedAt": "2026-12-23T11:01:33Z",
+        "additions": 4148,
+        "deletions": 832,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "fix: Node.stop() hang on 3.12+, channel leak on cancel, hard per-phase timeout; pytest 9",
+        "number": 21,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/21",
+        "state": "MERGED",
+        "createdAt": "2026-12-22T16:02:20Z",
+        "mergedAt": "2026-12-23T04:07:09Z",
+        "additions": 245,
+        "deletions": 39,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "test: chaos stress mode and item (p) baseline (7/30)",
+        "number": 20,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/20",
+        "state": "MERGED",
+        "createdAt": "2026-12-21T16:10:30Z",
+        "mergedAt": "2026-12-21T16:12:32Z",
+        "additions": 520,
+        "deletions": 7,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "fix: drain in-flight gRPC calls on shutdown (item l)",
+        "number": 14,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/14",
+        "state": "MERGED",
+        "createdAt": "2026-12-15T04:02:03Z",
+        "mergedAt": "2026-12-15T04:02:38Z",
+        "additions": 641,
+        "deletions": 125,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "test: deterministic item (d) setup; item (q) snapshot marker KeyError",
+        "number": 13,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/13",
+        "state": "MERGED",
+        "createdAt": "2026-12-14T17:01:10Z",
+        "mergedAt": "2026-12-15T02:14:27Z",
+        "additions": 85,
+        "deletions": 13,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "test: precise known-item xfails; deterministic item (p) setup",
+        "number": 12,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/12",
+        "state": "MERGED",
+        "createdAt": "2026-12-14T16:41:10Z",
+        "mergedAt": "2026-12-14T16:41:37Z",
+        "additions": 191,
+        "deletions": 35,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "test: item (p) stale-leader rollback; compact chaos job summary",
+        "number": 11,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/11",
+        "state": "MERGED",
+        "createdAt": "2026-12-14T02:52:48Z",
+        "mergedAt": "2026-12-14T03:32:07Z",
+        "additions": 226,
+        "deletions": 13,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "Hardening P1–P3: tooling, refactor, correctness harness",
+        "number": 1,
+        "url": "https://github.com/shivprasad08/mini_redis/pull/1",
+        "state": "MERGED",
+        "createdAt": "2026-12-13T17:11:20Z",
+        "mergedAt": "2026-12-13T17:37:15Z",
+        "additions": 14838,
+        "deletions": 4911,
+        "comments": 1,
+        "repo": "shivprasad08/mini_redis",
+        "isOwnRepo": true
+      },
+      {
+        "title": "Deploy",
+        "number": 6,
+        "url": "https://github.com/shivprasad08/Briefly/pull/6",
+        "state": "MERGED",
+        "createdAt": "2026-12-01T18:44:38Z",
+        "mergedAt": "2026-12-01T18:45:07Z",
+        "additions": 4133,
+        "deletions": 288,
+        "comments": 0,
+        "repo": "shivprasad08/Briefly",
+        "isOwnRepo": true
+      },
+      {
+        "title": "feat: library (list, search, keyboard, drop to create); local cross-e…",
+        "number": 5,
+        "url": "https://github.com/shivprasad08/Briefly/pull/5",
+        "state": "MERGED",
+        "createdAt": "2026-11-28T13:44:14Z",
+        "mergedAt": "2026-11-28T13:44:27Z",
+        "additions": 1940,
+        "deletions": 477,
+        "comments": 0,
+        "repo": "shivprasad08/Briefly",
+        "isOwnRepo": true
+      },
+      {
+        "title": "feat(workspace): document-first notebook: PDF viewer, citation highli…",
+        "number": 4,
+        "url": "https://github.com/shivprasad08/Briefly/pull/4",
+        "state": "MERGED",
+        "createdAt": "2026-11-28T12:31:40Z",
+        "mergedAt": "2026-11-28T12:31:59Z",
+        "additions": 4319,
+        "deletions": 507,
+        "comments": 0,
+        "repo": "shivprasad08/Briefly",
+        "isOwnRepo": true
+      },
+      {
+        "title": "feat(ui): design system (tokens, type, components, styleguide) and ed…",
+        "number": 3,
+        "url": "https://github.com/shivprasad08/Briefly/pull/3",
+        "state": "MERGED",
+        "createdAt": "2026-11-28T09:53:36Z",
+        "mergedAt": "2026-11-28T09:53:49Z",
+        "additions": 3364,
+        "deletions": 6162,
+        "comments": 0,
+        "repo": "shivprasad08/Briefly",
+        "isOwnRepo": true
+      },
+      {
+        "title": "Foundation",
+        "number": 2,
+        "url": "https://github.com/shivprasad08/Briefly/pull/2",
+        "state": "MERGED",
+        "createdAt": "2026-11-28T08:11:22Z",
+        "mergedAt": "2026-11-28T08:11:34Z",
+        "additions": 1803,
+        "deletions": 751,
+        "comments": 0,
+        "repo": "shivprasad08/Briefly",
+        "isOwnRepo": true
+      },
+      {
+        "title": "Foundation",
+        "number": 1,
+        "url": "https://github.com/shivprasad08/Briefly/pull/1",
+        "state": "MERGED",
+        "createdAt": "2026-11-28T07:20:10Z",
+        "mergedAt": "2026-11-28T07:20:23Z",
+        "additions": 3523,
+        "deletions": 3406,
+        "comments": 0,
+        "repo": "shivprasad08/Briefly",
+        "isOwnRepo": true
+      },
+      {
+        "title": "Llm profiler upgrade",
+        "number": 3,
+        "url": "https://github.com/shivprasad08/learning-path-recommender/pull/3",
+        "state": "MERGED",
+        "createdAt": "2026-08-31T14:23:55Z",
+        "mergedAt": "2026-08-31T14:24:05Z",
+        "additions": 208,
+        "deletions": 11,
+        "comments": 0,
+        "repo": "shivprasad08/learning-path-recommender",
+        "isOwnRepo": true
+      },
+      {
+        "title": "Upgrade profiler to LLM-based structured extraction (Module 9)",
+        "number": 2,
+        "url": "https://github.com/shivprasad08/learning-path-recommender/pull/2",
+        "state": "MERGED",
+        "createdAt": "2026-08-31T09:55:58Z",
+        "mergedAt": "2026-08-31T10:13:32Z",
+        "additions": 68,
+        "deletions": 19,
+        "comments": 0,
+        "repo": "shivprasad08/learning-path-recommender",
+        "isOwnRepo": true
+      },
+      {
+        "title": "Expand skill taxonomy to 47 nodes (databases, security, system design…",
+        "number": 1,
+        "url": "https://github.com/shivprasad08/learning-path-recommender/pull/1",
+        "state": "MERGED",
+        "createdAt": "2026-08-31T09:43:02Z",
+        "mergedAt": "2026-08-31T09:44:51Z",
+        "additions": 305,
+        "deletions": 9,
+        "comments": 0,
+        "repo": "shivprasad08/learning-path-recommender",
+        "isOwnRepo": true
+      }
+    ]
+  },
+  "projectRepos": [
+    {
+      "name": "mini_redis",
+      "url": "https://github.com/shivprasad08/mini_redis",
+      "description": null,
+      "primaryLanguage": {
+        "name": "Python",
+        "color": "#3572A5"
+      },
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2027-01-01T12:06:42Z",
+      "homepageUrl": null,
+      "topics": [],
+      "isPrivate": false
+    },
+    {
+      "name": "CodeGraph",
+      "url": "https://github.com/shivprasad08/CodeGraph",
+      "description": null,
+      "primaryLanguage": {
+        "name": "Python",
+        "color": "#3572A5"
+      },
+      "stars": 1,
+      "forks": 0,
+      "pushedAt": "2026-11-27T12:23:52Z",
+      "homepageUrl": "https://code-graph-ashy.vercel.app",
+      "topics": [],
+      "isPrivate": false
+    },
+    {
+      "name": "VoiceKhata",
+      "url": "https://github.com/shivprasad08/VoiceKhata",
+      "description": null,
+      "primaryLanguage": {
+        "name": "Python",
+        "color": "#3572A5"
+      },
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-06-03T16:16:21Z",
+      "homepageUrl": null,
+      "topics": [],
+      "isPrivate": false
+    },
+    {
+      "name": "Medical_graph_rag",
+      "url": "https://github.com/shivprasad08/Medical_graph_rag",
+      "description": null,
+      "primaryLanguage": {
+        "name": "Python",
+        "color": "#3572A5"
+      },
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-05-16T17:46:59Z",
+      "homepageUrl": null,
+      "topics": [],
+      "isPrivate": false
+    },
+    {
+      "name": "CodeEditor",
+      "url": "https://github.com/shivprasad08/CodeEditor",
+      "description": null,
+      "primaryLanguage": {
+        "name": "JavaScript",
+        "color": "#f1e05a"
+      },
+      "stars": 1,
+      "forks": 0,
+      "pushedAt": "2026-08-28T11:13:28Z",
+      "homepageUrl": "https://code-editor-client-eosin.vercel.app",
+      "topics": [],
+      "isPrivate": false
+    },
+    {
+      "name": "HobbyMatch",
+      "url": "https://github.com/shivprasad08/HobbyMatch",
+      "description": null,
+      "primaryLanguage": {
+        "name": "JavaScript",
+        "color": "#f1e05a"
+      },
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-04-25T01:17:12Z",
+      "homepageUrl": null,
+      "topics": [],
+      "isPrivate": false
+    },
+    {
+      "name": "Prep",
+      "url": "https://github.com/shivprasad08/Prep",
+      "description": null,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
+      },
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-03-15T08:22:48Z",
+      "homepageUrl": "https://prep-blond.vercel.app",
+      "topics": [],
+      "isPrivate": false
+    },
+    {
+      "name": "FoodBridge",
+      "url": "https://github.com/shivprasad08/FoodBridge",
+      "description": null,
+      "primaryLanguage": {
+        "name": "JavaScript",
+        "color": "#f1e05a"
+      },
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-04-07T17:19:33Z",
+      "homepageUrl": null,
+      "topics": [],
+      "isPrivate": false
+    },
+    {
+      "name": "URL_Shotrner",
+      "url": "https://github.com/shivprasad08/URL_Shotrner",
+      "description": null,
+      "primaryLanguage": {
+        "name": "JavaScript",
+        "color": "#f1e05a"
+      },
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-02-03T17:05:25Z",
+      "homepageUrl": null,
+      "topics": [],
+      "isPrivate": false
+    },
+    {
+      "name": "Briefly",
+      "url": "https://github.com/shivprasad08/Briefly",
+      "description": null,
+      "primaryLanguage": {
+        "name": "JavaScript",
+        "color": "#f1e05a"
+      },
+      "stars": 1,
+      "forks": 0,
+      "pushedAt": "2026-12-02T16:24:11Z",
+      "homepageUrl": "https://briefly-three-sigma.vercel.app",
+      "topics": [],
+      "isPrivate": false
+    },
+    {
+      "name": "BudgetBuddy",
+      "url": "https://github.com/shivprasad08/BudgetBuddy",
+      "description": null,
+      "primaryLanguage": {
+        "name": "JavaScript",
+        "color": "#f1e05a"
+      },
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-02-05T11:27:26Z",
+      "homepageUrl": null,
+      "topics": [],
+      "isPrivate": false
+    }
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "color": "#3572A5",
+      "bytes": 8147271,
+      "percent": 57.8
+    },
+    {
+      "name": "JavaScript",
+      "color": "#f1e05a",
+      "bytes": 3023881,
+      "percent": 21.5
+    },
+    {
+      "name": "Jupyter Notebook",
+      "color": "#DA5B0B",
+      "bytes": 1534938,
+      "percent": 10.9
+    },
+    {
+      "name": "TypeScript",
+      "color": "#3178c6",
+      "bytes": 919687,
+      "percent": 6.5
+    },
+    {
+      "name": "C++",
+      "color": "#f34b7d",
+      "bytes": 214766,
+      "percent": 1.5
+    },
+    {
+      "name": "HTML",
+      "color": "#e34c26",
+      "bytes": 101875,
+      "percent": 0.7
+    },
+    {
+      "name": "CSS",
+      "color": "#663399",
+      "bytes": 82530,
+      "percent": 0.6
+    },
+    {
+      "name": "HCL",
+      "color": "#844FBA",
+      "bytes": 15262,
+      "percent": 0.1
+    },
+    {
+      "name": "Tree-sitter Query",
+      "color": "#8ea64c",
+      "bytes": 15101,
+      "percent": 0.1
+    },
+    {
+      "name": "Dockerfile",
+      "color": "#384d54",
+      "bytes": 10434,
+      "percent": 0.1
+    },
+    {
+      "name": "Lua",
+      "color": "#000080",
+      "bytes": 8144,
+      "percent": 0.1
+    },
+    {
+      "name": "Shell",
+      "color": "#89e051",
+      "bytes": 3236,
+      "percent": 0
+    },
+    {
+      "name": "CMake",
+      "color": "#DA3434",
+      "bytes": 2675,
+      "percent": 0
+    },
+    {
+      "name": "Batchfile",
+      "color": "#C1F12E",
+      "bytes": 2478,
+      "percent": 0
+    },
+    {
+      "name": "PowerShell",
+      "color": "#012456",
+      "bytes": 1749,
+      "percent": 0
+    },
+    {
+      "name": "Jinja",
+      "color": "#a52a22",
+      "bytes": 754,
+      "percent": 0
+    },
+    {
+      "name": "Mako",
+      "color": "#7e858d",
+      "bytes": 635,
+      "percent": 0
+    },
+    {
+      "name": "Procfile",
+      "color": "#3B2F63",
+      "bytes": 50,
+      "percent": 0
+    }
+  ],
+  "activity": [
+    {
+      "month": "2027-01",
+      "commits": [
+        {
+          "repo": "shivprasad08/Personal_Portfolio",
+          "url": "https://github.com/shivprasad08/Personal_Portfolio",
+          "count": 7
+        }
+      ],
+      "pullRequests": [
+        {
+          "repo": "shivprasad08/Personal_Portfolio",
+          "url": "https://github.com/shivprasad08/Personal_Portfolio",
+          "opened": 2,
+          "merged": 2
+        }
+      ],
+      "reposCreated": []
+    },
+    {
+      "month": "2026-12",
+      "commits": [
+        {
+          "repo": "shivprasad08/mini_redis",
+          "url": "https://github.com/shivprasad08/mini_redis",
+          "count": 203
+        },
+        {
+          "repo": "shivprasad08/Briefly",
+          "url": "https://github.com/shivprasad08/Briefly",
+          "count": 4
+        }
+      ],
+      "pullRequests": [
+        {
+          "repo": "shivprasad08/mini_redis",
+          "url": "https://github.com/shivprasad08/mini_redis",
+          "opened": 22,
+          "merged": 22
+        },
+        {
+          "repo": "kubernetes/kubernetes",
+          "url": "https://github.com/kubernetes/kubernetes",
+          "opened": 1,
+          "merged": 0
+        },
+        {
+          "repo": "shivprasad08/Briefly",
+          "url": "https://github.com/shivprasad08/Briefly",
+          "opened": 1,
+          "merged": 1
+        }
+      ],
+      "reposCreated": []
+    },
+    {
+      "month": "2026-11",
+      "commits": [
+        {
+          "repo": "shivprasad08/CodeGraph",
+          "url": "https://github.com/shivprasad08/CodeGraph",
+          "count": 48
+        },
+        {
+          "repo": "shivprasad08/Briefly",
+          "url": "https://github.com/shivprasad08/Briefly",
+          "count": 20
+        }
+      ],
+      "pullRequests": [
+        {
+          "repo": "shivprasad08/Briefly",
+          "url": "https://github.com/shivprasad08/Briefly",
+          "opened": 5,
+          "merged": 5
+        }
+      ],
+      "reposCreated": []
+    },
+    {
+      "month": "2026-10",
+      "commits": [
+        {
+          "repo": "shivprasad08/CodeGraph",
+          "url": "https://github.com/shivprasad08/CodeGraph",
+          "count": 59
+        },
+        {
+          "repo": "shivprasad08/mini_redis",
+          "url": "https://github.com/shivprasad08/mini_redis",
+          "count": 17
+        },
+        {
+          "repo": "shivprasad08/Briefly",
+          "url": "https://github.com/shivprasad08/Briefly",
+          "count": 4
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": []
+    },
+    {
+      "month": "2026-09",
+      "commits": [
+        {
+          "repo": "shivprasad08/CodeGraph",
+          "url": "https://github.com/shivprasad08/CodeGraph",
+          "count": 8
+        },
+        {
+          "repo": "shivprasad08/ringsentinel",
+          "url": "https://github.com/shivprasad08/ringsentinel",
+          "count": 8
+        },
+        {
+          "repo": "shivprasad08/Briefly",
+          "url": "https://github.com/shivprasad08/Briefly",
+          "count": 2
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": []
+    },
+    {
+      "month": "2026-08",
+      "commits": [
+        {
+          "repo": "shivprasad08/CodeGraph",
+          "url": "https://github.com/shivprasad08/CodeGraph",
+          "count": 8
+        },
+        {
+          "repo": "shivprasad08/learning-path-recommender",
+          "url": "https://github.com/shivprasad08/learning-path-recommender",
+          "count": 4
+        },
+        {
+          "repo": "shivprasad08/ringsentinel",
+          "url": "https://github.com/shivprasad08/ringsentinel",
+          "count": 4
+        },
+        {
+          "repo": "shivprasad08/CodeEditor",
+          "url": "https://github.com/shivprasad08/CodeEditor",
+          "count": 3
+        },
+        {
+          "repo": "shivprasad08/mini_redis",
+          "url": "https://github.com/shivprasad08/mini_redis",
+          "count": 1
+        }
+      ],
+      "pullRequests": [
+        {
+          "repo": "shivprasad08/learning-path-recommender",
+          "url": "https://github.com/shivprasad08/learning-path-recommender",
+          "opened": 3,
+          "merged": 3
+        }
+      ],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/learning-path-recommender",
+          "url": "https://github.com/shivprasad08/learning-path-recommender",
+          "createdAt": "2026-08-31T09:01:20Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        },
+        {
+          "repo": "shivprasad08/ringsentinel",
+          "url": "https://github.com/shivprasad08/ringsentinel",
+          "createdAt": "2026-08-23T14:16:14Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        },
+        {
+          "repo": "shivprasad08/mini_redis",
+          "url": "https://github.com/shivprasad08/mini_redis",
+          "createdAt": "2026-08-09T18:33:53Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2026-07",
+      "commits": [
+        {
+          "repo": "shivprasad08/CodeGraph",
+          "url": "https://github.com/shivprasad08/CodeGraph",
+          "count": 30
+        },
+        {
+          "repo": "shivprasad08/Distributed_Systems",
+          "url": "https://github.com/shivprasad08/Distributed_Systems",
+          "count": 3
+        },
+        {
+          "repo": "shivprasad08/ClickStream",
+          "url": "https://github.com/shivprasad08/ClickStream",
+          "count": 3
+        },
+        {
+          "repo": "shivprasad08/CodeEditor",
+          "url": "https://github.com/shivprasad08/CodeEditor",
+          "count": 3
+        },
+        {
+          "repo": "shivprasad08/api_rate_limiter",
+          "url": "https://github.com/shivprasad08/api_rate_limiter",
+          "count": 2
+        },
+        {
+          "repo": "shivprasad08/Briefly",
+          "url": "https://github.com/shivprasad08/Briefly",
+          "count": 2
+        },
+        {
+          "repo": "shivprasad08/Personal_Portfolio",
+          "url": "https://github.com/shivprasad08/Personal_Portfolio",
+          "count": 1
+        }
+      ],
+      "pullRequests": [
+        {
+          "repo": "tensorflow/tensorflow",
+          "url": "https://github.com/tensorflow/tensorflow",
+          "opened": 1,
+          "merged": 0
+        }
+      ],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/api_rate_limiter",
+          "url": "https://github.com/shivprasad08/api_rate_limiter",
+          "createdAt": "2026-07-28T19:39:37Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        },
+        {
+          "repo": "shivprasad08/Distributed_Systems",
+          "url": "https://github.com/shivprasad08/Distributed_Systems",
+          "createdAt": "2026-07-17T04:28:28Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        },
+        {
+          "repo": "shivprasad08/ClickStream",
+          "url": "https://github.com/shivprasad08/ClickStream",
+          "createdAt": "2026-07-04T12:07:52Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        },
+        {
+          "repo": "shivprasad08/CodeGraph",
+          "url": "https://github.com/shivprasad08/CodeGraph",
+          "createdAt": "2026-07-02T11:45:47Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2026-06",
+      "commits": [
+        {
+          "repo": "shivprasad08/VoiceKhata",
+          "url": "https://github.com/shivprasad08/VoiceKhata",
+          "count": 10
+        },
+        {
+          "repo": "shivprasad08/Personal_Portfolio",
+          "url": "https://github.com/shivprasad08/Personal_Portfolio",
+          "count": 5
+        },
+        {
+          "repo": "shivprasad08/scope-firewall",
+          "url": "https://github.com/shivprasad08/scope-firewall",
+          "count": 3
+        },
+        {
+          "repo": "shivprasad08/vocallabs-outreach-pipeline",
+          "url": "https://github.com/shivprasad08/vocallabs-outreach-pipeline",
+          "count": 3
+        },
+        {
+          "repo": "shivprasad08/Briefly",
+          "url": "https://github.com/shivprasad08/Briefly",
+          "count": 2
+        },
+        {
+          "repo": "shivprasad08/Multi-Agent-Research",
+          "url": "https://github.com/shivprasad08/Multi-Agent-Research",
+          "count": 2
+        },
+        {
+          "repo": "shivprasad08/CodeDoctor",
+          "url": "https://github.com/shivprasad08/CodeDoctor",
+          "count": 1
+        }
+      ],
+      "pullRequests": [
+        {
+          "repo": "RamanRed/Mental-Health",
+          "url": "https://github.com/RamanRed/Mental-Health",
+          "opened": 1,
+          "merged": 0
+        }
+      ],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/scope-firewall",
+          "url": "https://github.com/shivprasad08/scope-firewall",
+          "createdAt": "2026-06-18T04:45:35Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        },
+        {
+          "repo": "shivprasad08/CodeDoctor",
+          "url": "https://github.com/shivprasad08/CodeDoctor",
+          "createdAt": "2026-06-17T05:24:54Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        },
+        {
+          "repo": "shivprasad08/vocallabs-outreach-pipeline",
+          "url": "https://github.com/shivprasad08/vocallabs-outreach-pipeline",
+          "createdAt": "2026-06-07T07:32:09Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        },
+        {
+          "repo": "shivprasad08/Multi-Agent-Research",
+          "url": "https://github.com/shivprasad08/Multi-Agent-Research",
+          "createdAt": "2026-06-04T06:18:30Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        },
+        {
+          "repo": "shivprasad08/VoiceKhata",
+          "url": "https://github.com/shivprasad08/VoiceKhata",
+          "createdAt": "2026-06-02T04:21:11Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2026-05",
+      "commits": [
+        {
+          "repo": "shivprasad08/Personal_Portfolio",
+          "url": "https://github.com/shivprasad08/Personal_Portfolio",
+          "count": 16
+        },
+        {
+          "repo": "shivprasad08/RedisLite",
+          "url": "https://github.com/shivprasad08/RedisLite",
+          "count": 2
+        },
+        {
+          "repo": "shivprasad08/Medical_graph_rag",
+          "url": "https://github.com/shivprasad08/Medical_graph_rag",
+          "count": 1
+        }
+      ],
+      "pullRequests": [
+        {
+          "repo": "sugarlabs/speak-ai",
+          "url": "https://github.com/sugarlabs/speak-ai",
+          "opened": 3,
+          "merged": 0
+        },
+        {
+          "repo": "RamanRed/Mental-Health",
+          "url": "https://github.com/RamanRed/Mental-Health",
+          "opened": 2,
+          "merged": 2
+        },
+        {
+          "repo": "DalgoT4D/DDP_backend",
+          "url": "https://github.com/DalgoT4D/DDP_backend",
+          "opened": 1,
+          "merged": 0
+        }
+      ],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/RedisLite",
+          "url": "https://github.com/shivprasad08/RedisLite",
+          "createdAt": "2026-05-26T09:17:27Z",
+          "language": {
+            "name": "C++",
+            "color": "#f34b7d"
+          }
+        },
+        {
+          "repo": "shivprasad08/Personal_Portfolio",
+          "url": "https://github.com/shivprasad08/Personal_Portfolio",
+          "createdAt": "2026-05-17T07:15:44Z",
+          "language": {
+            "name": "TypeScript",
+            "color": "#3178c6"
+          }
+        },
+        {
+          "repo": "shivprasad08/Medical_graph_rag",
+          "url": "https://github.com/shivprasad08/Medical_graph_rag",
+          "createdAt": "2026-05-16T17:43:59Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2026-04",
+      "commits": [
+        {
+          "repo": "shivprasad08/FoodBridge",
+          "url": "https://github.com/shivprasad08/FoodBridge",
+          "count": 14
+        },
+        {
+          "repo": "shivprasad08/HobbyMatch",
+          "url": "https://github.com/shivprasad08/HobbyMatch",
+          "count": 3
+        },
+        {
+          "repo": "shivprasad08/CodeEditor",
+          "url": "https://github.com/shivprasad08/CodeEditor",
+          "count": 3
+        },
+        {
+          "repo": "shivprasad08/shivprasad08",
+          "url": "https://github.com/shivprasad08/shivprasad08",
+          "count": 1
+        },
+        {
+          "repo": "tanishqtajne25/Portfolio-Optimizer",
+          "url": "https://github.com/tanishqtajne25/Portfolio-Optimizer",
+          "count": 1
+        },
+        {
+          "repo": "shivprasad08/Operating-Systems",
+          "url": "https://github.com/shivprasad08/Operating-Systems",
+          "count": 1
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/CodeEditor",
+          "url": "https://github.com/shivprasad08/CodeEditor",
+          "createdAt": "2026-04-17T17:46:15Z",
+          "language": {
+            "name": "JavaScript",
+            "color": "#f1e05a"
+          }
+        },
+        {
+          "repo": "shivprasad08/Operating-Systems",
+          "url": "https://github.com/shivprasad08/Operating-Systems",
+          "createdAt": "2026-04-15T11:24:26Z",
+          "language": {
+            "name": "C++",
+            "color": "#f34b7d"
+          }
+        },
+        {
+          "repo": "shivprasad08/HobbyMatch",
+          "url": "https://github.com/shivprasad08/HobbyMatch",
+          "createdAt": "2026-04-05T14:21:11Z",
+          "language": {
+            "name": "JavaScript",
+            "color": "#f1e05a"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2026-03",
+      "commits": [
+        {
+          "repo": "shivprasad08/Prep",
+          "url": "https://github.com/shivprasad08/Prep",
+          "count": 12
+        },
+        {
+          "repo": "shivprasad08/CodeEditor",
+          "url": "https://github.com/shivprasad08/CodeEditor",
+          "count": 11
+        },
+        {
+          "repo": "shivprasad08/CodeEditor_CC",
+          "url": "https://github.com/shivprasad08/CodeEditor_CC",
+          "count": 11
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/Prep",
+          "url": "https://github.com/shivprasad08/Prep",
+          "createdAt": "2026-03-14T16:53:09Z",
+          "language": {
+            "name": "TypeScript",
+            "color": "#3178c6"
+          }
+        },
+        {
+          "repo": "shivprasad08/CodeEditor_CC",
+          "url": "https://github.com/shivprasad08/CodeEditor_CC",
+          "createdAt": "2026-03-03T16:59:13Z",
+          "language": {
+            "name": "JavaScript",
+            "color": "#f1e05a"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2026-02",
+      "commits": [
+        {
+          "repo": "shivprasad08/BudgetBuddy",
+          "url": "https://github.com/shivprasad08/BudgetBuddy",
+          "count": 2
+        },
+        {
+          "repo": "shivprasad08/CodeEditor",
+          "url": "https://github.com/shivprasad08/CodeEditor",
+          "count": 1
+        },
+        {
+          "repo": "shivprasad08/CodeEditor_CC",
+          "url": "https://github.com/shivprasad08/CodeEditor_CC",
+          "count": 1
+        },
+        {
+          "repo": "shivprasad08/FoodBridge",
+          "url": "https://github.com/shivprasad08/FoodBridge",
+          "count": 1
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/FoodBridge",
+          "url": "https://github.com/shivprasad08/FoodBridge",
+          "createdAt": "2026-02-18T16:22:06Z",
+          "language": {
+            "name": "JavaScript",
+            "color": "#f1e05a"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2026-01",
+      "commits": [
+        {
+          "repo": "shivprasad08/shivprasad08",
+          "url": "https://github.com/shivprasad08/shivprasad08",
+          "count": 12
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/URL_Shotrner",
+          "url": "https://github.com/shivprasad08/URL_Shotrner",
+          "createdAt": "2026-01-24T05:27:23Z",
+          "language": {
+            "name": "JavaScript",
+            "color": "#f1e05a"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2025-12",
+      "commits": [
+        {
+          "repo": "shivprasad08/Briefly",
+          "url": "https://github.com/shivprasad08/Briefly",
+          "count": 16
+        },
+        {
+          "repo": "shivprasad08/Dr.-Govind-B.-Sambhare",
+          "url": "https://github.com/shivprasad08/Dr.-Govind-B.-Sambhare",
+          "count": 1
+        }
+      ],
+      "pullRequests": [
+        {
+          "repo": "mayur-rane024/Ms-Rohini-Tambe",
+          "url": "https://github.com/mayur-rane024/Ms-Rohini-Tambe",
+          "opened": 1,
+          "merged": 0
+        }
+      ],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/Briefly",
+          "url": "https://github.com/shivprasad08/Briefly",
+          "createdAt": "2025-12-23T17:27:25Z",
+          "language": {
+            "name": "JavaScript",
+            "color": "#f1e05a"
+          }
+        },
+        {
+          "repo": "shivprasad08/Dr.-Govind-B.-Sambhare",
+          "url": "https://github.com/shivprasad08/Dr.-Govind-B.-Sambhare",
+          "createdAt": "2025-12-10T10:14:55Z",
+          "language": {
+            "name": "TypeScript",
+            "color": "#3178c6"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2025-10",
+      "commits": [
+        {
+          "repo": "shivprasad08/DMW_mini-project",
+          "url": "https://github.com/shivprasad08/DMW_mini-project",
+          "count": 5
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/DMW_mini-project",
+          "url": "https://github.com/shivprasad08/DMW_mini-project",
+          "createdAt": "2025-10-28T07:49:35Z",
+          "language": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2025-09",
+      "commits": [
+        {
+          "repo": "shivprasad08/Job_Salary_Predictor",
+          "url": "https://github.com/shivprasad08/Job_Salary_Predictor",
+          "count": 3
+        }
+      ],
+      "pullRequests": [
+        {
+          "repo": "shivprasad08/Job_Salary_Predictor",
+          "url": "https://github.com/shivprasad08/Job_Salary_Predictor",
+          "opened": 1,
+          "merged": 1
+        }
+      ],
+      "reposCreated": []
+    },
+    {
+      "month": "2025-07",
+      "commits": [
+        {
+          "repo": "shivprasad08/Job_Salary_Predictor",
+          "url": "https://github.com/shivprasad08/Job_Salary_Predictor",
+          "count": 12
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/Job_Salary_Predictor",
+          "url": "https://github.com/shivprasad08/Job_Salary_Predictor",
+          "createdAt": "2025-07-26T19:46:09Z",
+          "language": {
+            "name": "Jupyter Notebook",
+            "color": "#DA5B0B"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2025-05",
+      "commits": [
+        {
+          "repo": "shivprasad08/BudgetBuddy",
+          "url": "https://github.com/shivprasad08/BudgetBuddy",
+          "count": 4
+        },
+        {
+          "repo": "shivprasad08/Portfolio",
+          "url": "https://github.com/shivprasad08/Portfolio",
+          "count": 3
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/Portfolio",
+          "url": "https://github.com/shivprasad08/Portfolio",
+          "createdAt": "2025-05-20T11:09:06Z",
+          "language": {
+            "name": "JavaScript",
+            "color": "#f1e05a"
+          }
+        },
+        {
+          "repo": "shivprasad08/BudgetBuddy",
+          "url": "https://github.com/shivprasad08/BudgetBuddy",
+          "createdAt": "2025-05-20T10:11:59Z",
+          "language": {
+            "name": "JavaScript",
+            "color": "#f1e05a"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2025-04",
+      "commits": [
+        {
+          "repo": "shivprasad08/ADS",
+          "url": "https://github.com/shivprasad08/ADS",
+          "count": 4
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/ADS",
+          "url": "https://github.com/shivprasad08/ADS",
+          "createdAt": "2025-04-16T06:01:24Z",
+          "language": {
+            "name": "C++",
+            "color": "#f34b7d"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2025-03",
+      "commits": [
+        {
+          "repo": "parikshit245/MENTAL-HEALTH-CHATBOT-FRONTEND",
+          "url": "https://github.com/parikshit245/MENTAL-HEALTH-CHATBOT-FRONTEND",
+          "count": 1
+        }
+      ],
+      "pullRequests": [
+        {
+          "repo": "parikshit245/MENTAL-HEALTH-CHATBOT-FRONTEND",
+          "url": "https://github.com/parikshit245/MENTAL-HEALTH-CHATBOT-FRONTEND",
+          "opened": 1,
+          "merged": 1
+        }
+      ],
+      "reposCreated": []
+    },
+    {
+      "month": "2024-11",
+      "commits": [
+        {
+          "repo": "shivprasad08/DEVL-Mini-Project",
+          "url": "https://github.com/shivprasad08/DEVL-Mini-Project",
+          "count": 2
+        },
+        {
+          "repo": "shivprasad08/DSA",
+          "url": "https://github.com/shivprasad08/DSA",
+          "count": 2
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/DEVL-Mini-Project",
+          "url": "https://github.com/shivprasad08/DEVL-Mini-Project",
+          "createdAt": "2024-11-15T04:17:06Z",
+          "language": {
+            "name": "Jupyter Notebook",
+            "color": "#DA5B0B"
+          }
+        }
+      ]
+    },
+    {
+      "month": "2024-10",
+      "commits": [
+        {
+          "repo": "shivprasad08/DSA",
+          "url": "https://github.com/shivprasad08/DSA",
+          "count": 19
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": []
+    },
+    {
+      "month": "2024-09",
+      "commits": [
+        {
+          "repo": "shivprasad08/shivprasad08",
+          "url": "https://github.com/shivprasad08/shivprasad08",
+          "count": 6
+        },
+        {
+          "repo": "shivprasad08/DSA",
+          "url": "https://github.com/shivprasad08/DSA",
+          "count": 3
+        }
+      ],
+      "pullRequests": [],
+      "reposCreated": [
+        {
+          "repo": "shivprasad08/shivprasad08",
+          "url": "https://github.com/shivprasad08/shivprasad08",
+          "createdAt": "2024-09-15T08:18:31Z",
+          "language": null
+        },
+        {
+          "repo": "shivprasad08/DSA",
+          "url": "https://github.com/shivprasad08/DSA",
+          "createdAt": "2024-09-15T07:56:07Z",
+          "language": {
+            "name": "C++",
+            "color": "#f34b7d"
+          }
+        }
+      ]
+    }
+  ]
+}

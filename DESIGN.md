@@ -63,6 +63,9 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 
 - Public pages never call admin/auth APIs.
 - No database calls at request time for homepage content.
+- GitHub data comes only from `lib/github`, refreshed every 6 hours, with `data/github-snapshot.json` as the fallback. Components never call GitHub.
+- Only public repositories and public contributions may appear. Don't use GitHub's own contribution totals: with the owner's token they include private work.
+- Projects come only from `content/projects.ts`, personal data only from `content/profile.ts`.
 
 ## Banned
 

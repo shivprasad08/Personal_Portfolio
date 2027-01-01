@@ -5,8 +5,14 @@ import ContributionGraph from "@/components/ContributionGraph";
 import Projects from "@/components/Projects";
 import Sidebar from "@/components/Sidebar";
 import TechStack from "@/components/TechStack";
+import { getGitHubData, getProjects } from "@/lib/github";
 
-export default function Home() {
+// Six hours. Must be a literal, as Next.js reads it without running the code.
+export const revalidate = 21600;
+
+export default async function Home() {
+  const [projects, { lastYear, years, activity }] = await Promise.all([getProjects(), getGitHubData()]);
+
   return (
     <div
       id="overview"
@@ -15,8 +21,8 @@ export default function Home() {
       <Sidebar />
       <div className="min-w-0 space-y-12">
         <About />
-        <Projects />
-        <ContributionGraph />
+        <Projects projects={projects} />
+        <ContributionGraph lastYear={lastYear} years={years} activity={activity} />
         <Contact />
         {/* Placeholders until phase 4 */}
         <Certificates />
