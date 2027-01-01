@@ -3,6 +3,7 @@ import { Mona_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { profile } from "@/content/profile";
 
 const monaSans = Mona_Sans({
   subsets: ["latin"],
@@ -11,36 +12,53 @@ const monaSans = Mona_Sans({
 
 const BASE_URL = "https://shivprasadmahind.vercel.app";
 
+const TITLE = `${profile.name} | ${profile.headline}`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  url: BASE_URL,
+  image: `${profile.links.github}.png`,
+  description: profile.bio,
+  jobTitle: profile.experience[0].role,
+  worksFor: { "@type": "Organization", name: profile.experience[0].company },
+  alumniOf: { "@type": "CollegeOrUniversity", name: profile.education.institution },
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Pune",
+    addressRegion: "Maharashtra",
+    addressCountry: "IN",
+  },
+  email: profile.links.email,
+  sameAs: [profile.links.github, profile.links.linkedin, profile.links.kaggle],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
 
   title: {
-    default: "Shivprasad | Full Stack Developer",
-    template: "%s | Shivprasad",
+    default: TITLE,
+    template: `%s | ${profile.name}`,
   },
 
-  description:
-    "Full Stack Developer specializing in MERN stack, Next.js, and AI/ML. " +
-    "Building scalable web applications and open source tools from Pimpri, Maharashtra.",
+  description: profile.bio,
 
   keywords: [
-    "Shivprasad",
-    "Shivprasad Mahind",
-    "Full Stack Developer",
-    "MERN Stack Developer",
-    "Next.js Developer",
-    "React Developer",
-    "Node.js Developer",
-    "Python Developer",
-    "Open Source Contributor",
-    "Web Developer India",
-    "Software Engineer Pune",
+    profile.name,
+    profile.handle,
+    "Backend Engineer",
+    "AI Engineer",
+    "Software Engineer",
+    "LLM Applications",
+    "Distributed Systems",
+    "Pune",
     "Portfolio",
   ],
 
-  authors: [{ name: "Shivprasad Mahind", url: BASE_URL }],
-  creator: "Shivprasad Mahind",
-  publisher: "Shivprasad Mahind",
+  authors: [{ name: profile.name, url: BASE_URL }],
+  creator: profile.name,
+  publisher: profile.name,
 
   // Canonical URL
   alternates: {
@@ -51,17 +69,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: BASE_URL,
-    siteName: "Shivprasad | Portfolio",
-    title: "Shivprasad | Full Stack Developer",
-    description:
-      "Full Stack Developer specializing in MERN stack, Next.js, and AI/ML. " +
-      "Building scalable web apps and open source tools.",
+    siteName: profile.name,
+    title: TITLE,
+    description: profile.bio,
     images: [
       {
         url: "/og",
         width: 1200,
         height: 630,
-        alt: "Shivprasad — Full Stack Developer Portfolio",
+        alt: TITLE,
       },
     ],
     locale: "en_IN",
@@ -70,9 +86,8 @@ export const metadata: Metadata = {
   // Twitter / X card
   twitter: {
     card: "summary_large_image",
-    title: "Shivprasad | Full Stack Developer",
-    description:
-      "MERN Stack · Next.js · AI/ML · Open Source. Check out my portfolio.",
+    title: TITLE,
+    description: profile.bio,
     site: "@Shivprasad_08",
     creator: "@Shivprasad_08",
     images: ["/og"],
@@ -111,35 +126,8 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Person",
-              name: "Shivprasad Mahind",
-              url: "https://shivprasadmahind.vercel.app",
-              image: "https://github.com/shivprasad08.png",
-              sameAs: [
-                "https://github.com/shivprasad08",
-                "https://www.linkedin.com/in/shivprasad-mahind08/",
-                "https://x.com/Shivprasad_08",
-              ],
-              jobTitle: "Full Stack Developer",
-              worksFor: {
-                "@type": "Organization",
-                name: "Open Source / Freelance",
-              },
-              address: {
-                "@type": "PostalAddress",
-                addressLocality: "Pimpri",
-                addressRegion: "Maharashtra",
-                addressCountry: "IN",
-              },
-              email: "shivprasad.mahind@gmail.com",
-              knowsAbout: [
-                "JavaScript", "TypeScript", "React", "Next.js",
-                "Node.js", "MongoDB", "Python", "Docker", "AWS",
-                "LangChain", "RAG", "Full Stack Development",
-              ],
-            }),
+            // Escaped as the Next.js JSON-LD guide advises, so no value can close the script tag.
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
         />
         <Navbar />
