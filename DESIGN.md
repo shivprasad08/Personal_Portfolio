@@ -23,13 +23,15 @@ Add these to the Tailwind theme as named colors/CSS variables.
 | `fg-muted` | `#8b949e` | Secondary text people need to read |
 | `fg-subtle` | `#6e7681` | Decorative/non-essential text ONLY |
 | `accent` | `#58a6ff` | Links |
-| `success` | `#3fb950` | ONLY for open/live/primary actions, the contribution graph and added lines in diff stats |
+| `success` | `#3fb950` | ONLY for open/live/primary actions, the contribution graph, added lines in diff stats and the Raft visualisation |
 | `success-emphasis` | `#238636` | ONLY for open/live/primary actions and the contribution graph |
 | `done` | `#8957e5` | Merged PRs (purple, as on GitHub; never green) |
 | `danger` | `#f85149` | Errors, closed PRs and deleted lines in diff stats |
 | `attention` | `#d29922` | |
 
 Diff stats: additions in `success`, deletions in `danger`, as on GitHub.
+
+Raft visualisation: leader and committed entries in `success`, candidate in `attention`, follower in `fg-muted`, messages in `accent`. Every state also has a text label.
 
 State badges (merged, open, closed, live): a 15% tint of the state colour as background, border and icon in the state colour, label in `fg` so it stays readable on every tint. No solid fills.
 
@@ -56,9 +58,11 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 
 ## Motion
 
-- Only 150ms color/background transitions on hover/focus.
-- No entrance animations, no parallax, no typewriter.
-- Respect `prefers-reduced-motion`.
+- Hover and focus: only 150ms color/background transitions.
+- Anything that moves must explain work: data visualisations and project demos. Decorative motion stays banned (entrance animations, parallax, typewriter).
+- It is paused until it is visible or the visitor interacts, and it stops off-screen.
+- At most 60 frames per second.
+- With `prefers-reduced-motion`, show a static frame with a caption instead.
 
 ## Data & API
 
