@@ -39,7 +39,7 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 
 - Sans: "Mona Sans" (via `next/font`, fallback: `-apple-system, "Segoe UI", system-ui`).
 - Mono: `ui-monospace, "SF Mono", "JetBrains Mono"`.
-- Scale only: 12 / 14 / 16 / 20 / 32 px.
+- Scale only: 12 / 14 / 16 / 20 / 24 / 32 px. 24 is for the name in the sidebar only.
 - Weights only: 400, 600.
 - Body line-height 1.5.
 - Mono only for metadata: dates, commit hashes, diff stats, repo paths, topic pills.

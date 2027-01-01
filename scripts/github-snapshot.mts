@@ -29,7 +29,7 @@ console.log(`\nTop languages: ${data.languages.slice(0, 8).map((l) => `${l.name}
 console.log("\nLatest activity:");
 for (const month of data.activity.slice(0, 2)) {
   const commits = month.commits.map((c) => `${c.repo} ${c.count}`);
-  const pullRequests = month.pullRequests.map((p) => `${p.repo} ${p.opened} opened, ${p.merged} merged`);
+  const pullRequests = month.pullRequests.map((p) => `${p.repo} ${p.opened.length} opened`);
   const repos = month.reposCreated.map((r) => r.repo);
   console.log(`  ${month.month}`);
   console.log(`    commits: ${commits.join(", ") || "none"}`);

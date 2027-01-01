@@ -8,7 +8,7 @@ import { projects } from "../content/projects.ts";
 
 const TIMEOUT_MS = 20_000;
 /** These sites refuse automated requests, so these answers say nothing about the link. */
-const BLOCKS_BOTS = new Set(["www.linkedin.com", "x.com"]);
+const BLOCKS_BOTS = new Set(["www.linkedin.com"]);
 const BLOCKED_STATUSES = new Set([403, 429, 999]);
 
 function findStrings(value: unknown): string[] {

@@ -31,7 +31,8 @@
   --text-sm: 14px;
   --text-base: 16px;
   --text-lg: 20px;
-  --text-xl: 32px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
 
   --font-weight-*: initial;
   --font-weight-normal: 400;

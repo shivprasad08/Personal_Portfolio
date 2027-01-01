@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2027-01-01T16:43:56.524Z",
+  "fetchedAt": "2027-01-01T16:52:34.150Z",
   "lastYear": {
     "start": "2025-12-28",
     "total": 654,
@@ -782,8 +782,20 @@
         {
           "repo": "shivprasad08/Personal_Portfolio",
           "url": "https://github.com/shivprasad08/Personal_Portfolio",
-          "opened": 2,
-          "merged": 2
+          "opened": [
+            {
+              "title": "fix(deps): update Next.js to 16.5.3 and remove unused nodemailer",
+              "number": 2,
+              "url": "https://github.com/shivprasad08/Personal_Portfolio/pull/2",
+              "state": "MERGED"
+            },
+            {
+              "title": "hotfix/remove admin",
+              "number": 1,
+              "url": "https://github.com/shivprasad08/Personal_Portfolio/pull/1",
+              "state": "MERGED"
+            }
+          ]
         }
       ],
       "reposCreated": []
@@ -806,20 +818,152 @@
         {
           "repo": "shivprasad08/mini_redis",
           "url": "https://github.com/shivprasad08/mini_redis",
-          "opened": 22,
-          "merged": 22
-        },
-        {
-          "repo": "kubernetes/kubernetes",
-          "url": "https://github.com/kubernetes/kubernetes",
-          "opened": 1,
-          "merged": 0
+          "opened": [
+            {
+              "title": "P7: Raft snapshots, log compaction and InstallSnapshot",
+              "number": 38,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/38",
+              "state": "MERGED"
+            },
+            {
+              "title": "fix: stop() and gateway close every client handler within a bound",
+              "number": 37,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/37",
+              "state": "MERGED"
+            },
+            {
+              "title": "test: suite-wide Raft timing with lease headroom; first-election timeout setting",
+              "number": 36,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/36",
+              "state": "MERGED"
+            },
+            {
+              "title": "test: send setup writes through sessions so lease step-downs don't fail setup",
+              "number": 35,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/35",
+              "state": "MERGED"
+            },
+            {
+              "title": "P6: linearizable reads, leader redirects, exactly-once client sessions",
+              "number": 34,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/34",
+              "state": "MERGED"
+            },
+            {
+              "title": "fix: withdraw still-queued requests so never-sent writes are provably not applied",
+              "number": 33,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/33",
+              "state": "MERGED"
+            },
+            {
+              "title": "docs: README results section and Raft-era corrections",
+              "number": 32,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/32",
+              "state": "MERGED"
+            },
+            {
+              "title": "test: assert the SET entry is durable at ack, not all written bytes",
+              "number": 31,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/31",
+              "state": "MERGED"
+            },
+            {
+              "title": "fix: async writes share fsyncs again; halted follower behaves as crashed (disk before memory)",
+              "number": 30,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/30",
+              "state": "MERGED"
+            },
+            {
+              "title": "test: wait for sampler before asserting one primary; add outcome-unknown golden case",
+              "number": 29,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/29",
+              "state": "MERGED"
+            },
+            {
+              "title": "P5: Raft log replication (fixes a, j; quorum by default)",
+              "number": 28,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/28",
+              "state": "MERGED"
+            },
+            {
+              "title": "fix: config changes return at quorum; honest timeout/leadership-loss errors; shutdown leak",
+              "number": 27,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/27",
+              "state": "MERGED"
+            },
+            {
+              "title": "test: per-test leak check; fix cascade (EpochMonitor) and gossip shutdown channel leak",
+              "number": 26,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/26",
+              "state": "MERGED"
+            },
+            {
+              "title": "fix: ledger fsync off the event loop; fail-stop on ledger failure (item k)",
+              "number": 25,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/25",
+              "state": "MERGED"
+            },
+            {
+              "title": "P4: Raft leader election (fixes h, p, b; 7/30 → 0/30 stress violations)",
+              "number": 24,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/24",
+              "state": "MERGED"
+            },
+            {
+              "title": "fix: Node.stop() hang on 3.12+, channel leak on cancel, hard per-phase timeout; pytest 9",
+              "number": 21,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/21",
+              "state": "MERGED"
+            },
+            {
+              "title": "test: chaos stress mode and item (p) baseline (7/30)",
+              "number": 20,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/20",
+              "state": "MERGED"
+            },
+            {
+              "title": "fix: drain in-flight gRPC calls on shutdown (item l)",
+              "number": 14,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/14",
+              "state": "MERGED"
+            },
+            {
+              "title": "test: deterministic item (d) setup; item (q) snapshot marker KeyError",
+              "number": 13,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/13",
+              "state": "MERGED"
+            },
+            {
+              "title": "test: precise known-item xfails; deterministic item (p) setup",
+              "number": 12,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/12",
+              "state": "MERGED"
+            },
+            {
+              "title": "test: item (p) stale-leader rollback; compact chaos job summary",
+              "number": 11,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/11",
+              "state": "MERGED"
+            },
+            {
+              "title": "Hardening P1–P3: tooling, refactor, correctness harness",
+              "number": 1,
+              "url": "https://github.com/shivprasad08/mini_redis/pull/1",
+              "state": "MERGED"
+            }
+          ]
         },
         {
           "repo": "shivprasad08/Briefly",
           "url": "https://github.com/shivprasad08/Briefly",
-          "opened": 1,
-          "merged": 1
+          "opened": [
+            {
+              "title": "Deploy",
+              "number": 6,
+              "url": "https://github.com/shivprasad08/Briefly/pull/6",
+              "state": "MERGED"
+            }
+          ]
         }
       ],
       "reposCreated": []
@@ -842,8 +986,38 @@
         {
           "repo": "shivprasad08/Briefly",
           "url": "https://github.com/shivprasad08/Briefly",
-          "opened": 5,
-          "merged": 5
+          "opened": [
+            {
+              "title": "feat: library (list, search, keyboard, drop to create); local cross-e…",
+              "number": 5,
+              "url": "https://github.com/shivprasad08/Briefly/pull/5",
+              "state": "MERGED"
+            },
+            {
+              "title": "feat(workspace): document-first notebook: PDF viewer, citation highli…",
+              "number": 4,
+              "url": "https://github.com/shivprasad08/Briefly/pull/4",
+              "state": "MERGED"
+            },
+            {
+              "title": "feat(ui): design system (tokens, type, components, styleguide) and ed…",
+              "number": 3,
+              "url": "https://github.com/shivprasad08/Briefly/pull/3",
+              "state": "MERGED"
+            },
+            {
+              "title": "Foundation",
+              "number": 2,
+              "url": "https://github.com/shivprasad08/Briefly/pull/2",
+              "state": "MERGED"
+            },
+            {
+              "title": "Foundation",
+              "number": 1,
+              "url": "https://github.com/shivprasad08/Briefly/pull/1",
+              "state": "MERGED"
+            }
+          ]
         }
       ],
       "reposCreated": []
@@ -925,8 +1099,26 @@
         {
           "repo": "shivprasad08/learning-path-recommender",
           "url": "https://github.com/shivprasad08/learning-path-recommender",
-          "opened": 3,
-          "merged": 3
+          "opened": [
+            {
+              "title": "Llm profiler upgrade",
+              "number": 3,
+              "url": "https://github.com/shivprasad08/learning-path-recommender/pull/3",
+              "state": "MERGED"
+            },
+            {
+              "title": "Upgrade profiler to LLM-based structured extraction (Module 9)",
+              "number": 2,
+              "url": "https://github.com/shivprasad08/learning-path-recommender/pull/2",
+              "state": "MERGED"
+            },
+            {
+              "title": "Expand skill taxonomy to 47 nodes (databases, security, system design…",
+              "number": 1,
+              "url": "https://github.com/shivprasad08/learning-path-recommender/pull/1",
+              "state": "MERGED"
+            }
+          ]
         }
       ],
       "reposCreated": [
@@ -998,14 +1190,7 @@
           "count": 1
         }
       ],
-      "pullRequests": [
-        {
-          "repo": "tensorflow/tensorflow",
-          "url": "https://github.com/tensorflow/tensorflow",
-          "opened": 1,
-          "merged": 0
-        }
-      ],
+      "pullRequests": [],
       "reposCreated": [
         {
           "repo": "shivprasad08/api_rate_limiter",
@@ -1084,14 +1269,7 @@
           "count": 1
         }
       ],
-      "pullRequests": [
-        {
-          "repo": "RamanRed/Mental-Health",
-          "url": "https://github.com/RamanRed/Mental-Health",
-          "opened": 1,
-          "merged": 0
-        }
-      ],
+      "pullRequests": [],
       "reposCreated": [
         {
           "repo": "shivprasad08/scope-firewall",
@@ -1159,26 +1337,7 @@
           "count": 1
         }
       ],
-      "pullRequests": [
-        {
-          "repo": "sugarlabs/speak-ai",
-          "url": "https://github.com/sugarlabs/speak-ai",
-          "opened": 3,
-          "merged": 0
-        },
-        {
-          "repo": "RamanRed/Mental-Health",
-          "url": "https://github.com/RamanRed/Mental-Health",
-          "opened": 2,
-          "merged": 2
-        },
-        {
-          "repo": "DalgoT4D/DDP_backend",
-          "url": "https://github.com/DalgoT4D/DDP_backend",
-          "opened": 1,
-          "merged": 0
-        }
-      ],
+      "pullRequests": [],
       "reposCreated": [
         {
           "repo": "shivprasad08/RedisLite",
@@ -1218,11 +1377,6 @@
           "count": 14
         },
         {
-          "repo": "shivprasad08/HobbyMatch",
-          "url": "https://github.com/shivprasad08/HobbyMatch",
-          "count": 3
-        },
-        {
           "repo": "shivprasad08/CodeEditor",
           "url": "https://github.com/shivprasad08/CodeEditor",
           "count": 3
@@ -1230,11 +1384,6 @@
         {
           "repo": "shivprasad08/shivprasad08",
           "url": "https://github.com/shivprasad08/shivprasad08",
-          "count": 1
-        },
-        {
-          "repo": "tanishqtajne25/Portfolio-Optimizer",
-          "url": "https://github.com/tanishqtajne25/Portfolio-Optimizer",
           "count": 1
         },
         {
@@ -1261,15 +1410,6 @@
           "language": {
             "name": "C++",
             "color": "#f34b7d"
-          }
-        },
-        {
-          "repo": "shivprasad08/HobbyMatch",
-          "url": "https://github.com/shivprasad08/HobbyMatch",
-          "createdAt": "2026-04-05T14:21:11Z",
-          "language": {
-            "name": "JavaScript",
-            "color": "#f1e05a"
           }
         }
       ]
@@ -1388,14 +1528,7 @@
           "count": 1
         }
       ],
-      "pullRequests": [
-        {
-          "repo": "mayur-rane024/Ms-Rohini-Tambe",
-          "url": "https://github.com/mayur-rane024/Ms-Rohini-Tambe",
-          "opened": 1,
-          "merged": 0
-        }
-      ],
+      "pullRequests": [],
       "reposCreated": [
         {
           "repo": "shivprasad08/Briefly",
@@ -1474,25 +1607,6 @@
           }
         }
       ]
-    },
-    {
-      "month": "2025-03",
-      "commits": [
-        {
-          "repo": "parikshit245/MENTAL-HEALTH-CHATBOT-FRONTEND",
-          "url": "https://github.com/parikshit245/MENTAL-HEALTH-CHATBOT-FRONTEND",
-          "count": 1
-        }
-      ],
-      "pullRequests": [
-        {
-          "repo": "parikshit245/MENTAL-HEALTH-CHATBOT-FRONTEND",
-          "url": "https://github.com/parikshit245/MENTAL-HEALTH-CHATBOT-FRONTEND",
-          "opened": 1,
-          "merged": 1
-        }
-      ],
-      "reposCreated": []
     },
     {
       "month": "2024-11",

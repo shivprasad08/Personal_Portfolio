@@ -1,18 +1,24 @@
-import About from "@/components/About";
-import Certificates from "@/components/Certificates";
 import Contact from "@/components/Contact";
+import ContributionActivity from "@/components/ContributionActivity";
 import ContributionGraph from "@/components/ContributionGraph";
+import Experience from "@/components/Experience";
+import Languages from "@/components/Languages";
 import OpenSource from "@/components/OpenSource";
+import ProfileTabs from "@/components/ProfileTabs";
 import Projects from "@/components/Projects";
+import Readme from "@/components/Readme";
 import Sidebar from "@/components/Sidebar";
-import TechStack from "@/components/TechStack";
 import { getGitHubData, getProjects } from "@/lib/github";
 
 // Six hours. Must be a literal, as Next.js reads it without running the code.
 export const revalidate = 21600;
 
 export default async function Home() {
-  const [projects, { lastYear, years, activity, pullRequests }] = await Promise.all([getProjects(), getGitHubData()]);
+  const [projects, { lastYear, years, languages, activity, pullRequests }] = await Promise.all([
+    getProjects(),
+    getGitHubData(),
+  ]);
+  const topics = [...new Set(projects.flatMap((project) => project.github.topics))];
 
   return (
     <div
@@ -21,14 +27,17 @@ export default async function Home() {
     >
       <Sidebar />
       <div className="min-w-0 space-y-12">
-        <About />
+        <div className="space-y-6">
+          <ProfileTabs projectCount={projects.length} contributionCount={lastYear.total} />
+          <Readme />
+        </div>
+        <Experience />
         <Projects projects={projects} />
+        <Languages languages={languages} topics={topics} />
+        <ContributionGraph lastYear={lastYear} years={years} />
         <OpenSource pullRequests={pullRequests.external} />
-        <ContributionGraph lastYear={lastYear} years={years} activity={activity} />
+        <ContributionActivity months={activity} />
         <Contact />
-        {/* Placeholders until phase 4 */}
-        <Certificates />
-        <TechStack />
       </div>
     </div>
   );

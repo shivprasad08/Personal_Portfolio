@@ -58,11 +58,13 @@ export interface LanguageShare extends Language {
   percent: number;
 }
 
+/** Activity in my own repositories. */
 export interface MonthActivity {
   /** YYYY-MM */
   month: string;
   commits: { repo: string; url: string; count: number }[];
-  pullRequests: { repo: string; url: string; opened: number; merged: number }[];
+  /** Opened in this month; `opened` is newest first. */
+  pullRequests: { repo: string; url: string; opened: Pick<PullRequest, "title" | "number" | "url" | "state">[] }[];
   reposCreated: { repo: string; url: string; createdAt: string; language: Language | null }[];
 }
 

@@ -2,12 +2,10 @@ import Box from "@/components/ui/Box";
 import Link from "@/components/ui/Link";
 import SectionHeading from "@/components/ui/SectionHeading";
 import StateBadge from "@/components/ui/StateBadge";
-import { TIME_ZONE } from "@/content/github";
+import { formatDate } from "@/lib/format";
 import type { PullRequest } from "@/lib/github/types";
 
 const STATES = { OPEN: "open", MERGED: "merged", CLOSED: "closed" } as const;
-
-const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: TIME_ZONE.name });
 
 /** Pull requests to other people's repositories, each with its real state. */
 export default function OpenSource({ pullRequests }: { pullRequests: PullRequest[] }) {
@@ -17,22 +15,22 @@ export default function OpenSource({ pullRequests }: { pullRequests: PullRequest
     <section id="open-source" aria-label="Open source">
       <SectionHeading>Open source</SectionHeading>
       <Box>
-        <ul className="space-y-4">
+        <ul className="divide-y divide-border-muted">
           {pullRequests.map((pr) => (
-            <li key={pr.url} className="flex items-start justify-between gap-4">
+            <li key={pr.url} className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold break-words">
+                <p className="font-mono text-xs break-words text-fg-muted">
+                  {pr.repo} #{pr.number}
+                </p>
+                <h3 className="mt-1 text-sm font-semibold break-words">
                   <Link href={pr.url}>{pr.title}</Link>
                 </h3>
-                <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-fg-muted">
-                  <span>
-                    {pr.repo}#{pr.number}
-                  </span>
-                  <span>{dateFormat.format(new Date(pr.createdAt))}</span>
+                <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-fg-muted">
                   <span>
                     <span className="text-success">+{pr.additions}</span>{" "}
-                    <span className="text-danger">-{pr.deletions}</span>
+                    <span className="text-danger">−{pr.deletions}</span>
                   </span>
+                  <span>{formatDate(pr.createdAt)}</span>
                 </p>
               </div>
               <StateBadge state={STATES[pr.state]} />

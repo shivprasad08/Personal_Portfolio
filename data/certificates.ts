@@ -4,6 +4,10 @@ export interface Certificate {
   issuer: string;
   date: string;
   imagePath: string;
+  /** Issuer's page that confirms the certificate. */
+  verifyUrl?: string;
+  /** Shown in the sidebar. Keep this to three at most. */
+  featured?: boolean;
 }
 
 export const certificates: Certificate[] = [
@@ -13,14 +17,17 @@ export const certificates: Certificate[] = [
     name: "CS50's Introduction to Computer Science",
     issuer: "Harvard University (edX)",
     date: "June 2026",
-    imagePath: "/certificates/CS50x.pdf"
+    imagePath: "/certificates/CS50x.pdf",
+    verifyUrl: "https://cs50.harvard.edu/certificates/ed959c3d-ba81-4148-a65f-e8ab75bbc8f2",
+    featured: true,
   },
   {
     id: "dsa",
     name: "Mastering Data Structures & Algorithms using C and C++",
     issuer: "Udemy",
     date: "Dec 2025",
-    imagePath: "/certificates/DSA (Udemy).pdf"
+    imagePath: "/certificates/DSA (Udemy).pdf",
+    featured: true,
   },
   {
     id: "fullstack",
@@ -42,7 +49,8 @@ export const certificates: Certificate[] = [
     name: "Introduction to Deep Learning with Keras",
     issuer: "Great Learning",
     date: "Nov 2025",
-    imagePath: "/certificates/Deep-Learning Certificate.pdf"
+    imagePath: "/certificates/Deep-Learning Certificate.pdf",
+    featured: true,
   },
   {
     id: "cns",

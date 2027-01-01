@@ -5,17 +5,29 @@ import { GITHUB_USERNAME } from "./github.ts";
 
 export interface Education {
   institution: string;
-  degree: string | null;
-  start: string | null;
-  end: string | null;
+  degree: string;
+  /** Graduation year. */
+  end: string;
+  cgpa: string;
 }
 
 export interface Experience {
   company: string;
-  role: string | null;
-  start: string | null;
-  end: string | null;
+  team: string;
+  role: string;
+  location: string;
+  start: string;
+  end: string;
   summary: string;
+}
+
+/** Shown only once every field is filled in. */
+export interface Research {
+  topic: string;
+  title: string | null;
+  venue: string | null;
+  status: string | null;
+  link: string | null;
 }
 
 export interface Profile {
@@ -23,50 +35,61 @@ export interface Profile {
   /** GitHub username. */
   handle: string;
   headline: string;
-  bio: string[];
+  bio: string;
+  /** Lines of the README panel. */
+  readme: string[];
   status: string;
   location: string;
-  links: { github: string; linkedin: string; x: string; email: string; resume: string };
-  education: Education[];
-  experience: Experience[];
+  links: { github: string; linkedin: string; kaggle: string; email: string; resume: string };
+  education: Education;
+  /** Current position first. */
+  experience: [Experience, ...Experience[]];
+  research: Research[];
 }
 
 export const profile: Profile = {
   name: "Shivprasad Mahind",
   handle: GITHUB_USERNAME,
-  headline:
-    "Final-year Computer Engineering student at PCCOE, seeking full-time AI and software engineering roles.",
-  bio: [
-    "I am a Final-year Computer Engineering student at PCCOE, actively seeking full-time AI and software engineering roles.",
-    "My journey spans building AI-powered systems and full-stack applications, competing in hackathons, and contributing to open source projects. I work across the entire stack — from backend APIs and modern frontends to LLM integrations and RAG pipelines — and I thrive in environments where I can solve complex problems and ship fast.",
-    "Beyond writing code, I've co-authored a deep learning research paper on medical image classification. Whether working independently on a critical problem or collaborating in a fast-paced hackathon environment, I bring a calm, methodical approach to building impactful solutions.",
+  headline: "Backend & AI Engineer",
+  bio: "Final-year Computer Engineering student at PCCOE (2027). I build backend services, LLM applications, and distributed systems.",
+  readme: [
+    "I build backend services, LLM applications, and distributed systems.",
+    "Technology / CLM Intern at Deloitte: Icertis contract lifecycle management configuration and API integrations.",
     "Open-source contributor: pull requests to Kubernetes, TensorFlow and Sugar Labs.",
-    "I'm drawn to the intersection of AI and engineering — where cutting-edge models meet production systems. Currently exploring the AI/ML domain and open source. Let's connect!",
   ],
-  status: "Open to 2027 SDE, backend and AI/ML roles.",
-  location: "Pimpri, Maharashtra",
+  status: "Open to 2027 SDE, backend and AI/ML roles",
+  location: "Pune, India",
   links: {
     github: `https://github.com/${GITHUB_USERNAME}`,
     linkedin: "https://www.linkedin.com/in/shivprasad-mahind08/",
-    x: "https://x.com/Shivprasad_08",
+    kaggle: "https://www.kaggle.com/shivprasadmahind08",
     email: "shivprasad.mahind@gmail.com",
     resume: "/resume.pdf",
   },
-  education: [
-    {
-      institution: "PCCOE",
-      degree: null, // TODO: exact degree name
-      start: null, // TODO: start year
-      end: null, // TODO: graduation year
-    },
-  ],
+  education: {
+    institution: "Pimpri Chinchwad College of Engineering",
+    degree: "B.Tech Computer Engineering",
+    end: "2027",
+    cgpa: "8.25",
+  },
   experience: [
     {
       company: "Deloitte",
-      role: null, // TODO: exact internship title
-      start: null, // TODO: start month
-      end: null, // TODO: end month
-      summary: "Icertis CLM configuration and API integration work.",
+      team: "Audit & Assurance",
+      role: "Technology / CLM Intern",
+      location: "Pune",
+      start: "Sep 2026",
+      end: "present",
+      summary: "Icertis contract lifecycle management configuration and API integrations.",
+    },
+  ],
+  research: [
+    {
+      topic: "Co-authored deep-learning paper on retinopathy of prematurity screening",
+      title: null, // TODO: exact paper title
+      venue: null, // TODO: journal or conference
+      status: null, // TODO: submitted, accepted or published
+      link: null, // TODO: DOI or paper URL
     },
   ],
 };

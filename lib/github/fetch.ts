@@ -341,14 +341,16 @@ function toLanguages(repos: RawRepository[]): LanguageShare[] {
     .sort((a, b) => b.bytes - a.bytes);
 }
 
+/** Monthly activity in my own repositories, without the ignored ones. */
 function toActivity(months: Month[], pullRequests: PublicPullRequest[], repos: RawRepository[]): MonthActivity[] {
+  const isListed = (repo: RepoRef) => isOwn(repo) && !isIgnored(repo);
   return months
     .map(({ month, data }) => {
       const inMonth = (time: string) => toDay(time).startsWith(month);
 
       const commits = data.commitContributionsByRepository
         .flatMap(({ repository, contributions }) => {
-          if (!isPublic(repository) || isIgnored(repository)) return [];
+          if (!isPublic(repository) || !isListed(repository)) return [];
           const count = contributions.nodes.reduce((sum, c) => sum + c.commitCount, 0);
           return [{ repo: repository.nameWithOwner, url: repository.url, count }];
         })
@@ -356,16 +358,15 @@ function toActivity(months: Month[], pullRequests: PublicPullRequest[], repos: R
 
       const prsByRepo = new Map<string, MonthActivity["pullRequests"][number]>();
       for (const pr of pullRequests) {
-        if (!inMonth(pr.createdAt) || isIgnored(pr.repository)) continue;
+        if (!inMonth(pr.createdAt) || !isListed(pr.repository)) continue;
         const { nameWithOwner: repo, url } = pr.repository;
-        const entry = prsByRepo.get(repo) ?? { repo, url, opened: 0, merged: 0 };
-        entry.opened += 1;
-        if (pr.state === "MERGED") entry.merged += 1;
+        const entry = prsByRepo.get(repo) ?? { repo, url, opened: [] };
+        entry.opened.push({ title: pr.title, number: pr.number, url: pr.url, state: pr.state });
         prsByRepo.set(repo, entry);
       }
 
       const reposCreated = repos
-        .filter((repo) => !repo.isFork && !isIgnored(repo) && inMonth(repo.createdAt))
+        .filter((repo) => !repo.isFork && isListed(repo) && inMonth(repo.createdAt))
         .map((repo) => ({
           repo: repo.nameWithOwner,
           url: repo.url,
@@ -376,7 +377,7 @@ function toActivity(months: Month[], pullRequests: PublicPullRequest[], repos: R
       return {
         month,
         commits,
-        pullRequests: [...prsByRepo.values()].sort((a, b) => b.opened - a.opened),
+        pullRequests: [...prsByRepo.values()].sort((a, b) => b.opened.length - a.opened.length),
         reposCreated,
       };
     })

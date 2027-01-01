@@ -1,17 +1,52 @@
-"use client";
-
-import { useState } from "react";
 import { RepoIcon, StarIcon } from "@primer/octicons-react";
 import Box from "@/components/ui/Box";
-import Button from "@/components/ui/Button";
+import LanguageDot from "@/components/ui/LanguageDot";
 import Link from "@/components/ui/Link";
-import Pill from "@/components/ui/Pill";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { profile } from "@/content/profile";
+import { formatDate } from "@/lib/format";
 import type { ProjectWithRepo } from "@/lib/github";
 
+function ProjectName({ title, github }: ProjectWithRepo) {
+  return (
+    <h3 className="flex items-center gap-2 text-sm font-semibold">
+      <RepoIcon size={16} className="shrink-0 text-fg-muted" />
+      <Link href={github.url}>{title}</Link>
+    </h3>
+  );
+}
+
+function ProjectMeta({ title, demoUrl, caseStudySlug, github }: ProjectWithRepo) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">
+      {github.primaryLanguage && <LanguageDot language={github.primaryLanguage} />}
+      {github.stars > 0 && (
+        <span className="flex items-center gap-1">
+          <StarIcon size={12} aria-label="Stars" /> {github.stars}
+        </span>
+      )}
+      {github.pushedAt && (
+        <span className="whitespace-nowrap">
+          Updated <span className="font-mono">{formatDate(github.pushedAt)}</span>
+        </span>
+      )}
+      {demoUrl && (
+        <Link href={demoUrl} aria-label={`${title} demo`}>
+          Demo
+        </Link>
+      )}
+      {caseStudySlug && (
+        <Link href={`/projects/${caseStudySlug}`} aria-label={`${title} case study`}>
+          Case study
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export default function Projects({ projects }: { projects: ProjectWithRepo[] }) {
-  const [showAll, setShowAll] = useState(false);
+  const pinned = projects.filter((project) => project.featured);
+  const others = projects.filter((project) => !project.featured);
 
   return (
     <section id="projects" aria-label="Projects">
@@ -22,56 +57,43 @@ export default function Projects({ projects }: { projects: ProjectWithRepo[] }) 
           </Link>
         }
       >
-        Projects
+        Pinned
       </SectionHeading>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {projects
-          .filter((project) => showAll || project.featured)
-          .map(({ repo, title, summary, demoUrl, github }) => (
-            <Box key={repo} bodyClassName="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <RepoIcon size={16} className="shrink-0 text-fg-muted" />
-                <h3 className="text-sm font-semibold">
-                  <Link href={github.url}>{title}</Link>
-                </h3>
-              </div>
-              <p className="flex-1 text-sm text-fg-muted">{summary}</p>
-              {github.topics.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {github.topics.map((topic) => (
-                    <Pill key={topic}>{topic}</Pill>
-                  ))}
-                </div>
-              )}
-              <div className="flex items-center gap-4 text-xs text-fg-muted">
-                {github.primaryLanguage && (
-                  <span className="flex items-center gap-2">
-                    <span
-                      className="h-3 w-3 rounded-pill"
-                      style={{ backgroundColor: github.primaryLanguage.color ?? undefined }}
-                    />
-                    {github.primaryLanguage.name}
-                  </span>
-                )}
-                {github.stars > 0 && (
-                  <span className="flex items-center gap-1">
-                    <StarIcon size={16} aria-label="Stars" /> {github.stars}
-                  </span>
-                )}
-                {demoUrl && (
-                  <Link href={demoUrl} aria-label={`${title} live demo`} className="ml-auto">
-                    Live demo
-                  </Link>
-                )}
-              </div>
-            </Box>
-          ))}
+        {pinned.map((project) => (
+          <Box key={project.repo} bodyClassName="flex flex-col gap-3">
+            <ProjectName {...project} />
+            <p className="text-sm text-fg-muted">{project.summary}</p>
+            <ul className="flex-1 list-disc space-y-1 pl-4 text-xs text-fg-muted">
+              {project.highlights.map((highlight) => (
+                <li key={highlight}>{highlight}</li>
+              ))}
+            </ul>
+            <ProjectMeta {...project} />
+          </Box>
+        ))}
       </div>
 
-      <div className="mt-4 flex justify-center">
-        <Button onClick={() => setShowAll(!showAll)}>{showAll ? "Show less" : "Show more"}</Button>
-      </div>
+      {others.length > 0 && (
+        <details className="group mt-4">
+          <summary className="w-fit cursor-pointer text-sm text-accent transition-colors hover:underline">
+            <span className="group-open:hidden">Show more projects</span>
+            <span className="hidden group-open:inline">Show fewer projects</span>
+          </summary>
+          <Box className="mt-4">
+            <ul className="divide-y divide-border-muted">
+              {others.map((project) => (
+                <li key={project.repo} className="space-y-1 py-4 first:pt-0 last:pb-0">
+                  <ProjectName {...project} />
+                  <p className="text-sm text-fg-muted">{project.summary}</p>
+                  <ProjectMeta {...project} />
+                </li>
+              ))}
+            </ul>
+          </Box>
+        </details>
+      )}
     </section>
   );
 }
