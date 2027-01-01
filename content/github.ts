@@ -59,4 +59,6 @@ export const IGNORED_REPOS = [
   "NotThereYet",
   "SudokuGame",
   "Weather-Dashboard",
+  "HobbyMatch",
+  "Mental-Health",
 ];
