@@ -4,10 +4,6 @@ export async function POST(request: Request) {
   try {
     const data = await request.json();
     
-    // In a real application, you would use nodemailer here:
-    // const transporter = nodemailer.createTransport({...});
-    // await transporter.sendMail({...});
-    
     console.log("Contact form submission:", data);
     
     // Simulate API delay
