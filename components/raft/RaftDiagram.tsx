@@ -1,48 +1,34 @@
-import { type Cluster, findLeader, type Message, type Node, NODE_COUNT, nodeName } from "@/lib/raft-sim";
-
-// Sizes are in units of the 320 x 268 drawing.
-const RADIUS = 18;
-const CELL = 8;
-const CELL_STEP = 10;
-/** Newest entries shown per node. */
-const LOG_CELLS = 6;
-/** Backdrop of a label and its log, with this much space around them. */
-const PLATE_PADDING = 4;
-const PLATE_HEIGHT = 34;
-/** Measured widths of the labels at one-digit terms, as SVG can't size a shape to its text. */
-const LABEL_WIDTHS = { leader: 79, follower: 88, candidate: 101, stopped: 46 };
-const DIGIT_WIDTH = 8;
-
-const POSITIONS = Array.from({ length: NODE_COUNT }, (_, i) => {
-  const angle = ((i * 72 - 90) * Math.PI) / 180;
-  return { x: Math.round(160 + 102 * Math.cos(angle)), y: Math.round(126 + 104 * Math.sin(angle)) };
-});
+import { type Cluster, findLeader, type Message, type Node, nodeName } from "@/lib/raft-sim";
+import { CELL, CELL_STEP, COMPACT, edgeBetween, type Layout, LOG_CELLS, PLATE_HEIGHT, plateWidth, WIDE } from "./layout";
 
 const ROLE_STROKES = { leader: "stroke-success", candidate: "stroke-attention", follower: "stroke-fg-muted" };
-
-/** Where the line between two nodes leaves the first circle and meets the second, `gap` further out. */
-function edgeBetween(from: number, to: number, gap = 0) {
-  const [a, b] = [POSITIONS[from], POSITIONS[to]];
-  const length = Math.hypot(b.x - a.x, b.y - a.y);
-  const [dx, dy] = [((b.x - a.x) / length) * (RADIUS + gap), ((b.y - a.y) / length) * (RADIUS + gap)];
-  return { x1: a.x + dx, y1: a.y + dy, x2: b.x - dx, y2: b.y - dy };
-}
 
 /** Leaders and candidates are the nodes that start conversations, so only their edges are drawn. */
 const isHub = (node: Node) => node.alive && node.role !== "follower";
 
 /** Messages on a drawn edge. Those to or from a hub that has just stopped disappear with its edges. */
-export const shownMessages = (cluster: Cluster) =>
+const shownMessages = (cluster: Cluster) =>
   cluster.messages.filter(({ from, to }) => isHub(cluster.nodes[from]) || isHub(cluster.nodes[to]));
 
 const messageRadius = (message: Message) => (message.type === "append" && message.entries.length > 0 ? 5 : 3);
 
-/** Where a message is at a given time. Also used to move it between renders. */
-export function messageTransform(message: Message, now: number) {
+/** Where a message is at a given time. */
+function messageTransform(layout: Layout, message: Message, now: number) {
   const { from, to, sentAt, arrivesAt } = message;
   const progress = Math.min(1, Math.max(0, (now - sentAt) / (arrivesAt - sentAt)));
-  const { x1, y1, x2, y2 } = edgeBetween(from, to, messageRadius(message));
+  const { x1, y1, x2, y2 } = edgeBetween(layout, from, to, messageRadius(message));
   return `translate(${(x1 + (x2 - x1) * progress).toFixed(1)} ${(y1 + (y2 - y1) * progress).toFixed(1)})`;
+}
+
+/** Moves the messages between renders, in both drawings. */
+export function moveMessages(frame: Element, cluster: Cluster) {
+  const messages = shownMessages(cluster);
+  for (const [name, layout] of Object.entries({ wide: WIDE, compact: COMPACT })) {
+    const marks = frame.querySelector(`[data-messages=${name}]`)?.children ?? [];
+    messages.forEach((message, i) =>
+      marks[i]?.setAttribute("transform", messageTransform(layout, message, cluster.now))
+    );
+  }
 }
 
 function cellColor(node: Node, index: number) {
@@ -50,16 +36,15 @@ function cellColor(node: Node, index: number) {
   return node.alive ? "fill-success" : "fill-success/35";
 }
 
-function NodeMark({ node }: { node: Node }) {
-  const { x, y } = POSITIONS[node.id];
+function NodeMark({ layout, node }: { layout: Layout; node: Node }) {
+  const { radius, termPrefix } = layout;
+  const { x, y } = layout.nodes[node.id];
+  const plate = layout.plates[node.id];
   const first = Math.max(0, node.log.length - LOG_CELLS);
   const cells = node.log.slice(first);
-  const stripX = x - (cells.length * CELL_STEP - (CELL_STEP - CELL)) / 2;
-  const plateY = y + RADIUS + 4;
-  const labelWidth = node.alive
-    ? LABEL_WIDTHS[node.role] + (String(node.term).length - 1) * DIGIT_WIDTH
-    : LABEL_WIDTHS.stopped;
-  const plateWidth = Math.max(labelWidth, LOG_CELLS * CELL_STEP) + 2 * PLATE_PADDING;
+  const stripX = plate.x - (cells.length * CELL_STEP - (CELL_STEP - CELL)) / 2;
+  const width = plateWidth(layout, node.alive ? node.role : "stopped", node.term);
+  const cross = Math.round((radius * 2) / 3);
 
   return (
     <g>
@@ -67,14 +52,14 @@ function NodeMark({ node }: { node: Node }) {
         <circle
           cx={x}
           cy={y}
-          r={RADIUS}
+          r={radius}
           strokeWidth={node.role === "leader" ? 3 : 2}
           strokeDasharray={node.alive ? undefined : "4 4"}
           className={`fill-surface ${ROLE_STROKES[node.role]}`}
         />
         {!node.alive && (
           <path
-            d={`M${x - 12} ${y - 12} L${x + 12} ${y + 12} M${x + 12} ${y - 12} L${x - 12} ${y + 12}`}
+            d={`M${x - cross} ${y - cross} L${x + cross} ${y + cross} M${x + cross} ${y - cross} L${x - cross} ${y + cross}`}
             className="stroke-fg-muted"
           />
         )}
@@ -82,22 +67,15 @@ function NodeMark({ node }: { node: Node }) {
           {nodeName(node.id)}
         </text>
       </g>
-      <rect
-        x={x - plateWidth / 2}
-        y={plateY}
-        width={plateWidth}
-        height={PLATE_HEIGHT}
-        rx={4}
-        className="fill-canvas"
-      />
-      <text x={x} y={plateY + 14} textAnchor="middle" className="fill-fg-muted text-xs">
-        {node.alive ? `${node.role} · term ${node.term}` : "stopped"}
+      <rect x={plate.x - width / 2} y={plate.y} width={width} height={PLATE_HEIGHT} rx={4} className="fill-canvas" />
+      <text x={plate.x} y={plate.y + 14} textAnchor="middle" className="fill-fg-muted text-xs">
+        {node.alive ? `${node.role} · ${termPrefix}${node.term}` : "stopped"}
       </text>
       {cells.map((_, i) => (
         <rect
           key={first + i}
           x={stripX + i * CELL_STEP}
-          y={plateY + 22}
+          y={plate.y + 22}
           width={CELL}
           height={CELL}
           rx={2}
@@ -118,25 +96,53 @@ function describe(cluster: Cluster) {
   ].join(" ");
 }
 
-/** One moment of the cluster. Has no state, so the server can draw the first frame. */
-export default function RaftDiagram({ cluster }: { cluster: Cluster }) {
+interface DrawingProps {
+  cluster: Cluster;
+  layout: Layout;
+  name: "wide" | "compact";
+  className: string;
+}
+
+function Drawing({ cluster, layout, name, className }: DrawingProps) {
   return (
-    <svg viewBox="0 0 320 268" role="img" aria-label={describe(cluster)} className="mx-auto block w-full max-w-[400px]">
+    <svg
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      role="img"
+      aria-label={describe(cluster)}
+      className={`mx-auto w-full ${className}`}
+    >
       <g className="stroke-fg-muted/40">
         {cluster.nodes.filter(isHub).flatMap((hub) =>
           cluster.nodes
             .filter((node) => node.id !== hub.id)
-            .map((node) => <line key={`${hub.id}-${node.id}`} {...edgeBetween(hub.id, node.id)} />)
+            .map((node) => <line key={`${hub.id}-${node.id}`} {...edgeBetween(layout, hub.id, node.id)} />)
         )}
       </g>
-      <g data-messages className="fill-accent">
+      <g data-messages={name} className="fill-accent">
         {shownMessages(cluster).map((message) => (
-          <circle key={message.id} r={messageRadius(message)} transform={messageTransform(message, cluster.now)} />
+          <circle
+            key={message.id}
+            r={messageRadius(message)}
+            transform={messageTransform(layout, message, cluster.now)}
+          />
         ))}
       </g>
       {cluster.nodes.map((node) => (
-        <NodeMark key={node.id} node={node} />
+        <NodeMark key={node.id} layout={layout} node={node} />
       ))}
     </svg>
+  );
+}
+
+/**
+ * One moment of the cluster. Has no state, so the server can draw the first frame. The server doesn't know
+ * the screen width, so both drawings are in the page and CSS shows one.
+ */
+export default function RaftDiagram({ cluster }: { cluster: Cluster }) {
+  return (
+    <>
+      <Drawing cluster={cluster} layout={COMPACT} name="compact" className="max-w-[340px] min-[480px]:hidden" />
+      <Drawing cluster={cluster} layout={WIDE} name="wide" className="max-w-[400px] max-[479.98px]:hidden" />
+    </>
   );
 }
