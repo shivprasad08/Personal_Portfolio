@@ -14,6 +14,8 @@ interface CaseStudyModule {
   summary: string;
   /** What it is built with, as the repositories have no GitHub topics. */
   topics: string[];
+  /** Day of the last change worth telling readers about, as "2027-01-02". Kept by hand; not shown if left out. */
+  updated?: string;
   outline: string;
   minutes: number;
 }
@@ -25,12 +27,7 @@ export const caseStudies = projects
   .filter((project): project is CaseStudyProject => project.caseStudySlug !== undefined)
   .sort((a, b) => a.order - b.order);
 
-/** When each page was last committed; see next.config.ts. */
-const dates: Record<string, string> = JSON.parse(process.env.CASE_STUDY_DATES ?? "{}");
-
-export const caseStudyDate = (slug: string): string | undefined => dates[slug];
-
 export async function getCaseStudy(slug: string) {
   const { default: Content, outline, ...rest }: CaseStudyModule = await import(`@/content/case-studies/${slug}.mdx`);
-  return { ...rest, Content, outline: JSON.parse(outline) as Heading[], updatedAt: caseStudyDate(slug) };
+  return { ...rest, Content, outline: JSON.parse(outline) as Heading[] };
 }

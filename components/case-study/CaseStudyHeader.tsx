@@ -15,13 +15,13 @@ interface CaseStudyHeaderProps {
   summary: string;
   topics: string[];
   minutes: number;
-  updatedAt?: string;
+  updated?: string;
 }
 
 const LINK = "inline-flex items-center gap-2 py-1";
 
 /** Title and media have the names of those on the project's card, so that they move here from it. */
-export default function CaseStudyHeader({ project, isLive, summary, topics, minutes, updatedAt }: CaseStudyHeaderProps) {
+export default function CaseStudyHeader({ project, isLive, summary, topics, minutes, updated }: CaseStudyHeaderProps) {
   const { repo, title, media, demoUrl, keyPullRequests = [] } = project;
   const repoUrl = `${profile.links.github}/${repo}`;
 
@@ -32,13 +32,19 @@ export default function CaseStudyHeader({ project, isLive, summary, topics, minu
           <ol className="flex flex-wrap items-center gap-2 text-sm">
             <li className="flex items-center gap-2">
               <RepoIcon size={16} className="text-fg-muted" />
-              <Link href={profile.links.github} className="inline-block py-1">{profile.handle}</Link>
+              <Link href={profile.links.github} className="inline-block py-1">
+                {profile.handle}
+              </Link>
               <span aria-hidden className="text-fg-muted">
                 /
               </span>
             </li>
             <li>
-              <Link href={repoUrl} className="inline-block py-1 font-semibold" {...trackClick("repo_click", { project: title })}>
+              <Link
+                href={repoUrl}
+                className="inline-block py-1 font-semibold"
+                {...trackClick("repo_click", { project: title })}
+              >
                 {repo}
               </Link>
             </li>
@@ -52,9 +58,9 @@ export default function CaseStudyHeader({ project, isLive, summary, topics, minu
         <p className="max-w-[744px] text-base text-fg-muted">{summary}</p>
         <p className="text-xs text-fg-muted">
           {minutes} min read
-          {updatedAt && (
+          {updated && (
             <>
-              {" · "}Last updated <time dateTime={updatedAt}>{formatDate(updatedAt)}</time>
+              {" · "}Last updated <time dateTime={updated}>{formatDate(updated)}</time>
             </>
           )}
         </p>

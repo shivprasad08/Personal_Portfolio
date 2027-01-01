@@ -1,9 +1,9 @@
 import { MetadataRoute } from "next";
-import { caseStudies, caseStudyDate } from "@/lib/case-studies";
+import { caseStudies, getCaseStudy } from "@/lib/case-studies";
 
 const BASE_URL = "https://shivprasadmahind.vercel.app";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: BASE_URL,
@@ -11,10 +11,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
-    ...caseStudies.map(({ caseStudySlug }) => ({
-      url: `${BASE_URL}/work/${caseStudySlug}`,
-      lastModified: caseStudyDate(caseStudySlug),
-      priority: 0.8,
-    })),
+    ...(await Promise.all(
+      caseStudies.map(async ({ caseStudySlug }) => ({
+        url: `${BASE_URL}/work/${caseStudySlug}`,
+        lastModified: (await getCaseStudy(caseStudySlug)).updated,
+        priority: 0.8,
+      }))
+    )),
   ];
 }

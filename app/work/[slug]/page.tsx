@@ -22,14 +22,14 @@ const findProject = (slug: string) => caseStudies.find(({ caseStudySlug }) => ca
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const title = `${findProject(slug).title} case study`;
-  const { summary: description, updatedAt } = await getCaseStudy(slug);
+  const { summary: description, updated } = await getCaseStudy(slug);
   const url = `/work/${slug}`;
   const images = [{ url: "/og", width: 1200, height: 630, alt: profile.name }];
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "article", url, siteName: profile.name, title, description, images, modifiedTime: updatedAt },
+    openGraph: { type: "article", url, siteName: profile.name, title, description, images, modifiedTime: updated },
     twitter: { card: "summary_large_image", title, description, images: ["/og"] },
   };
 }
