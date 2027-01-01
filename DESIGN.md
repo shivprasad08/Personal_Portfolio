@@ -78,3 +78,7 @@ Contribution graph levels, lowest to highest: `#161b22`, `#0e4429`, `#006d32`, `
 - Never invent metrics, dates, stars, or claims. If a value is unknown, use a clearly marked TODO in content files, never in rendered UI.
 - The Deloitte internship is described ONLY as Icertis CLM configuration and API integration work.
 - Don't list Linux, Spark, or Hadoop as skills.
+
+## TODOs
+
+- Phase 7: switch `/og` (`app/og/route.tsx`) from the Edge runtime to the Node.js runtime. Next.js 16.5 deprecates the Edge runtime.
