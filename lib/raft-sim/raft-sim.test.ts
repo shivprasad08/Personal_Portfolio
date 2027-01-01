@@ -8,6 +8,7 @@ import {
   findLeader,
   killNode,
   MAJORITY,
+  NODE_COUNT,
   restartNode,
   writeKey,
 } from "./index";
@@ -64,7 +65,8 @@ function run(c: Cluster, ms: number, check?: (c: Cluster) => void) {
   return c;
 }
 
-describe("raft-sim", () => {
+// The safety runs take about 5 seconds each, which is the default limit.
+describe("raft-sim", { timeout: 30_000 }, () => {
   it("is deterministic and doesn't change its input", () => {
     const start = createCluster(3);
     const copy = structuredClone(start);
@@ -148,6 +150,20 @@ describe("raft-sim", () => {
     const stopped = killNode(c, id);
     expect(stopped.nodes[id].commit).toBe(c.nodes[id].commit);
     expect(restartNode(stopped, id).nodes[id].commit).toBe(0);
+  });
+
+  it("explains why the entries of a restarted node are not committed yet", () => {
+    const c = createDemoCluster();
+    const leader = findLeader(c)!.id;
+    const follower = (leader + 1) % NODE_COUNT;
+    const restarted = restartNode(killNode(c, follower), follower);
+    expect(restarted.caption).toBe(
+      `n${follower + 1} restarted: it keeps its log but must learn the commit index from the leader's next heartbeat.`
+    );
+    expect(restarted.events[0].text).toBe(`n${follower + 1} restarted, commit index unknown`);
+    expect(run(restarted, 2000).nodes[follower].commit).toBe(c.nodes[leader].commit);
+    // Without a leader there is no heartbeat to wait for.
+    expect(restartNode(killNode(c, leader), leader).caption).toContain("from the next leader");
   });
 
   it("records the last three milestones, newest first", () => {

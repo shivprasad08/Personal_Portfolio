@@ -318,11 +318,12 @@ export function restartNode(cluster: Cluster, id: number): Cluster {
   Object.assign(node, { alive: true, commit: 0, next: [], match: [] });
   resetTimeout(c, node);
   const alive = c.nodes.filter((n) => n.alive).length;
-  let effect = "The leader sends it the entries it missed.";
-  if (alive < MAJORITY) effect = `${alive} of ${NODE_COUNT} nodes up: still no majority.`;
-  else if (!findLeader(c)) effect = "A majority is up, so a leader can be elected.";
-  c.caption = `${nodeName(id)} restarted as a follower. ${effect}`;
-  record(c, node.term, `${nodeName(id)} restarted`);
+  // The commit index is lost, so the node's entries show as not committed until a leader sends it again.
+  let effect = "must learn the commit index from the leader's next heartbeat.";
+  if (alive < MAJORITY) effect = `can't learn the commit index until ${MAJORITY} of ${NODE_COUNT} nodes are up.`;
+  else if (!findLeader(c)) effect = "must learn the commit index from the next leader.";
+  c.caption = `${nodeName(id)} restarted: it keeps its log but ${effect}`;
+  record(c, node.term, `${nodeName(id)} restarted, commit index unknown`);
   return c;
 }
 

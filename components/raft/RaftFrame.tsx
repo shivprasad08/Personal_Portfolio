@@ -27,8 +27,8 @@ export default function RaftFrame({ ref, diagram, caption, controls, events }: R
           </li>
         ))}
       </ul>
-      {/* Always room for two lines of caption and three events, so that the controls never move. */}
-      <div className="min-h-[42px] text-center text-sm text-fg">{caption}</div>
+      {/* Always room for the longest caption and three events, so that the controls never move. */}
+      <div className="min-h-[63px] min-[375px]:min-h-[42px] text-center text-sm text-fg">{caption}</div>
       <ol aria-label="Last events" className="h-[54px] text-center text-xs text-fg-muted">
         {events.map(({ id, term, text }) => (
           <li key={id}>
