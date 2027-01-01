@@ -31,7 +31,7 @@ export const projects: Project[] = [
     repo: "CodeGraph",
     title: "CodeGraph",
     summary:
-      "Open-source, AI-powered tool that turns any public GitHub repository into an interactive 2D knowledge graph using AST analysis and LLMs.",
+      "Turns any public GitHub repo into an interactive code graph: tree-sitter parsing, PageRank ranking, and PR risk scoring.",
     highlights: [
       "Parses code with tree-sitter into a graph of files, classes and functions, linked by calls and imports.",
       "Ranks nodes with PageRank to surface the most important functions.",
@@ -72,13 +72,13 @@ export const projects: Project[] = [
     repo: "Medical_graph_rag",
     title: "Medical Graph RAG",
     summary:
-      "Advanced medical knowledge graph RAG platform utilizing Neo4j and LLMs to provide clinical context-aware answers to complex medical questions.",
+      "Answers medical questions from a Neo4j graph built from PubMed and DrugBank, combining vector search with multi-hop graph traversal.",
     highlights: [
       "Builds a Neo4j graph of diseases, drugs, genes and symptoms from PubMed and DrugBank data.",
       "Extracts medical entities from text with scispaCy.",
       "Combines vector search with multi-hop graph traversal to build the LLM's context.",
     ],
-    featured: true,
+    featured: false,
     order: 5,
   },
   {
@@ -95,18 +95,6 @@ export const projects: Project[] = [
     order: 6,
   },
   {
-    repo: "URL_Shotrner",
-    title: "URL Shortener",
-    summary: "URL shortener and redirect service.",
-    highlights: [
-      "Supports custom short codes and optional expiry dates, with JWT-based accounts.",
-      "Records each visit's time, user agent, IP address and referrer for per-link analytics.",
-      "API tested with Jest and Supertest.",
-    ],
-    featured: false,
-    order: 7,
-  },
-  {
     repo: "FoodBridge",
     title: "FoodBridge",
     summary:
@@ -117,7 +105,7 @@ export const projects: Project[] = [
       "A scheduled job expires unclaimed listings every 15 minutes.",
     ],
     featured: false,
-    order: 8,
+    order: 7,
   },
   {
     repo: "BudgetBuddy",
@@ -125,7 +113,7 @@ export const projects: Project[] = [
     summary: "Personal finance dashboard for recording expenses, built with React and Supabase.",
     highlights: ["Add, edit and delete expenses, stored in Supabase.", "Charts built with Recharts."],
     featured: false,
-    order: 9,
+    order: 8,
   },
   {
     repo: "Prep",
@@ -138,6 +126,6 @@ export const projects: Project[] = [
       "Tracks weak areas it detects in interview feedback.",
     ],
     featured: false,
-    order: 10,
+    order: 9,
   },
 ];
