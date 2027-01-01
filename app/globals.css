@@ -1,63 +1,76 @@
 @import "tailwindcss";
 
+/* Design tokens from DESIGN.md. Tailwind's default colours, type sizes, weights,
+   radii, shadows and blurs are reset so only these values exist. */
 @theme {
-  --color-background: var(--bg-primary);
-  --color-foreground: var(--text-primary);
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-canvas: #0d1117;
+  --color-surface: #161b22;
+  --color-surface-hover: #1c2128;
+  --color-border: #30363d;
+  --color-border-muted: #21262d;
+  --color-fg: #e6edf3;
+  --color-fg-muted: #8b949e;
+  --color-fg-subtle: #6e7681; /* decorative text only */
+  --color-accent: #58a6ff;
+  --color-success: #3fb950;
+  --color-success-emphasis: #238636;
+  --color-done: #8957e5;
+  --color-danger: #f85149;
+  --color-attention: #d29922;
 
-  --color-bg-primary: var(--bg-primary);
-  --color-bg-secondary: var(--bg-secondary);
-  --color-bg-tertiary: var(--bg-tertiary);
-  --color-border: var(--border);
-  --color-border-accent: var(--border-accent);
-  --color-text-primary: var(--text-primary);
-  --color-text-secondary: var(--text-secondary);
-  --color-green-1: var(--green-1);
-  --color-green-2: var(--green-2);
-  --color-green-3: var(--green-3);
-  --color-green-4: var(--green-4);
-  --color-accent-green: var(--accent-green);
-  --color-accent-orange: var(--accent-orange);
-  --color-accent-blue: var(--accent-blue);
-  --color-snake-green: var(--snake-green);
-  --color-snake-head: var(--snake-head);
+  --color-graph-0: #161b22;
+  --color-graph-1: #0e4429;
+  --color-graph-2: #006d32;
+  --color-graph-3: #26a641;
+  --color-graph-4: #39d353;
 
-  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --font-sans: -apple-system, 'Segoe UI', sans-serif;
+  --text-*: initial;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 32px;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+
+  --radius-*: initial;
+  --radius-cell: 2px; /* contribution-graph cells */
+  --radius-md: 6px;
+  --radius-pill: 2em;
+
+  --shadow-*: initial;
+  --drop-shadow-*: initial;
+  --blur-*: initial;
+  --animate-*: initial;
+
+  --default-transition-duration: 150ms;
+}
+
+@theme inline {
+  --font-sans: var(--font-mona-sans), -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
 }
 
 @layer base {
-  :root {
-    --bg-primary:      #000000;
-    --bg-secondary:    #0d1117;
-    --bg-tertiary:     #161b22;
-    --border:          #30363d;
-    --border-accent:   #388bfd;
-    --text-primary:    #e6edf3;
-    --text-secondary:  #7d8590;
-    --green-1:         #0e4429;
-    --green-2:         #006d32;
-    --green-3:         #26a641;
-    --green-4:         #39d353;
-    --accent-green:    #3fb950;
-    --accent-orange:   #f78166;
-    --accent-blue:     #58a6ff;
-    --snake-green:     #39d353;
-    --snake-head:      #f0f6fc;
+  html {
+    color-scheme: dark;
   }
 
   body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    line-height: 1.5;
   }
 }
 
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+  }
 }
-
-.animate-blink {
-  animation: blink 1s step-end infinite;
-}
-

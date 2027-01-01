@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { Mona_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SmoothScroll from "@/components/SmoothScroll";
+
+const monaSans = Mona_Sans({
+  subsets: ["latin"],
+  variable: "--font-mona-sans",
+});
 
 const BASE_URL = "https://shivprasadmahind.vercel.app";
 
@@ -104,8 +109,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="antialiased min-h-screen flex flex-col bg-bg-primary text-text-primary" suppressHydrationWarning>
+    <html lang="en" className={monaSans.variable} suppressHydrationWarning>
+      <body className="antialiased min-h-screen flex flex-col font-sans" suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -140,13 +145,11 @@ export default function RootLayout({
             }),
           }}
         />
-        <SmoothScroll>
-          <Navbar />
-          <main className="flex-1">
-            {children}
-          </main>
-          <Footer />
-        </SmoothScroll>
+        <Navbar />
+        <main className="flex-1">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

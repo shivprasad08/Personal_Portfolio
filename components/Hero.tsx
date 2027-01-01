@@ -1,59 +1,37 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { Download, ArrowRight, ExternalLink } from "lucide-react";
 import { GITHUB_USERNAME } from "@/config/github";
-import { HeroPongAnimation } from "@/components/ui/animated-hero-section";
-import { HeroTypewriter } from "@/components/HeroTypewriter";
 
 export default function Hero() {
   return (
-    <section id="hero" aria-label="Introduction" className="relative h-[calc(72dvh-4rem)] min-h-[520px] max-h-[640px] flex flex-col justify-end items-center gap-6 overflow-hidden bg-black pb-12 sm:h-[calc(78dvh-4rem)] sm:min-h-[580px] md:h-[calc(100vh-4rem)] md:min-h-[640px] md:max-h-none md:pb-16">
-      {/* Pong animation — absolute within the hero container */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <HeroPongAnimation />
-      </div>
+    <section id="hero" aria-label="Introduction" className="container mx-auto px-4 lg:px-8 py-16">
+      <h1 className="text-xl font-semibold text-fg">Shivprasad Mahind</h1>
+      <p className="mt-2 text-base text-fg-muted">
+        Final-year Computer Engineering student at PCCOE, seeking full-time AI and software engineering roles.
+      </p>
 
-      {/* Canvas-only pixel hero — text rendered inside the canvas */}
-
-      {/* Typewriter — positioned just below the canvas name */}
-      <div className="absolute top-[40%] sm:top-[42%] md:top-[44%] lg:top-[63%] left-1/2 -translate-x-1/2 z-20 pointer-events-none select-none">
-        <HeroTypewriter />
-      </div>
-
-      {/* Buttons with Micro-Interactions positioned below the typewriter on mobile */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className="absolute top-[54%] bottom-auto md:top-auto md:bottom-[100px] left-1/2 -translate-x-1/2 z-10 flex w-full flex-row flex-wrap items-center justify-center gap-2 px-4 select-none"
-      >
+      <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
         <a
           href="#projects"
-          className="bg-[#238636] hover:bg-[#2ea043] text-white px-4 py-2 text-xs md:px-5 md:py-2.5 md:text-sm rounded-md font-medium flex items-center gap-1.5 transition-all hover:shadow-[0_0_20px_rgba(35,134,54,0.6)] cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-md bg-success-emphasis px-4 py-2 font-semibold text-white transition-colors hover:bg-success-emphasis/90"
         >
-          View Projects <ArrowRight size={16} />
+          View projects <ArrowRight size={16} aria-hidden />
         </a>
-        
         <a
           href="/resume.pdf"
           target="_blank"
-          className="bg-[#21262d] hover:bg-[#30363d]/50 border border-[#30363d] hover:border-[#3fb950] text-[#e6edf3] px-4 py-2 text-xs md:px-5 md:py-2.5 md:text-sm rounded-md font-medium flex items-center gap-1.5 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-4 py-2 font-semibold text-fg transition-colors hover:bg-surface-hover"
         >
-          Download Resume <Download size={16} />
+          Download resume <Download size={16} aria-hidden />
         </a>
-        
         <a
           href={`https://github.com/${GITHUB_USERNAME}`}
           target="_blank"
           rel="noreferrer"
-          className="text-[#58a6ff] hover:underline px-4 py-2 text-xs md:text-sm font-medium flex items-center gap-1 transition-all group/github cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 text-accent hover:underline"
         >
-          GitHub <ExternalLink size={16} className="transition-transform group-hover/github:translate-x-1" />
+          GitHub <ExternalLink size={16} aria-hidden />
         </a>
-      </motion.div>
-
-      
+      </div>
     </section>
   );
 }

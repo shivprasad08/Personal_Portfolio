@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Cpu } from "lucide-react";
 import Image from "next/image";
 
@@ -27,29 +26,24 @@ export default function TechStack() {
 
   return (
     <section id="tech" aria-label="Tech Stack" className="scroll-mt-24">
-      <div className="flex items-center gap-2 mb-8 border-b border-[#30363d] pb-2">
-        <Cpu size={24} className="text-[#e6edf3]" />
-        <h2 className="text-2xl font-normal text-[#e6edf3]">Tech Stack</h2>
+      <div className="flex items-center gap-2 mb-8 border-b border-border pb-2">
+        <Cpu size={24} className="text-fg" />
+        <h2 className="text-lg font-normal text-fg">Tech Stack</h2>
       </div>
 
       <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-6">
-        {skills.map((skill, i) => (
-          <motion.div
+        {skills.map((skill) => (
+          <div
             key={skill.name}
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.03 }}
-            whileHover={{ y: -5, borderColor: "#39d353", boxShadow: "0 8px 20px -5px rgba(57, 211, 83, 0.15)" }}
-            className="flex flex-col items-center justify-center p-6 bg-[#0d1117] border border-[#30363d] rounded-xl transition-all duration-300 group cursor-default select-none hover:border-[#39d353]"
+            className="flex flex-col items-center justify-center p-6 bg-surface border border-border rounded-md transition-colors group cursor-default select-none hover:border-fg-subtle"
           >
-            <div className="mb-3 flex items-center justify-center w-14 h-14 bg-black rounded-lg border border-[#30363d]/50 group-hover:border-[#39d353]/30 transition-colors">
+            <div className="mb-3 flex items-center justify-center w-14 h-14 bg-canvas rounded-md border border-border/50 group-hover:border-fg-subtle transition-colors">
               {skill.slug === "rag" ? (
-                <svg viewBox="0 0 24 24" className="w-8 h-8 fill-none stroke-[#39d353] transition-transform group-hover:scale-110 duration-300 select-none pointer-events-none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg viewBox="0 0 24 24" className="w-8 h-8 fill-none stroke-fg transition-colors select-none pointer-events-none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 2c4.418 0 8 1.12 8 2.5S16.418 7 12 7s-8-1.12-8-2.5S7.582 2 12 2z" />
                   <path d="M4 4.5v5c0 1.38 3.582 2.5 8 2.5s8-1.12 8-2.5v-5" />
                   <path d="M4 9.5v5c0 1.38 3.582 2.5 8 2.5s8-1.12 8-2.5v-5" />
-                  <circle cx="12" cy="14" r="2.5" fill="#000000" />
+                  <circle cx="12" cy="14" r="2.5" className="fill-canvas" />
                   <line x1="12" y1="9.5" x2="12" y2="11.5" />
                 </svg>
               ) : (
@@ -59,7 +53,7 @@ export default function TechStack() {
                   width={32}
                   height={32}
                   unoptimized
-                  className={`w-8 h-8 object-contain transition-transform group-hover:scale-110 duration-300 select-none pointer-events-none ${
+                  className={`w-8 h-8 object-contain select-none pointer-events-none ${
                     ["nextjs-icon-svgrepo-com", "express-js", "Langchain--Streamline-Simple-Icons"].includes(skill.slug)
                       ? "invert brightness-200"
                       : ""
@@ -67,10 +61,10 @@ export default function TechStack() {
                 />
               )}
             </div>
-            <span className="text-xs font-semibold text-[#8b949e] group-hover:text-[#e6edf3] transition-colors text-center font-mono">
+            <span className="text-xs font-semibold text-fg-muted group-hover:text-fg transition-colors text-center">
               {skill.name}
             </span>
-          </motion.div>
+          </div>
         ))}
       </div>
     </section>
