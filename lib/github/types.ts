@@ -74,10 +74,8 @@ export interface GitHubData {
   years: YearCalendar[];
   /** Opened in the last 12 months. */
   pullRequests: {
-    /** Open and merged, most prominent repository first, then newest first. */
+    /** In display order, without the ones excluded in content/github.ts. */
     external: PullRequest[];
-    /** Same order. Hidden unless the visitor asks for them. */
-    externalClosed: PullRequest[];
     /** Newest first. */
     own: PullRequest[];
   };

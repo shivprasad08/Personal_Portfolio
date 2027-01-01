@@ -2,6 +2,7 @@ import About from "@/components/About";
 import Certificates from "@/components/Certificates";
 import Contact from "@/components/Contact";
 import ContributionGraph from "@/components/ContributionGraph";
+import OpenSource from "@/components/OpenSource";
 import Projects from "@/components/Projects";
 import Sidebar from "@/components/Sidebar";
 import TechStack from "@/components/TechStack";
@@ -11,7 +12,7 @@ import { getGitHubData, getProjects } from "@/lib/github";
 export const revalidate = 21600;
 
 export default async function Home() {
-  const [projects, { lastYear, years, activity }] = await Promise.all([getProjects(), getGitHubData()]);
+  const [projects, { lastYear, years, activity, pullRequests }] = await Promise.all([getProjects(), getGitHubData()]);
 
   return (
     <div
@@ -22,6 +23,7 @@ export default async function Home() {
       <div className="min-w-0 space-y-12">
         <About />
         <Projects projects={projects} />
+        <OpenSource pullRequests={pullRequests.external} />
         <ContributionGraph lastYear={lastYear} years={years} activity={activity} />
         <Contact />
         {/* Placeholders until phase 4 */}

@@ -11,8 +11,11 @@ export const TIME_ZONE = { name: "Asia/Kolkata", offset: "+05:30" };
 /** Repositories (owner/name) left out of the external pull requests, e.g. team projects that aren't open source work. */
 export const excludedExternalRepos = ["RamanRed/Mental-Health"];
 
-/** External pull requests are listed in this repository order, then newest first. Others follow. */
-export const prominentExternalRepos = ["kubernetes/kubernetes", "tensorflow/tensorflow", "sugarlabs/speak-ai"];
+/** Single external pull requests (owner/name#number) left out of the site. */
+export const hiddenExternalPRs = ["sugarlabs/speak-ai#145", "DalgoT4D/DDP_backend#1357"];
+
+/** External pull requests to this repository come first; the rest are listed newest first. */
+export const firstExternalRepo = "kubernetes/kubernetes";
 
 /**
  * Repositories left out of the monthly activity.

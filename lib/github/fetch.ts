@@ -4,9 +4,10 @@
 import {
   excludedExternalRepos,
   FIRST_YEAR,
+  firstExternalRepo,
   GITHUB_USERNAME,
+  hiddenExternalPRs,
   IGNORED_REPOS,
-  prominentExternalRepos,
   TIME_ZONE,
 } from "../../content/github.ts";
 import { projects } from "../../content/projects.ts";
@@ -308,22 +309,21 @@ const toRepository = (repo: RawRepository): Repository => ({
 const isProject = (repo: RawRepository) => projects.some((p) => p.repo === repo.name);
 const toProjectRepos = (repos: RawRepository[]) => repos.filter(isProject).map(toRepository);
 
-/** Position of a repository in a list of owner/name entries, or -1. */
-const indexOfRepo = (list: string[], repo: string) =>
-  list.findIndex((entry) => entry.toLowerCase() === repo.toLowerCase());
+const includesName = (list: string[], name: string) =>
+  list.some((entry) => entry.toLowerCase() === name.toLowerCase());
 
-/** `pullRequests` must be newest first; the sort keeps that order within a repository. */
+/** `pullRequests` must be newest first; the sort only moves `firstExternalRepo` to the top. */
 function groupPullRequests(pullRequests: PullRequest[]): GitHubData["pullRequests"] {
-  const rank = (pr: PullRequest) => {
-    const index = indexOfRepo(prominentExternalRepos, pr.repo);
-    return index === -1 ? prominentExternalRepos.length : index;
-  };
-  const external = pullRequests
-    .filter((pr) => !pr.isOwnRepo && indexOfRepo(excludedExternalRepos, pr.repo) === -1)
-    .sort((a, b) => rank(a) - rank(b));
+  const isFirst = (pr: PullRequest) => Number(pr.repo === firstExternalRepo);
   return {
-    external: external.filter((pr) => pr.state !== "CLOSED"),
-    externalClosed: external.filter((pr) => pr.state === "CLOSED"),
+    external: pullRequests
+      .filter(
+        (pr) =>
+          !pr.isOwnRepo &&
+          !includesName(excludedExternalRepos, pr.repo) &&
+          !includesName(hiddenExternalPRs, `${pr.repo}#${pr.number}`)
+      )
+      .sort((a, b) => isFirst(b) - isFirst(a)),
     own: pullRequests.filter((pr) => pr.isOwnRepo),
   };
 }

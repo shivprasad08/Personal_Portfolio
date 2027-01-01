@@ -16,18 +16,14 @@ if (missing.length > 0) {
 const json = JSON.stringify(data, null, 2).replace(/\[[\d,\s]+\]/g, (list) => list.replace(/\s+/g, ""));
 await writeFile(FILE, `${json}\n`);
 
-const { external, externalClosed, own } = data.pullRequests;
-const printPullRequests = (title: string, list: typeof external) => {
-  console.log(`\n${title} (${list.length}):`);
-  for (const pr of list) {
-    const size = `+${pr.additions} -${pr.deletions}`;
-    console.log(`  ${pr.createdAt.slice(0, 10)}  ${pr.state.padEnd(6)}  ${pr.repo}#${pr.number}  ${size}  ${pr.comments} comments  ${pr.title}`);
-  }
-};
+const { external, own } = data.pullRequests;
 console.log(`Contributions, last 12 months: ${data.lastYear.total}`);
 console.log(`By year: ${data.years.map((y) => `${y.year}: ${y.total}`).join(", ")}`);
-printPullRequests("External pull requests", external);
-printPullRequests("External, closed and hidden by default", externalClosed);
+console.log(`\nExternal pull requests (${external.length}):`);
+for (const pr of external) {
+  const size = `+${pr.additions} -${pr.deletions}`;
+  console.log(`  ${pr.createdAt.slice(0, 10)}  ${pr.state.padEnd(6)}  ${pr.repo}#${pr.number}  ${size}  ${pr.comments} comments  ${pr.title}`);
+}
 console.log(`\nOwn pull requests: ${own.length} (${own.filter((pr) => pr.state === "MERGED").length} merged)`);
 console.log(`\nTop languages: ${data.languages.slice(0, 8).map((l) => `${l.name} ${l.percent}%`).join(", ")}`);
 console.log("\nLatest activity:");
