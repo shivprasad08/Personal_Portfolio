@@ -1,6 +1,6 @@
 import { ViewTransition } from "react";
 import ProjectMark from "@/components/ProjectMark";
-import LazyRaftSim from "@/components/raft/LazyRaftSim";
+import { LazyRaftSim } from "@/components/raft/LazyRaft";
 import RaftControls from "@/components/raft/RaftControls";
 import RaftDiagram from "@/components/raft/RaftDiagram";
 import RaftFrame from "@/components/raft/RaftFrame";
@@ -18,12 +18,14 @@ export default function MiniRedisShowcase({ project }: { project: ProjectWithRep
   const { repo, title, summary, highlights, keyPullRequests = [], caseStudySlug, github } = project;
 
   const trackRepo = trackClick("repo_click", { project: title });
+  const trackCaseStudy = trackClick("case_study_open", { project: title });
+  const caseStudy = caseStudySlug && `/work/${caseStudySlug}`;
 
   return (
     <Box>
       <h3 className="flex items-center gap-2 text-base font-semibold">
         <ProjectMark repo={repo} color={github.primaryLanguage?.color} />
-        <Link href={github.url} {...trackRepo}>
+        <Link href={caseStudy ?? github.url} {...(caseStudy ? trackCaseStudy : trackRepo)}>
           <ViewTransition name={projectTransition(repo, "title")} share="morph" default="none">
             <span>{title}</span>
           </ViewTransition>
@@ -71,13 +73,9 @@ export default function MiniRedisShowcase({ project }: { project: ProjectWithRep
                 </Link>
               </li>
             ))}
-            {caseStudySlug && (
+            {caseStudy && (
               <li>
-                <Link
-                  href={`/projects/${caseStudySlug}`}
-                  aria-label={`${title} case study`}
-                  {...trackClick("case_study_open", { project: title })}
-                >
+                <Link href={caseStudy} aria-label={`${title} case study`} {...trackCaseStudy}>
                   Case study
                 </Link>
               </li>

@@ -10,7 +10,7 @@ const isHub = (node: Node) => node.alive && node.role !== "follower";
 const shownMessages = (cluster: Cluster) =>
   cluster.messages.filter(({ from, to }) => isHub(cluster.nodes[from]) || isHub(cluster.nodes[to]));
 
-const messageRadius = (message: Message) => (message.type === "append" && message.entries.length > 0 ? 5 : 3);
+const messageRadius = (message: Message) => ("entries" in message && message.entries.length > 0 ? 5 : 3);
 
 /** Where a message is at a given time. */
 function messageTransform(layout: Layout, message: Message, now: number) {
@@ -20,7 +20,7 @@ function messageTransform(layout: Layout, message: Message, now: number) {
   return `translate(${(x1 + (x2 - x1) * progress).toFixed(1)} ${(y1 + (y2 - y1) * progress).toFixed(1)})`;
 }
 
-/** Moves the messages between renders, in both drawings. */
+/** Moves the messages between renders, in every drawing. */
 export function moveMessages(frame: Element, cluster: Cluster) {
   const messages = shownMessages(cluster);
   for (const [name, layout] of Object.entries({ wide: WIDE, compact: COMPACT })) {
@@ -40,9 +40,13 @@ function NodeMark({ layout, node }: { layout: Layout; node: Node }) {
   const { radius, termPrefix } = layout;
   const { x, y } = layout.nodes[node.id];
   const plate = layout.plates[node.id];
-  const first = Math.max(0, node.log.length - LOG_CELLS);
+  // A snapshot takes the place of two entries.
+  const hasSnapshot = node.snapshot > 0;
+  const first = Math.max(node.snapshot, node.log.length - (hasSnapshot ? LOG_CELLS - 2 : LOG_CELLS));
   const cells = node.log.slice(first);
-  const stripX = plate.x - (cells.length * CELL_STEP - (CELL_STEP - CELL)) / 2;
+  const steps = cells.length + (hasSnapshot ? 2 : 0);
+  const stripX = plate.x - (steps * CELL_STEP - (CELL_STEP - CELL)) / 2;
+  const cellsX = stripX + (hasSnapshot ? 2 * CELL_STEP : 0);
   const width = plateWidth(layout, node.alive ? node.role : "stopped", node.term);
   const cross = Math.round((radius * 2) / 3);
 
@@ -71,10 +75,21 @@ function NodeMark({ layout, node }: { layout: Layout; node: Node }) {
       <text x={plate.x} y={plate.y + 14} textAnchor="middle" className="fill-fg-muted text-xs">
         {node.alive ? `${node.role} · ${termPrefix}${node.term}` : "stopped"}
       </text>
+      {hasSnapshot && (
+        <rect
+          x={stripX + 0.75}
+          y={plate.y + 22.75}
+          width={CELL_STEP + CELL - 1.5}
+          height={CELL - 1.5}
+          rx={2}
+          strokeWidth={1.5}
+          className={`fill-surface ${node.alive ? "stroke-success" : "stroke-success/35"}`}
+        />
+      )}
       {cells.map((_, i) => (
         <rect
           key={first + i}
-          x={stripX + i * CELL_STEP}
+          x={cellsX + i * CELL_STEP}
           y={plate.y + 22}
           width={CELL}
           height={CELL}
@@ -119,13 +134,14 @@ function Drawing({ cluster, layout, name, className }: DrawingProps) {
         )}
       </g>
       <g data-messages={name} className="fill-accent">
-        {shownMessages(cluster).map((message) => (
-          <circle
-            key={message.id}
-            r={messageRadius(message)}
-            transform={messageTransform(layout, message, cluster.now)}
-          />
-        ))}
+        {shownMessages(cluster).map((message) => {
+          const transform = messageTransform(layout, message, cluster.now);
+          return message.type === "snapshot" ? (
+            <rect key={message.id} x={-4} y={-4} width={8} height={8} rx={2} transform={transform} />
+          ) : (
+            <circle key={message.id} r={messageRadius(message)} transform={transform} />
+          );
+        })}
       </g>
       {cluster.nodes.map((node) => (
         <NodeMark key={node.id} layout={layout} node={node} />
@@ -134,11 +150,19 @@ function Drawing({ cluster, layout, name, className }: DrawingProps) {
   );
 }
 
+interface RaftDiagramProps {
+  cluster: Cluster;
+  /** Draws only this size. Without it the screen width decides. */
+  size?: "wide" | "compact";
+}
+
 /**
  * One moment of the cluster. Has no state, so the server can draw the first frame. The server doesn't know
- * the screen width, so both drawings are in the page and CSS shows one.
+ * the screen width, so without a size both drawings are in the page and CSS shows one.
  */
-export default function RaftDiagram({ cluster }: { cluster: Cluster }) {
+export default function RaftDiagram({ cluster, size }: RaftDiagramProps) {
+  if (size === "compact") return <Drawing cluster={cluster} layout={COMPACT} name="compact" className="max-w-[340px]" />;
+  if (size === "wide") return <Drawing cluster={cluster} layout={WIDE} name="wide" className="max-w-[400px]" />;
   return (
     <>
       <Drawing cluster={cluster} layout={COMPACT} name="compact" className="max-w-[340px] min-[480px]:hidden" />

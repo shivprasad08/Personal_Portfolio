@@ -9,9 +9,11 @@ import {
   killNode,
   MAJORITY,
   NODE_COUNT,
+  readKey,
   restartNode,
   writeKey,
 } from "./index";
+import { playScene, SCENE_IDS, sceneStill, startScene } from "./scenes";
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);
 
@@ -35,6 +37,7 @@ function createChecker() {
         leaders.set(node.term, node.id);
       }
       assert(node.commit <= node.log.length, "commit index within the log", c);
+      assert(node.snapshot <= node.commit, "snapshots hold committed entries only", c);
       for (let i = 0; i < node.commit; i++) {
         committed[i] ??= node.log[i];
         assert(same(node.log[i], committed[i]), "state-machine safety", c);
@@ -123,12 +126,15 @@ describe("raft-sim", { timeout: 30_000 }, () => {
     expect(writeKey(c)).toBe(c);
   });
 
-  it("stays safe under random writes, kills and restarts", () => {
+  it.each([
+    ["without snapshots", Infinity],
+    ["with a snapshot every 3 entries", 3],
+  ])("stays safe under random writes, kills and restarts, %s", (_, snapshotEvery) => {
     for (const seed of SEEDS) {
       const check = createChecker();
       let random = seed;
       const pick = (n: number) => (random = (random * 48271) % 2147483647) % n;
-      let c = createCluster(seed);
+      let c = createCluster(seed, snapshotEvery);
       for (let i = 0; i < 40; i++) {
         c = run(c, 100 + pick(1500), check);
         const action = pick(4);
@@ -179,6 +185,76 @@ describe("raft-sim", { timeout: 30_000 }, () => {
     ]);
     expect(c.events[2].term).toBe(term);
     expect(c.events[0].term).toBe(findLeader(c)!.term);
+  });
+
+  it("catches a follower up with a snapshot when the entries it needs are gone", () => {
+    let c = createDemoCluster(5);
+    const leader = findLeader(c)!.id;
+    const follower = (leader + 1) % NODE_COUNT;
+    c = run(writeKey(killNode(c, follower)), 3000);
+    expect(c.nodes[leader].snapshot).toBe(5);
+    let sent = false;
+    c = run(restartNode(c, follower), 4000, (now) => {
+      sent ||= now.messages.some((m) => m.type === "snapshot" && m.to === follower);
+      expect(now.messages.some((m) => m.type === "append" && m.to === follower && m.prevIndex < 5)).toBe(false);
+    });
+    expect(sent).toBe(true);
+    expect(c.nodes[follower]).toMatchObject({ log: c.nodes[leader].log, commit: 5, snapshot: 5 });
+  });
+
+  it("answers a read only after a majority replied to messages sent after it arrived", () => {
+    const start = createDemoCluster();
+    const leader = findLeader(start)!;
+    // Replies to the last heartbeat are still on their way here. They prove nothing about the time of the read.
+    expect(start.messages.some((m) => m.type === "appendReply")).toBe(true);
+    let c = readKey(start);
+    const arrivedAt = c.now;
+    while (c.nodes[leader.id].read) c = advance(c, 10);
+    expect(c.now - arrivedAt).toBeGreaterThanOrEqual(600); // there and back, at 300 ms or more each way
+    expect(c.events[0].text).toBe(`read served at entry ${leader.commit}`);
+    expect(c.nodes[leader.id].log).toEqual(leader.log);
+  });
+
+  it("doesn't answer a read without a majority", () => {
+    let c = createDemoCluster();
+    const leader = findLeader(c)!.id;
+    for (let i = 1; i <= 3; i++) c = killNode(c, (leader + i) % NODE_COUNT);
+    c = run(readKey(c), 20_000);
+    expect(c.nodes[leader].read).not.toBeNull();
+    expect(c.events.some((e) => e.text.startsWith("read"))).toBe(false);
+  });
+
+  it.each(SCENE_IDS)("plays the %s scene the same way every time, safely, and repeats it", (id) => {
+    const start = startScene(id);
+    const play = (step: number, check?: (c: Cluster) => void) => {
+      let c = start;
+      for (let t = 0; t < 4000; t += step) {
+        c = playScene(id, start, c, step);
+        check?.(c);
+      }
+      return c;
+    };
+    expect(play(10, createChecker())).toEqual(play(100));
+    if (id !== "heartbeats") {
+      let c = start;
+      let restarted = false;
+      for (let t = 0; t < 12_000 && !restarted; t += 100) {
+        c = playScene(id, start, c, 100);
+        restarted = c === start;
+      }
+      expect(restarted).toBe(true);
+    }
+  });
+
+  it("shows the point of each scene in its static frame", () => {
+    const captions = SCENE_IDS.map((id) => sceneStill(id).caption);
+    expect(captions).toEqual([
+      "n1 leads term 1. k1, k2 and k3 are committed on all five nodes.",
+      "k4 stored on 3/5 nodes → majority → committed.",
+      "n5 timed out → candidate for term 2 → won 3/5 votes → leader.",
+      "n2 needs entries that n1 has dropped → gets the snapshot instead.",
+      "3/5 confirm n1 still leads → read answered at entry 4, nothing added to the log.",
+    ]);
   });
 
   it("starts the demo with a leader and three committed keys", () => {

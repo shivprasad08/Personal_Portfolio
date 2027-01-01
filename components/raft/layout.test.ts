@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPACT, edgeBetween, type Layout, NODE_IDS, PLATE_HEIGHT, plateWidth, WIDE } from "./layout";
 
-/** The largest message dot. */
+/** The largest message: a dot of radius 5 or the corner of a snapshot, 8px wide with 2px corners. */
 const DOT_RADIUS = 5;
 
 /** The plate of a candidate at a two-digit term, the widest label. */
