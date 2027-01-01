@@ -1,6 +1,6 @@
 // Takes the project screenshots in public/media from the live demos. Run with: npm run capture:media
-// Uses the installed Google Chrome. A screen that is empty, still loading or showing an error is
-// never saved: the script reports it, keeps the old files and exits with an error.
+// Uses the installed Google Chrome. A demo that is unreachable, empty or showing an error is skipped
+// with a warning and its old files are kept. Fails only if nothing could be captured.
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { type Browser, chromium, type Page } from "playwright";
@@ -13,6 +13,8 @@ const OUT = new URL("../public/media/", import.meta.url);
 interface Target {
   name: string;
   url: string;
+  /** Above 1, a smaller window is used and enlarged, so that text stays readable on a card. */
+  scale?: number;
   /** Brings the page to the screen worth showing. Throws if it can't. */
   prepare: (page: Page) => Promise<void>;
 }
@@ -36,26 +38,29 @@ const targets: Target[] = [
     },
   },
   {
-    name: "code-editor",
-    url: "https://code-editor-client-eosin.vercel.app",
+    name: "briefly",
+    url: "https://briefly-three-sigma.vercel.app",
+    scale: 1.25,
+    // The demo on the landing page, with its sample document. A real chat needs an account and an upload.
     async prepare(page) {
-      await page.getByPlaceholder("e.g., Alice").fill("Demo");
-      await page.getByRole("button", { name: "Create Room" }).click();
-      await page.getByRole("button", { name: "Generate Room ID" }).click();
-      await page.getByRole("button", { name: "Start Editing" }).click();
-      const error = page.getByText("Unable to connect to realtime server");
-      if (await error.waitFor({ timeout: 30_000 }).then(() => true, () => false)) {
-        throw new Error("the realtime server is down, so no room opens");
-      }
-      // An empty room isn't worth showing.
-      throw new Error("rooms open again: add the steps that type and run some code, then capture");
+      await page.getByRole("button", { name: /dark/i }).click();
+      const demo = page.getByRole("region", { name: /question answered from a PDF/ });
+      await demo.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      // The second citation appears at the end of the answer.
+      await demo.getByRole("button", { name: /^Source 2/ }).waitFor();
+      await page.mouse.move(1, 1);
+      await page.waitForTimeout(3000);
     },
   },
-  // Briefly is missing on purpose: its chat needs an account and an uploaded PDF.
 ];
 
-async function capture(browser: Browser, { name, url, prepare }: Target) {
-  const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, colorScheme: "dark" });
+/** Returns whether the screenshot was saved. */
+async function capture(browser: Browser, { name, url, scale = 1, prepare }: Target) {
+  const context = await browser.newContext({
+    viewport: { width: WIDTH / scale, height: HEIGHT / scale },
+    deviceScaleFactor: scale,
+    colorScheme: "dark",
+  });
   try {
     const page = await context.newPage();
     const response = await page.goto(url);
@@ -71,9 +76,10 @@ async function capture(browser: Browser, { name, url, prepare }: Target) {
     await writeFile(new URL(`${name}.webp`, OUT), await image.clone().webp({ quality: 88 }).toBuffer());
     await writeFile(new URL(`${name}.avif`, OUT), await image.clone().avif({ quality: 70 }).toBuffer());
     console.log(`saved    ${name} (entropy ${entropy.toFixed(2)})`);
+    return true;
   } catch (error) {
-    console.log(`SKIPPED  ${name}: ${error instanceof Error ? error.message.split("\n")[0] : error}`);
-    process.exitCode = 1;
+    console.warn(`WARNING  skipped ${name}: ${error instanceof Error ? error.message.split("\n")[0] : error}`);
+    return false;
   } finally {
     await context.close();
   }
@@ -82,5 +88,9 @@ async function capture(browser: Browser, { name, url, prepare }: Target) {
 const only = process.argv[2];
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
-await Promise.all(targets.filter((t) => !only || t.name === only).map((target) => capture(browser, target)));
+const saved = await Promise.all(targets.filter((t) => !only || t.name === only).map((target) => capture(browser, target)));
 await browser.close();
+if (!saved.some(Boolean)) {
+  console.error("Nothing was captured.");
+  process.exitCode = 1;
+}
