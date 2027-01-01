@@ -62,8 +62,7 @@ function PinnedCard({ project }: { project: ListedProject }) {
   const { title, summary, highlights, media, github } = project;
   return (
     <Box
-      // A card with an image is about as tall as two without.
-      className={`relative transition-colors hover:border-fg-subtle hover:bg-surface-hover ${media ? "lg:row-span-2" : ""}`}
+      className="relative transition-colors hover:border-fg-subtle hover:bg-surface-hover"
       bodyClassName="flex flex-col gap-3"
     >
       {media && <ProjectMedia media={media} />}
