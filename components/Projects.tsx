@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Book, Circle } from "lucide-react";
-import { GITHUB_USERNAME } from "@/config/github";
+import { RepoIcon } from "@primer/octicons-react";
+import Box from "@/components/ui/Box";
+import Button from "@/components/ui/Button";
+import Link from "@/components/ui/Link";
+import Pill from "@/components/ui/Pill";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { GITHUB_URL } from "@/config/profile";
 
 interface ProjectData {
   name: string;
@@ -110,74 +115,49 @@ export default function Projects() {
   const displayedProjects = showAll ? projects : projects.slice(0, FEATURED_COUNT);
 
   return (
-    <section id="projects" aria-label="Projects" className="scroll-mt-24">
-      <div className="flex justify-between items-end mb-6 border-b border-border pb-2 select-none">
-        <h2 className="text-lg font-normal text-fg">Projects</h2>
-        <a href={`https://github.com/${GITHUB_USERNAME}?tab=repositories`} target="_blank" rel="noreferrer" className="text-sm text-accent hover:underline mb-1">
-          View all repositories →
-        </a>
-      </div>
+    <section id="projects" aria-label="Projects">
+      <SectionHeading
+        action={
+          <Link href={`${GITHUB_URL}?tab=repositories`} className="text-sm">
+            View all repositories
+          </Link>
+        }
+      >
+        Projects
+      </SectionHeading>
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid gap-4 lg:grid-cols-2">
         {displayedProjects.map((project) => (
-          <div
-            key={project.name}
-            className="p-4 bg-surface border border-border rounded-md hover:border-fg-subtle transition-colors flex flex-col h-full group/card"
-          >
-            <div className="flex items-center gap-2 mb-2">
-              <Book size={16} className="text-fg-muted" />
-              <a
-                href={`https://github.com/${GITHUB_USERNAME}/${project.repo ?? project.name}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-accent font-semibold text-sm hover:underline"
-              >
-                {project.name}
-              </a>
-              <span className="ml-auto text-xs text-fg-muted border border-border rounded-pill px-2 py-0.5 select-none">Public</span>
+          <Box key={project.name} bodyClassName="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <RepoIcon size={16} className="shrink-0 text-fg-muted" />
+              <h3 className="text-sm font-semibold">
+                <Link href={`${GITHUB_URL}/${project.repo ?? project.name}`}>{project.name}</Link>
+              </h3>
             </div>
-
-            <p className="text-sm text-fg-muted mb-4 flex-grow select-none">
-              {project.description}
-            </p>
-
-            <div className="flex flex-wrap gap-2 mb-4 select-none">
-              {project.topics.map(topic => (
-                <span key={topic} className="px-2 py-1 bg-surface-hover text-accent border border-border-muted rounded-pill text-xs font-mono">
-                  {topic}
-                </span>
+            <p className="flex-1 text-sm text-fg-muted">{project.description}</p>
+            <div className="flex flex-wrap gap-2">
+              {project.topics.map((topic) => (
+                <Pill key={topic}>{topic}</Pill>
               ))}
             </div>
-
-            <div className="flex items-center gap-4 text-xs text-fg-muted select-none pt-1 border-t border-border/30">
-              <span className="flex items-center gap-1.5">
-                <Circle size={10} fill={project.langColor} stroke="none" />
+            <div className="flex items-center justify-between text-xs text-fg-muted">
+              <span className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-pill" style={{ backgroundColor: project.langColor }} />
                 {project.language}
               </span>
               {project.demo && (
-                <a
-                  href={project.demo}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${project.name} live demo`}
-                  className="ml-auto text-accent hover:underline"
-                >
+                <Link href={project.demo} aria-label={`${project.name} live demo`}>
                   Live demo
-                </a>
+                </Link>
               )}
             </div>
-          </div>
+          </Box>
         ))}
       </div>
 
-      <div className="flex justify-center mt-6">
-        <button
-          suppressHydrationWarning
-          onClick={() => setShowAll(!showAll)}
-          className="px-6 py-2 border border-border hover:border-fg-subtle hover:bg-surface-hover text-accent hover:text-accent text-xs font-semibold rounded-md transition-colors select-none cursor-pointer"
-        >
-          {showAll ? "Show less" : "Show more"}
-        </button>
+      <div className="mt-4 flex justify-center">
+        <Button onClick={() => setShowAll(!showAll)}>{showAll ? "Show less" : "Show more"}</Button>
       </div>
     </section>
   );

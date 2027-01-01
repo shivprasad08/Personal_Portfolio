@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import StateBadge from "@/components/ui/StateBadge";
 
 interface Repository {
   name: string;
@@ -211,8 +212,8 @@ export default function ContributionActivity({ year }: ContributionActivityProps
 
   if (isLoading) {
     return (
-      <div className="w-full mt-10">
-        <h2 className="text-lg font-semibold text-fg mb-6">Contribution activity</h2>
+      <div className="w-full mt-6">
+        <h3 className="text-sm font-semibold text-fg mb-6">Contribution activity</h3>
         <div className="space-y-6">
           <div className="h-6 w-32 bg-surface rounded-md"></div>
           <div className="border-l border-border ml-[15px] pl-[30px] space-y-4">
@@ -226,8 +227,8 @@ export default function ContributionActivity({ year }: ContributionActivityProps
 
   if (error || activities.length === 0) {
     return (
-      <div className="w-full mt-10 text-center py-10 border border-border rounded-md bg-surface">
-        <h2 className="text-lg font-semibold text-fg mb-2">Contribution activity</h2>
+      <div className="w-full mt-6 text-center py-10 border border-border rounded-md bg-surface">
+        <h3 className="text-sm font-semibold text-fg mb-2">Contribution activity</h3>
         <p className="text-fg-muted text-sm">No activity recorded for this period.</p>
       </div>
     );
@@ -236,8 +237,8 @@ export default function ContributionActivity({ year }: ContributionActivityProps
   const displayedMonths = activities.slice(0, visibleMonths);
 
   return (
-    <div className="w-full mt-10">
-      <h2 className="text-lg font-semibold text-fg mb-6 select-none">Contribution activity</h2>
+    <div className="w-full mt-6">
+      <h3 className="text-sm font-semibold text-fg mb-6 select-none">Contribution activity</h3>
 
       <div className="relative">
         {displayedMonths.map((monthData) => (
@@ -264,7 +265,7 @@ export default function ContributionActivity({ year }: ContributionActivityProps
 
                   {/* Category Header */}
                   <div className="flex justify-between items-center mb-3">
-                    <h3 className="text-sm font-semibold text-fg flex items-center gap-1">
+                    <h4 className="text-sm font-semibold text-fg">
                       {category.type === "pr_highlight" && category.pr ? (
                         <>
                           Created a pull request in{" "}
@@ -276,7 +277,7 @@ export default function ContributionActivity({ year }: ContributionActivityProps
                       ) : (
                         category.title
                       )}
-                    </h3>
+                    </h4>
                     {category.date && (
                       <span className="text-xs text-fg-muted">{category.date}</span>
                     )}
@@ -382,15 +383,9 @@ export default function ContributionActivity({ year }: ContributionActivityProps
                             <span className="text-fg-muted font-semibold">
                               {repo.name}
                             </span>
-                            <span className={`px-2 py-0.5 rounded-pill text-xs font-semibold select-none ${
-                              repo.state === "merged"
-                                ? "border border-done text-fg"
-                                : repo.state === "closed"
-                                ? "border border-danger text-fg"
-                                : "border border-success text-fg"
-                            }`}>
+                            <StateBadge state={repo.state === "merged" || repo.state === "closed" ? repo.state : "open"}>
                               {repo.count} {repo.state || "open"}
-                            </span>
+                            </StateBadge>
                           </div>
 
                           {/* List of individual PR titles & states */}

@@ -1,7 +1,5 @@
-"use client";
-
-import { Cpu } from "lucide-react";
 import Image from "next/image";
+import SectionHeading from "@/components/ui/SectionHeading";
 
 export default function TechStack() {
   const skills = [
@@ -25,17 +23,14 @@ export default function TechStack() {
   ];
 
   return (
-    <section id="tech" aria-label="Tech Stack" className="scroll-mt-24">
-      <div className="flex items-center gap-2 mb-8 border-b border-border pb-2">
-        <Cpu size={24} className="text-fg" />
-        <h2 className="text-lg font-normal text-fg">Tech Stack</h2>
-      </div>
+    <section id="tech" aria-label="Tech Stack">
+      <SectionHeading>Tech Stack</SectionHeading>
 
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-6">
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {skills.map((skill) => (
           <div
             key={skill.name}
-            className="flex flex-col items-center justify-center p-6 bg-surface border border-border rounded-md transition-colors group cursor-default select-none hover:border-fg-subtle"
+            className="flex flex-col items-center justify-center p-4 bg-surface border border-border rounded-md transition-colors group cursor-default select-none hover:border-fg-subtle"
           >
             <div className="mb-3 flex items-center justify-center w-14 h-14 bg-canvas rounded-md border border-border/50 group-hover:border-fg-subtle transition-colors">
               {skill.slug === "rag" ? (

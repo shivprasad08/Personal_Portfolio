@@ -1,79 +1,82 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { ThreeBarsIcon, XIcon } from "@primer/octicons-react";
+
+const NAV_LINKS = [
+  { name: "Overview", href: "/#overview" },
+  { name: "Projects", href: "/#projects" },
+  { name: "Activity", href: "/#activity" },
+  { name: "Contact", href: "/#contact" },
+];
 
 export default function Navbar() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const navLinks = [
-    { name: "About", href: "/#about" },
-    { name: "Projects", href: "/#projects" },
-    { name: "Certificates", href: "/#certificates" },
-    { name: "Contact", href: "/#contact" },
-  ];
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
 
   return (
-    <nav aria-label="Main" className="sticky top-0 z-50 bg-canvas border-b border-border">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="font-semibold text-lg tracking-tight">
-              S<span className="text-fg-muted">.</span>
-            </Link>
-            <div className="flex items-center gap-2 text-xs text-fg-muted bg-surface-hover px-2 py-1 rounded-pill border border-border">
-              <span className="w-2 h-2 rounded-pill bg-success"></span>
-              Available for work
-            </div>
-          </div>
+    <header ref={headerRef} className="sticky top-0 z-40 h-16 border-b border-border bg-surface">
+      <nav aria-label="Main" className="mx-auto flex h-full max-w-page items-center justify-between px-4">
+        <Link href="/" aria-label="Shivprasad Mahind, home" className="text-lg font-semibold text-fg">
+          S.
+        </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center">
-            <ul className="flex items-center gap-6 text-sm font-normal">
-              {navLinks.map((link) => (
-                <li key={link.name}>
-                  <Link href={link.href} className="text-fg hover:text-accent transition-colors">
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <ul className="hidden items-center gap-6 text-sm md:flex">
+          {NAV_LINKS.map((link) => (
+            <li key={link.name}>
+              <Link href={link.href} className="py-2 text-fg transition-colors hover:text-accent">
+                {link.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
 
-          {/* Mobile Menu Toggle */}
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="text-fg cursor-pointer"
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
-              suppressHydrationWarning
-            >
-              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-        </div>
-      </div>
+        <button
+          ref={buttonRef}
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-label="Menu"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-md text-fg transition-colors hover:bg-surface-hover md:hidden"
+        >
+          {open ? <XIcon size={16} /> : <ThreeBarsIcon size={16} />}
+        </button>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-surface border-b border-border absolute top-16 left-0 w-full">
-          <ul className="flex flex-col py-4 px-4">
-            {navLinks.map((link) => (
-              <li key={link.name}>
-                <Link
-                  href={link.href}
-                  className="block py-3 text-sm font-normal text-fg border-b border-border last:border-0"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {link.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </nav>
+        <ul
+          id="mobile-menu"
+          hidden={!open}
+          className="absolute inset-x-0 top-full border-y border-border bg-surface px-4 py-2 md:hidden"
+        >
+          {NAV_LINKS.map((link) => (
+            <li key={link.name} className="border-b border-border-muted last:border-b-0">
+              <Link href={link.href} onClick={() => setOpen(false)} className="block py-3 text-sm text-fg">
+                {link.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
   );
 }

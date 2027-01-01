@@ -42,6 +42,8 @@
   --radius-md: 6px;
   --radius-pill: 2em;
 
+  --container-page: 1044px; /* 1012px of content plus 16px gutters */
+
   --shadow-*: initial;
   --drop-shadow-*: initial;
   --blur-*: initial;
@@ -58,12 +60,18 @@
 @layer base {
   html {
     color-scheme: dark;
+    scroll-padding-top: 80px; /* sticky header plus 16px */
   }
 
   body {
     background-color: var(--color-canvas);
     color: var(--color-fg);
     line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 

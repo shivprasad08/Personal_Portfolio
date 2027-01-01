@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Award, ShieldCheck, X, Eye, Image as ImageIcon } from "lucide-react";
+import { ShieldCheck, X, Eye, Image as ImageIcon } from "lucide-react";
 import { certificates, Certificate } from "@/data/certificates";
 import Image from "next/image";
+import SectionHeading from "@/components/ui/SectionHeading";
 
 export default function Certificates() {
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
@@ -18,16 +19,10 @@ export default function Certificates() {
   };
 
   return (
-    <section id="certificates" aria-label="Certifications" className="scroll-mt-24">
-      <div className="flex items-center gap-2 mb-6 border-b border-border pb-2">
-        <Award size={24} className="text-fg" />
-        <h2 className="text-lg font-normal text-fg">Certifications</h2>
-        <span className="ml-2 bg-surface-hover text-fg text-xs px-2 py-1 rounded-pill border border-border select-none">
-          {certificates.length}
-        </span>
-      </div>
+    <section id="certificates" aria-label="Certifications">
+      <SectionHeading action={<span className="text-xs text-fg-muted">{certificates.length} total</span>}>Certificates</SectionHeading>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
         {displayedCertificates.map((cert) => (
           <div
             key={cert.id}
@@ -47,7 +42,6 @@ export default function Certificates() {
             </div>
 
             <button
-              suppressHydrationWarning
               onClick={() => {
                 setSelectedCert(cert);
                 setImageError(false);
@@ -64,7 +58,6 @@ export default function Certificates() {
       {hasMore ? (
         <div className="flex justify-center mt-8">
           <button
-            suppressHydrationWarning
             onClick={handleShowMore}
             className="px-6 py-2 border border-border hover:border-fg-subtle hover:bg-surface-hover text-accent hover:text-accent text-xs font-semibold rounded-md transition-colors select-none cursor-pointer"
           >
@@ -74,7 +67,6 @@ export default function Certificates() {
       ) : visibleCount > 6 ? (
         <div className="flex justify-center mt-8">
           <button
-            suppressHydrationWarning
             onClick={() => setVisibleCount(6)}
             className="px-6 py-2 border border-border hover:border-fg-subtle hover:bg-surface-hover text-accent hover:text-accent text-xs font-semibold rounded-md transition-colors select-none cursor-pointer"
           >
@@ -107,7 +99,6 @@ export default function Certificates() {
                 </p>
               </div>
               <button
-                suppressHydrationWarning
                 onClick={() => setSelectedCert(null)}
                 className="p-1.5 text-fg-muted hover:text-fg hover:bg-surface-hover rounded-md transition-colors cursor-pointer"
                 aria-label="Close dialog"

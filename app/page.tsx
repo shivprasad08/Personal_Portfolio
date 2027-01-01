@@ -1,22 +1,26 @@
-import Hero from "@/components/Hero";
 import About from "@/components/About";
-import TechStack from "@/components/TechStack";
-import Projects from "@/components/Projects";
 import Certificates from "@/components/Certificates";
+import Contact from "@/components/Contact";
 import ContributionGraph from "@/components/ContributionGraph";
+import Projects from "@/components/Projects";
+import Sidebar from "@/components/Sidebar";
+import TechStack from "@/components/TechStack";
 
 export default function Home() {
   return (
-    <div className="flex flex-col gap-4 pb-16 md:gap-16">
-      <Hero />
-      <div className="container mx-auto px-4 lg:px-8 space-y-24">
+    <div
+      id="overview"
+      className="mx-auto grid max-w-page gap-8 px-4 py-8 md:grid-cols-[296px_minmax(0,1fr)] md:gap-6"
+    >
+      <Sidebar />
+      <div className="min-w-0 space-y-12">
         <About />
-        <TechStack />
         <Projects />
+        <ContributionGraph />
+        <Contact />
+        {/* Placeholders until phase 4 */}
         <Certificates />
-        <section id="activity" aria-label="GitHub Activity" className="scroll-mt-24">
-          <ContributionGraph />
-        </section>
+        <TechStack />
       </div>
     </div>
   );
