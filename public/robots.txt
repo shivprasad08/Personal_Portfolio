@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://shivprasadmahind.vercel.app/sitemap.xml
