@@ -12,7 +12,12 @@ export const updated = "2027-01-02";
 
 ## Problem and constraints
 
-Reading an unfamiliar codebase means following calls by hand. Reviewing a pull request means doing that backwards: who calls the thing that changed? Both are questions about a graph, so the graph has to be right.
+CodeGraph is for two kinds of reader:
+
+- **Developers new to a codebase.** They get a call and import graph, the [modules](src:backend/architecture.py#L1) it falls into, summaries of the best-connected functions, and a chat that [answers from the graph](src:backend/chat.py#L95-L97).
+- **Reviewers of a pull request.** They get its diff mapped to functions, the callers those changes can reach, [signals of a breaking change](src:backend/pr_impact.py#L348) and a risk score. Changes to comments or formatting are listed but [never scored](src:backend/pr_impact.py#L51).
+
+Both need the same thing: who calls what. So the graph has to be right.
 
 What shaped the design:
 
@@ -21,7 +26,7 @@ What shaped the design:
 - **Small free services.** An analysis is limited to [60 files and 60 generated summaries](src:backend/config.py#L12-L14) by default, and the language models have tight rate limits.
 - **A server that restarts.** The host stops and restarts the process, sometimes in the middle of a job.
 
-{/* TODO(Shivprasad): why you built it and who you had in mind as the user. Nothing in the repo says. */}
+{/* TODO(Shivprasad): why you built it. */}
 
 ## Architecture
 
@@ -37,8 +42,8 @@ flowchart TD
   style B stroke:var(--color-accent)
 ```
 
-1. **Ingest.** The worker downloads the files at one commit, which is part of the cache key. An analysis never mixes two versions of the code.
-2. **Parse.** tree-sitter turns each file into definitions, imports and call sites.
+1. **Ingest.** The worker downloads the files at one commit, which is part of the cache key. An analysis never mixes two versions of the code, and a commit that was analysed before is [read from the database](src:backend/store.py#L273-L277).
+2. **Parse.** tree-sitter turns each file into definitions, imports and call sites, in [15 languages](src:backend/languages/registry.py#L47-L52).
 3. **Link.** The [graph builder](src:backend/graph_builder.py) connects them. Python gets a resolver that follows scope. Other languages get a [simpler one](src:backend/generic_resolver.py) that matches names, and marks all of its edges as inferred.
 4. **Rank.** [PageRank](src:backend/graph_builder.py#L568) finds the code that the rest depends on, and the app shows it for each node.
 5. **Summarise.** The best-connected functions and classes get a one-line summary from a language model. This is the only step that isn't deterministic, and the graph doesn't depend on it.
@@ -50,10 +55,8 @@ Progress is streamed to the browser while this runs. A [measured run](src:README
 - **Two labelled kinds of edge over one.** Every call edge is `exact` or `inferred`, and the interface and the risk score treat them differently. Cost: each feature built on the graph has to handle both.
 - **A missing edge over a wrong one.** If several functions share a name, an unresolved call [links to none of them](src:backend/graph_builder.py#L429-L435). Cost: real callers can be missing from a pull request's impact.
 - **A points table over a model for risk.** The score adds up [six named factors](src:backend/pr_impact.py#L46-L47), each with a maximum and a written reason, so a reviewer can disagree with a specific line. Cost: the weights were set by hand.
-- **Postgres as the job queue over a separate broker.** Jobs sit next to the results and use one service less. Cost: the worker polls [every 3 seconds](src:backend/worker.py#L21) for jobs it wasn't woken for, and runs one at a time.
+- **Postgres as the job queue over a separate broker.** Postgres already holds the analyses, users and share links, so this is one service less to run. Jobs also survive the host, which [restarts and sleeps](src:frontend/src/api.js#L182-L184) on its free tier. The worker runs one job at a time, so a broker's throughput would go unused. Cost: it polls [every 3 seconds](src:backend/worker.py#L21) for jobs it wasn't woken for.
 - **A second provider over waiting.** When Groq limits requests, CodeGraph asks Mistral at once instead of sleeping ([f493958](commit:f493958)). Cost: summaries in one graph can come from two models that write differently.
-
-{/* TODO(Shivprasad): confirm the reasons for Postgres as the queue. The worker's comments explain how it works, not why it was chosen over Redis or similar. */}
 
 ## Hard problems
 
@@ -107,17 +110,15 @@ A text that fails is replaced by one put together from the facts. Stored reports
 
 ### Analyses stalled on rate limits
 
-**What broke.** Summaries were requested one file at a time, with a 2 s pause after each and a 60 s sleep on every rate limit, and no timeout on the calls.
+**What broke.** Analyses stalled at 70%, the point where summaries are written. Files were processed one at a time, every rate limit from Groq meant a 60 s sleep, and the calls had no timeout.
 
-**The fix** ([f493958](commit:f493958)) removed both waits, added a 30 s timeout and ran files in parallel. Then [8d1d50e](commit:8d1d50e) reduced the work itself: only the 60 best-connected nodes get a summary.
-
-{/* TODO(Shivprasad): a before/after time for the same repository. The commits have none. */}
+**The fix** ([f493958](commit:f493958)) goes to Mistral at once instead of sleeping, gives each call a 30 s timeout and works on four files in parallel. Then [8d1d50e](commit:8d1d50e) reduced the work itself: only the 60 best-connected nodes get a summary.
 
 ### Results vanished when the server restarted
 
-**What broke.** Analyses were cached in `/tmp`. After a restart the browser still showed a graph, but every question about it failed.
+**What broke.** Jobs lived in memory and analyses in `/tmp`. After a restart the browser still showed a graph, but every question about it failed with "Graph data not found in cache".
 
-**The fix** came in two steps. First, the client recognised the error and [analysed the repository again](commit:53a3371). Then results and jobs moved to Postgres ([a6fe872](commit:a6fe872)). A worker claims a job with a lock that expires after two minutes and renews it while it works. If the process dies, the lock runs out and the job is picked up again:
+**The fix** came in two steps. First, the client recognised the error and [analysed the repository again](commit:53a3371). Then results and jobs moved to Postgres ([a6fe872](commit:a6fe872)). A worker claims a job with a lock that expires after two minutes, and [renews it every 30 s](src:backend/worker.py#L22) while it works. If the process dies, the lock runs out and the job is picked up again:
 
 ```sql file=backend/store.py#L413-L418 mark=4-5
 update jobs set status = 'running', locked_by = %(w)s,
