@@ -7,21 +7,23 @@ export const updated = "2027-01-02";
 ## TL;DR
 
 - **What it is:** a workspace for asking questions about PDFs. Answers carry numbered citations, and clicking one opens the page with the passage highlighted.
-- **The hardest problem:** making that highlight land. The server and the browser extract different text from the same PDF, so a quote from one often isn't found in the other.
-- **The strongest result:** retrieval and embeddings run on a free host with 512 MB and a tenth of a CPU. Measuring there showed that the reranker needed [506 MB and 29 s per question](src:backend/Dockerfile#L36-L39), so it is off in production.
+- **The hardest problem:** making that highlight land. The server and the browser extract different text from the same PDF, so a quote from one may not be found in the other.
+- **The strongest result:** the whole pipeline, embedding model included, runs on a free host with [512 MB and a tenth of a CPU](src:backend/Dockerfile#L1-L2). Every quote it shows is real text from the document.
 
 ## Problem and constraints
 
 A language model that answers from documents can be wrong and sound right. A reader needs a quick way to check, so a citation has to lead to the sentence, not just to the file.
 
-The constraints came mostly from hosting it for free:
+Briefly is a production-style RAG project from end to end: ingestion, retrieval, sign-in, storage and deployment. It runs entirely on free services: Groq for the model, and [Supabase, Render and Vercel](src:docs/DEPLOY.md#L1-L9) for the rest. Embeddings are computed on the server itself.
+
+Hosting it for free set most of the constraints:
 
 - **Memory and CPU.** The API runs on [512 MB and 0.1 CPU](src:backend/Dockerfile#L1-L2), with the embedding model in the same process.
-- **Tokens.** Groq's free tier allows [8,000 tokens a minute](src:backend/config.py#L117), shared by all users.
+- **Tokens.** Groq's free tier allows [8,000 tokens a minute](src:backend/config.py#L117), shared by everyone who is signed in.
 - **Restarts.** The host sleeps when idle and restarts on every deployment, in the middle of an upload if need be.
 - **One database.** Vectors, full text, users and chats all live in Postgres.
 
-{/* TODO(Shivprasad): why you built it, and whether anyone besides you uses it. */}
+{/* TODO(Shivprasad): whether anyone besides you uses it. */}
 {/* TODO(Shivprasad): the repository's README and docs/ARCHITECTURE.md still describe an older version with FAISS. Update them, as readers of this page will open them. */}
 
 ## Architecture
@@ -60,12 +62,10 @@ def reciprocal_rank_fusion(dense: List[Chunk], sparse: List[Chunk], k: int = 60)
 ## Key decisions and trade-offs
 
 - **Local embeddings over an API.** An earlier version called Mistral for every chunk. Now a [small model runs in the process](src:backend/embeddings.py#L1) through ONNX, without an API key or a limit on requests. Cost: memory, and slow indexing on a tenth of a CPU.
-- **Postgres over a separate vector database.** One query can filter by session, rank by vector and use the text index. Cost: changing the embedding model means a migration and [indexing everything again](src:backend/config.py#L82-L85).
+- **pgvector over a dedicated vector database** such as Pinecone or Qdrant. Chunks, their documents and the owners are in one database. After a check of [who owns the notebook](src:backend/main.py#L493-L497), one query [joins, filters and ranks](src:backend/hybrid_search.py#L26-L47). Full-text search reads the same table, so there is no second store to call or keep in sync. Supabase includes pgvector in its free tier, and the design is meant for thousands of documents. Cost: there is no vector index, so a search compares every vector in the notebook. At tens of millions of vectors, or many searches a second, a dedicated database would win. I would then move the vectors out and keep Postgres for the rest.
 - **The quote is chosen by code, not by the model.** The model only says *which* source it used. [`best_quote`](src:backend/citations.py#L90) then picks the sentence that shares most words with the claim, so a quote is always real text from the document. Cost: word overlap can pick a neighbouring sentence when the answer is paraphrased.
 - **No reranker in production.** It is built and tested, but doesn't fit the host. Cost: the order from rank fusion is final.
 - **Any search term over all of them.** A question is turned into an [OR query](src:backend/hybrid_search.py#L54), because few passages contain every word of a question. Cost: more weak matches, which ranking has to sort out.
-
-{/* TODO(Shivprasad): confirm the reasons for Postgres over a vector database. The code shows the choice, not the reason. */}
 
 ## Hard problems
 
@@ -90,15 +90,13 @@ def reciprocal_rank_fusion(dense: List[Chunk], sparse: List[Chunk], k: int = 60)
 
 If even the longest shared run is shorter than 40 characters, the app opens the page without a highlight. Showing nothing is better than marking the wrong sentence.
 
-{/* TODO(Shivprasad): how often each of the three steps matches on real PDFs. The code records the method but nothing collects it. */}
-
 ### The reranker worked, just not on that server
 
 **What broke.** Reranking was first done by asking the language model to score passages, which spent tokens from the same small budget. [#5](pr:5) replaced it with a local cross-encoder.
 
-**How it was found.** The container was then run with the limits of the free host. One question took memory to about 506 MB of the 512 MB available, and scoring 20 passages took about 29 s.
+That put a second model into a process that already holds the embedding model, on a host with 512 MB and a tenth of a CPU. It was too much for that host.
 
-**The fix** was to turn it off in the production image ([6eb8591](commit:6eb8591)) and keep it behind a setting. The same file records why, next to the setting. If the model fails to load anywhere else, the [order from rank fusion is used](src:backend/reranker.py#L62-L66), so a question still gets an answer.
+**The fix** was to turn it off in the production image ([6eb8591](commit:6eb8591)) and keep it behind a setting. If the model fails to load anywhere else, the [order from rank fusion is used](src:backend/reranker.py#L62-L66), so a question still gets an answer.
 
 ### Uploads stuck on "Indexing…"
 
@@ -127,22 +125,12 @@ The repository has 133 backend test functions, 13 of them against a real Postgre
 | Database settings, health check, CORS and retries, 16 tests | [test_deploy.py](src:backend/test_deploy.py) |
 | File storage and interrupted uploads, 18 tests | [test_file_storage.py](src:backend/test_file_storage.py) |
 
-Measured in a container with 512 MB and 0.1 CPU ([Dockerfile](src:backend/Dockerfile#L36-L39)):
-
-| | Local reranker on |
-| --- | --- |
-| Peak memory during a question | ~506 MB |
-| Time to score 20 passages | ~29 s |
-
 > [!IMPORTANT]
 > There is no measurement of answer quality yet. Nothing here shows that hybrid search beats vector search on these documents, or what is lost without the reranker.
-
-{/* TODO(Shivprasad): memory and time per question with the reranker off, from the same container. */}
 
 ## What I'd do next
 
 - **An evaluation set.** About 50 questions with known source pages, to compare vector only, hybrid and reranked search by how often the right page is among the six chunks.
-- **Count highlight results.** The code already knows which matching step succeeded. Recording that would show which PDFs still fail.
 - **Run the tests on every pull request.** The only GitHub workflow today is a [keep-alive ping](src:.github/workflows/keepalive.yml).
 
 {/* TODO(Shivprasad): check that these are your plans. They follow from the gaps above; the repo has no roadmap. */}
