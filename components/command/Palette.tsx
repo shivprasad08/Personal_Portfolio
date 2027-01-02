@@ -11,6 +11,7 @@ import { searchKeys } from "@/lib/platform";
 import type { SearchIndex } from "@/lib/search-index";
 import { ACTIONS, type ActionId, SHORTCUTS } from "./actions";
 import { addRecent, getRecent } from "./recent";
+import { areSingleKeysOn, setSingleKeys } from "./single-key";
 
 export type View = "search" | "shortcuts";
 
@@ -42,7 +43,7 @@ export interface PaletteProps {
 function toCommands({ index, onVisit, onAction }: Pick<PaletteProps, "index" | "onVisit" | "onAction">): Command[] {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return [
-    ...ACTIONS.map(
+    ...ACTIONS.filter(({ id }) => id !== "open-source" || index.hasOpenSource).map(
       ({ id, label, ...rest }): Command => ({
         ...rest,
         id: `action:${id}`,
@@ -114,10 +115,10 @@ function CloseButton({ onClose }: { onClose: () => void }) {
   return (
     <button
       type="button"
-      aria-label="Close"
       onClick={onClose}
       className="-mr-2 flex shrink-0 cursor-pointer items-center rounded-md p-2 text-fg-muted transition-colors hover:text-fg max-md:p-3"
     >
+      <span className="sr-only">Close</span>
       <Kbd keys="Esc" className="max-md:hidden" />
       <XIcon size={20} className="md:hidden" />
     </button>
@@ -127,6 +128,7 @@ function CloseButton({ onClose }: { onClose: () => void }) {
 function Search({ index, onClose, onVisit, onAction }: Omit<PaletteProps, "view">) {
   const [commands] = useState(() => toCommands({ index, onVisit, onAction }));
   const [recent] = useState(getRecent);
+  const [hasKeys] = useState(areSingleKeysOn);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
@@ -219,8 +221,8 @@ function Search({ index, onClose, onVisit, onAction }: Omit<PaletteProps, "view"
                 >
                   <CommandIcon size={16} className="shrink-0 text-fg-muted" />
                   <span className="min-w-0 truncate">{label}</span>
-                  {detail && <span className="ml-auto shrink-0 text-xs text-fg-muted">{detail}</span>}
-                  {keys && <Kbd keys={keys} className="ml-auto max-md:hidden" />}
+                  {detail && <span className={`ml-auto shrink-0 text-xs ${i === active ? "text-fg" : "text-fg-muted"}`}>{detail}</span>}
+                  {keys && hasKeys && <Kbd keys={keys} className="ml-auto max-md:hidden" />}
                 </div>
               );
             })}
@@ -238,15 +240,19 @@ function Search({ index, onClose, onVisit, onAction }: Omit<PaletteProps, "view"
 }
 
 function Shortcuts({ onClose }: Pick<PaletteProps, "onClose">) {
+  const [isOn, setIsOn] = useState(areSingleKeysOn);
   return (
     <>
       <div className="flex h-14 items-center justify-between border-b border-border px-4">
         <h2 className="text-sm font-semibold">Keyboard shortcuts</h2>
         <CloseButton onClose={() => onClose()} />
       </div>
-      <dl className="overflow-y-auto p-4 text-sm">
+      <dl className="min-h-0 overflow-y-auto p-4 text-sm">
         {[{ label: "Search", keys: searchKeys() }, ...SHORTCUTS].map(({ label, keys }) => (
-          <div key={keys} className="flex items-center justify-between gap-4 py-2">
+          <div
+            key={keys}
+            className={`flex items-center justify-between gap-4 py-2 ${isOn || keys === searchKeys() ? "" : "text-fg-muted"}`}
+          >
             <dt>{label}</dt>
             <dd>
               <Kbd keys={keys} />
@@ -254,6 +260,22 @@ function Shortcuts({ onClose }: Pick<PaletteProps, "onClose">) {
           </div>
         ))}
       </dl>
+      {/* Speech input and shaky hands can press single keys by accident (WCAG 2.1.4). */}
+      <label className="flex cursor-pointer items-start gap-3 border-t border-border p-4 text-sm">
+        <input
+          type="checkbox"
+          checked={isOn}
+          onChange={(event) => {
+            setSingleKeys(event.target.checked);
+            setIsOn(event.target.checked);
+          }}
+          className="mt-[2px] size-4 shrink-0 cursor-pointer accent-accent"
+        />
+        <span>
+          Single-key shortcuts
+          <span className="block text-xs text-fg-muted">When off, only {searchKeys()} works.</span>
+        </span>
+      </label>
     </>
   );
 }

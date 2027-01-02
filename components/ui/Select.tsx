@@ -7,7 +7,7 @@ import type { ComponentProps } from "react";
 export default function Select({ className = "", ...props }: ComponentProps<"select">) {
   return (
     <select
-      className={`select cursor-pointer rounded-md border border-border bg-surface px-2 py-1 text-xs text-fg transition-colors hover:bg-surface-hover ${className}`}
+      className={`select noscript:hidden cursor-pointer rounded-md border border-border bg-surface px-2 py-1 text-xs text-fg transition-colors hover:bg-surface-hover ${className}`}
       {...props}
     />
   );

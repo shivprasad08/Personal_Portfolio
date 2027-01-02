@@ -98,7 +98,7 @@
   }
 
   /* Sections and headings only get the focus to mark where Tab goes on; see lib/jump.ts. */
-  :is(section, div, h2, h3)[tabindex="-1"]:focus-visible {
+  :is(main, section, div, h2, h3)[tabindex="-1"]:focus-visible {
     outline: none;
   }
 
@@ -237,6 +237,10 @@ body:has(dialog[open], [aria-modal="true"]) .bottom-bar {
     appearance: base-select;
   }
 
+  .select {
+    gap: 4px;
+  }
+
   .select::picker(select) {
     margin-top: 4px;
     padding: 4px;
@@ -308,8 +312,9 @@ body:has(dialog[open], [aria-modal="true"]) .bottom-bar {
 }
 
 .code .marked {
+  padding-left: 14px;
+  border-left: 2px solid var(--color-accent);
   background-color: var(--color-surface-hover);
-  box-shadow: inset 2px 0 var(--color-accent);
 }
 
 /* Mermaid diagrams in the illustration style of DESIGN.md. They name their colours through these variables. */

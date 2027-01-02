@@ -16,6 +16,7 @@ import { SEARCH_INDEX_URL, type SearchIndex } from "@/lib/search-index";
 import { showToast } from "@/lib/toast";
 import { type ActionId, SHORTCUTS } from "./actions";
 import type { PaletteProps, View } from "./Palette";
+import { areSingleKeysOn } from "./single-key";
 
 /** Time for the second key of "g p". */
 const SEQUENCE_MS = 1000;
@@ -38,7 +39,7 @@ function load() {
   loading ??= Promise.all([import("./Palette"), fetchIndex().catch(() => null)]).then(
     ([{ default: Palette }, index]) => {
       if (!index) loading = undefined;
-      return { Palette, index: index ?? { projects: [], sections: [] } };
+      return { Palette, index: index ?? { projects: [], sections: [], hasOpenSource: true } };
     },
     (error) => {
       loading = undefined;
@@ -147,7 +148,7 @@ export default function CommandMenu({ links, resumeFileName }: CommandMenuProps)
       return open ? close() : void show("search");
     }
 
-    if (event.metaKey || event.ctrlKey || event.altKey || key.length !== 1) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || key.length !== 1 || !areSingleKeysOn()) return;
     if (isTyping(event.target) || document.querySelector('dialog[open], [aria-modal="true"]')) return;
     const isSecond = event.timeStamp - prefix.current.time < SEQUENCE_MS;
     const pressed = isSecond && prefix.current.key ? `${prefix.current.key} ${key}` : key;
@@ -176,17 +177,16 @@ export default function CommandMenu({ links, resumeFileName }: CommandMenuProps)
       <button
         ref={button}
         type="button"
-        aria-label="Search"
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
         onClick={() => void show("search")}
-        className={`${buttonClasses({ size: "small" })} relative after:absolute after:inset-x-0 after:-inset-y-1 max-md:border-0 max-md:bg-transparent max-md:p-3`}
+        className={`${buttonClasses({ size: "small" })} relative noscript:hidden after:absolute after:inset-x-0 after:-inset-y-1 max-md:border-0 max-md:bg-transparent max-md:p-3`}
       >
         <SearchIcon size={20} className="md:hidden" />
         <SearchIcon size={16} className="text-fg-muted max-md:hidden" />
-        <span className="max-md:hidden">Search</span>
+        <span className="max-md:sr-only">Search</span>
         {/* Only the browser knows the system. Its place is kept until then. */}
-        <span className="flex min-w-[58px] justify-end max-md:hidden">{keys && <Kbd keys={keys} />}</span>
+        <span aria-hidden className="flex min-w-[58px] justify-end max-md:hidden">{keys && <Kbd keys={keys} />}</span>
       </button>
       {open && (
         <open.Palette

@@ -2,6 +2,8 @@
 export interface SearchIndex {
   /** Projects without a case study link to their repository. */
   projects: { title: string; href: string }[];
+  /** Whether the homepage has the section "Open source". */
+  hasOpenSource: boolean;
   sections: { project: string; heading: string; href: string }[];
 }
 

@@ -113,12 +113,9 @@ export default function ContributionGraph({ lastYear, years }: ContributionGraph
             <div ref={graph} role="grid" aria-label={toSummary(calendar, period)} onKeyDown={onKeyDown}>
               {WEEKDAYS.map((weekday, row) => (
                 <div key={weekday} role="row" className="flex gap-[2px]">
-                  <span
-                    role="rowheader"
-                    aria-label={weekday}
-                    className="sticky left-0 -mr-[2px] h-3 w-7 bg-canvas leading-[10px]"
-                  >
-                    {row % 2 === 1 && weekday.slice(0, 3)}
+                  <span role="rowheader" className="sticky left-0 -mr-[2px] h-3 w-7 bg-canvas leading-[10px]">
+                    <span className="sr-only">{weekday}</span>
+                    {row % 2 === 1 && <span aria-hidden>{weekday.slice(0, 3)}</span>}
                   </span>
                   {cells.map((day, i) => {
                     if (i % 7 !== row) return null;

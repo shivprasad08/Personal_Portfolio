@@ -10,6 +10,7 @@ import Footer from "@/components/Footer";
 import Toaster from "@/components/Toaster";
 import Tooltips from "@/components/Tooltips";
 import { profile } from "@/content/profile";
+import { OG_SIZE, SITE_URL } from "@/lib/site";
 
 const monaSans = Mona_Sans({
   subsets: ["latin"],
@@ -22,20 +23,18 @@ const hubotSans = Hubot_Sans({
   variable: "--font-hubot-sans",
 });
 
-const BASE_URL = "https://shivprasadmahind.vercel.app";
-
 const TITLE = `${profile.name} | ${profile.headline}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  url: BASE_URL,
+  url: SITE_URL,
   image: `${profile.links.github}.png`,
   description: profile.bio,
   jobTitle: profile.experience[0].role,
   worksFor: { "@type": "Organization", name: profile.experience[0].company },
-  alumniOf: { "@type": "CollegeOrUniversity", name: profile.education.institution },
+  affiliation: { "@type": "CollegeOrUniversity", name: profile.education.institution },
   address: {
     "@type": "PostalAddress",
     addressLocality: "Pune",
@@ -47,10 +46,11 @@ const jsonLd = {
 };
 
 // Lets the page reach the screen edges, so that the bottom bar can use the safe-area insets.
-export const viewport: Viewport = { viewportFit: "cover" };
+// The browser's own bar gets the colour of the header (`surface`).
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#161b22" };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
+  metadataBase: new URL(SITE_URL),
 
   title: {
     default: TITLE,
@@ -71,27 +71,21 @@ export const metadata: Metadata = {
     "Portfolio",
   ],
 
-  authors: [{ name: profile.name, url: BASE_URL }],
+  authors: [{ name: profile.name, url: SITE_URL }],
   creator: profile.name,
   publisher: profile.name,
-
-  // Canonical URL
-  alternates: {
-    canonical: BASE_URL,
-  },
 
   // Open Graph — controls LinkedIn, WhatsApp, Facebook previews
   openGraph: {
     type: "website",
-    url: BASE_URL,
+    url: "/",
     siteName: profile.name,
     title: TITLE,
     description: profile.bio,
     images: [
       {
         url: "/og",
-        width: 1200,
-        height: 630,
+        ...OG_SIZE,
         alt: TITLE,
       },
     ],
@@ -107,16 +101,6 @@ export const metadata: Metadata = {
     creator: "@Shivprasad_08",
     images: ["/og"],
   },
-
-  // Favicon chain
-  icons: {
-    icon: [
-      { url: "/favicon.ico" },
-    ],
-    shortcut: "/favicon.ico",
-  },
-
-  manifest: "/site.webmanifest",
 
   robots: {
     index: true,
@@ -145,9 +129,15 @@ export default function RootLayout({
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
         />
+        <a
+          href="#main"
+          className="sr-only rounded-md border border-border bg-surface-hover px-4 py-2 text-sm text-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50"
+        >
+          Skip to content
+        </a>
         <InputMode />
         <Navbar />
-        <main className="flex-1">
+        <main id="main" tabIndex={-1} className="flex-1">
           {children}
         </main>
         <Footer />
