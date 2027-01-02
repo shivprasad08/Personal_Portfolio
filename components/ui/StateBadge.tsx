@@ -1,19 +1,17 @@
 import type { ReactNode } from "react";
 import {
-  DotFillIcon,
   GitMergeIcon,
   GitPullRequestClosedIcon,
   GitPullRequestIcon,
 } from "@primer/octicons-react";
 
-export type State = "merged" | "open" | "closed" | "live";
+type State = "merged" | "open" | "closed";
 
 // The label stays in `fg` so it is readable on every tint; colour is carried by icon and border.
 const STATES = {
   merged: { label: "Merged", Icon: GitMergeIcon, className: "border-done bg-done/15", iconClassName: "text-done" },
   open: { label: "Open", Icon: GitPullRequestIcon, className: "border-success bg-success/15", iconClassName: "text-success" },
   closed: { label: "Closed", Icon: GitPullRequestClosedIcon, className: "border-danger bg-danger/15", iconClassName: "text-danger" },
-  live: { label: "Live", Icon: DotFillIcon, className: "border-success bg-success/15", iconClassName: "text-success" },
 };
 
 interface StateBadgeProps {

@@ -4,7 +4,7 @@
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { type Browser, chromium, type Page } from "playwright";
-import sharp from "sharp"; // comes with Next.js
+import sharp from "sharp";
 
 const WIDTH = 1280;
 const HEIGHT = 800;
@@ -72,9 +72,7 @@ async function capture(browser: Browser, { name, url, scale = 1, prepare }: Targ
     const { entropy } = await sharp(png).stats();
     if (entropy < 0.5) throw new Error(`the screen looks empty (entropy ${entropy.toFixed(2)})`);
 
-    const image = sharp(png);
-    await writeFile(new URL(`${name}.webp`, OUT), await image.clone().webp({ quality: 88 }).toBuffer());
-    await writeFile(new URL(`${name}.avif`, OUT), await image.clone().avif({ quality: 70 }).toBuffer());
+    await writeFile(new URL(`${name}.webp`, OUT), await sharp(png).webp({ quality: 88 }).toBuffer());
     console.log(`saved    ${name} (entropy ${entropy.toFixed(2)})`);
     return true;
   } catch (error) {
