@@ -40,7 +40,7 @@ export default function CopyEmailButton({
   };
 
   return (
-    <button type="button" onClick={copy} className={`${look} ${className}`}>
+    <button type="button" onClick={copy} className={`noscript:hidden ${look} ${className}`}>
       <span className="grid">
         <CopyIcon size={iconSize} className={`${ICON} ${copied ? "scale-50 opacity-0" : ""}`} />
         <CheckIcon size={iconSize} className={`${ICON} text-success ${copied ? "" : "scale-50 opacity-0"}`} />

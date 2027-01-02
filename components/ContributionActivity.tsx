@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   GitCommitIcon,
   GitMergeIcon,
@@ -124,8 +124,20 @@ function CreatedRepositories({ reposCreated }: Pick<MonthActivity, "reposCreated
   );
 }
 
-export default function ContributionActivity({ months }: { months: MonthActivity[] }) {
+interface ContributionActivityProps {
+  months: MonthActivity[];
+  /** Where the rest can be seen without JavaScript. */
+  profileUrl: string;
+}
+
+export default function ContributionActivity({ months, profileUrl }: ContributionActivityProps) {
   const [shown, setShown] = useState(MONTHS_PER_STEP);
+  /** The first month that the button added. It gets the focus, as the button disappears after the last ones. */
+  const added = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (shown > MONTHS_PER_STEP) added.current?.focus({ preventScroll: true });
+  }, [shown]);
 
   return (
     <section id="contribution-activity" aria-label="Contribution activity">
@@ -135,7 +147,13 @@ export default function ContributionActivity({ months }: { months: MonthActivity
         {months.slice(0, shown).map(({ month, commits, pullRequests, reposCreated }, i) => (
           <div key={month} className={i >= MONTHS_PER_STEP ? "reveal" : undefined}>
             <div>
-              <h3 className="mb-4 text-xs font-semibold text-fg">{monthFormat.format(new Date(`${month}-01`))}</h3>
+              <h3
+                ref={i === shown - MONTHS_PER_STEP ? added : undefined}
+                tabIndex={i >= MONTHS_PER_STEP ? -1 : undefined}
+                className="mb-4 text-xs font-semibold text-fg"
+              >
+                {monthFormat.format(new Date(`${month}-01`))}
+              </h3>
               <ul>
                 {commits.length > 0 && <Commits commits={commits} />}
                 {reposCreated.length > 0 && <CreatedRepositories reposCreated={reposCreated} />}
@@ -147,9 +165,18 @@ export default function ContributionActivity({ months }: { months: MonthActivity
       </div>
 
       {shown < months.length && (
-        <Button onClick={() => setShown(shown + MONTHS_PER_STEP)} className="mt-4 w-full">
-          Show more activity
-        </Button>
+        <>
+          <Button onClick={() => setShown(shown + MONTHS_PER_STEP)} className="mt-4 w-full noscript:hidden">
+            Show more activity
+          </Button>
+          <noscript>
+            <p className="mt-4 text-sm">
+              <a href={profileUrl} className="text-accent hover:underline">
+                Earlier activity on GitHub
+              </a>
+            </p>
+          </noscript>
+        </>
       )}
     </section>
   );

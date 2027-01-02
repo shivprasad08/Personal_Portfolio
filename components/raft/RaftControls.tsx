@@ -31,7 +31,7 @@ export default function RaftControls({ playing, hasLeader, hasStopped, actions }
   ];
 
   return (
-    <div role="group" aria-label="Simulation controls" className="flex flex-wrap justify-center gap-2 min-[480px]:flex-nowrap min-[480px]:gap-0">
+    <div role="group" aria-label="Simulation controls" className="flex noscript:hidden flex-wrap justify-center gap-2 min-[480px]:flex-nowrap min-[480px]:gap-0">
       {buttons.map(([label, ButtonIcon, enabled, onClick], i) => (
         // `disabled` would drop the keyboard focus when a click makes its own button unavailable.
         <Button

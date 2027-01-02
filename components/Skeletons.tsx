@@ -111,6 +111,6 @@ export const GraphSkeleton = ({ lastYear }: { lastYear: ContributionCalendar }) 
 /** One month more than it shows, for the button below them. */
 export const ActivitySkeleton = ({ months }: { months: MonthActivity[] }) => (
   <Skeleton>
-    <ContributionActivity months={months.slice(0, 3)} />
+    <ContributionActivity months={months.slice(0, 3)} profileUrl="" />
   </Skeleton>
 );

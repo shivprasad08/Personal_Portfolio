@@ -11,6 +11,7 @@ import Readme from "@/components/Readme";
 import Sidebar from "@/components/Sidebar";
 import { ActivitySkeleton, GraphSkeleton, ProjectsSkeleton } from "@/components/Skeletons";
 import Stats from "@/components/Stats";
+import { profile } from "@/content/profile";
 import { getLiveDemos } from "@/lib/demos";
 import { getGitHubData, getProjects } from "@/lib/github";
 
@@ -27,7 +28,7 @@ export default async function Home({ isSkeleton = false }: { isSkeleton?: boolea
     ...projects.flatMap((project) => project.stat ?? []),
     { value: pullRequests.external.length, label: "open-source pull requests" },
     { value: liveDemos.length, label: liveDemos.length === 1 ? "live demo" : "live demos" },
-  ];
+  ].filter(({ value }) => value !== 0);
   const topics = [...new Set(projects.flatMap((project) => project.github.topics))];
 
   return (
@@ -54,7 +55,9 @@ export default async function Home({ isSkeleton = false }: { isSkeleton?: boolea
         <OpenSource pullRequests={pullRequests.external} />
         <Languages languages={languages} topics={topics} />
         {isSkeleton ? <GraphSkeleton lastYear={lastYear} /> : <ContributionGraph lastYear={lastYear} years={years} />}
-        {isSkeleton ? <ActivitySkeleton months={activity} /> : <ContributionActivity months={activity} />}
+        {isSkeleton ? <ActivitySkeleton months={activity} /> : (
+          <ContributionActivity months={activity} profileUrl={profile.links.github} />
+        )}
         <Contact />
       </div>
     </div>

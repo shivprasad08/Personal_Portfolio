@@ -294,7 +294,7 @@ export default function PongCanvas() {
   }, []);
 
   return (
-    <div>
+    <div className="noscript:hidden">
       {/* 482px wide including the border, so the canvas itself is 480x270. */}
       <div className="w-full max-w-[482px] overflow-hidden rounded-md border border-border">
         <canvas
