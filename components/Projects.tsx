@@ -17,11 +17,11 @@ import { projectTransition } from "@/lib/view-transitions";
 /** This project gets the full-width showcase instead of a card. */
 const SHOWCASE_REPO = "mini_redis";
 
-type ListedProject = ProjectWithRepo & { isLive: boolean };
+export type ListedProject = ProjectWithRepo & { isLive: boolean };
 
 const caseStudyUrl = ({ caseStudySlug }: ListedProject) => caseStudySlug && `/work/${caseStudySlug}`;
 
-function ProjectMeta({ project }: { project: ListedProject }) {
+export function ProjectMeta({ project }: { project: ListedProject }) {
   const { title, demoUrl, isLive, github } = project;
   const caseStudy = caseStudyUrl(project);
   // Above the link that covers a pinned card.
@@ -42,6 +42,7 @@ function ProjectMeta({ project }: { project: ListedProject }) {
           muted={!isLive}
           aria-label={`${title} ${isLive ? "live demo" : "demo"}`}
           className={linkClass}
+          data-tooltip={isLive ? "Online when last checked" : "Offline when last checked"}
           {...trackClick("demo_click", { project: title })}
         >
           <span className={`h-2 w-2 rounded-pill ${isLive ? "bg-success" : "bg-fg-subtle"}`} />
@@ -111,10 +112,17 @@ function PinnedCard({ project, className = "" }: { project: ListedProject; class
   );
 }
 
-export default function Projects({ projects }: { projects: ListedProject[] }) {
+export function splitProjects(projects: ListedProject[]) {
   const showcase = projects.find((project) => project.repo === SHOWCASE_REPO);
-  const pinned = projects.filter((project) => project.featured && project !== showcase);
-  const others = projects.filter((project) => !project.featured);
+  return {
+    showcase,
+    pinned: projects.filter((project) => project.featured && project !== showcase),
+    others: projects.filter((project) => !project.featured),
+  };
+}
+
+export default function Projects({ projects }: { projects: ListedProject[] }) {
+  const { showcase, pinned, others } = splitProjects(projects);
 
   return (
     <section id="projects" aria-label="Projects">

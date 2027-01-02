@@ -9,14 +9,26 @@ import { useRouter } from "next/navigation";
 let position: number | undefined;
 let isReturning = false;
 
+/** For a case study that isn't opened through a link, on the homepage. */
+export function rememberHomePosition() {
+  if (window.location.pathname === "/") position = window.scrollY;
+}
+
+/** While going back: scrolls to where the homepage was left. Returns whether there is such a place. */
+export function restoreHomePosition() {
+  if (!isReturning || position === undefined) return false;
+  window.scrollTo({ top: position, behavior: "instant" });
+  return true;
+}
+
 /** On the homepage: remembers where it was left for a case study, and goes back there. */
 export function HomePosition() {
   useLayoutEffect(() => {
-    if (isReturning && position !== undefined) window.scrollTo({ top: position, behavior: "instant" });
+    restoreHomePosition();
     isReturning = false;
 
     const remember = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('a[href^="/work/"]')) position = window.scrollY;
+      if (event.target instanceof Element && event.target.closest('a[href^="/work/"]')) rememberHomePosition();
     };
     document.addEventListener("click", remember, true);
     return () => document.removeEventListener("click", remember, true);
