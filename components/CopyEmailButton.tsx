@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon } from "@primer/octicons-react";
 import { buttonClasses } from "@/components/ui/Button";
-import { type CopySource, trackCopy } from "@/lib/analytics";
-import { showToast } from "@/lib/toast";
+import type { CopySource } from "@/lib/analytics";
+import { copyEmail } from "@/lib/copy-email";
 
 const CHECK_MS = 1500;
 const ICON = "col-start-1 row-start-1 transition-[opacity,scale]";
@@ -33,14 +33,7 @@ export default function CopyEmailButton({
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-    } catch {
-      showToast({ kind: "error", text: `Couldn't copy. The address is ${email}` });
-      return;
-    }
-    showToast({ kind: "success", text: "Email copied" });
-    trackCopy(source);
+    if (!(await copyEmail(email, source))) return;
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), CHECK_MS);

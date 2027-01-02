@@ -4,18 +4,20 @@ import { useEffect, useState } from "react";
 import { CheckIcon, XIcon } from "@primer/octicons-react";
 import { type Toast, TOAST_EVENT } from "@/lib/toast";
 
-const TOAST_MS = 2500;
+/** An error also says what to do, so it stays long enough to read. */
+const TOAST_MS = { success: 2500, error: 8000 };
 
 /** The one place where toasts appear, above the bottom bar on phones. */
 export default function Toaster() {
-  const [toast, setToast] = useState<Toast | null>(null);
+  const [toast, setToast] = useState<(Toast & { id: number }) | null>(null);
 
   useEffect(() => {
     let timer: number | undefined;
     const onToast = (event: Event) => {
-      setToast((event as CustomEvent<Toast>).detail);
+      const next = (event as CustomEvent<Toast>).detail;
+      setToast({ ...next, id: event.timeStamp });
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setToast(null), TOAST_MS);
+      timer = window.setTimeout(() => setToast(null), TOAST_MS[next.kind]);
     };
     window.addEventListener(TOAST_EVENT, onToast);
     return () => {
@@ -31,7 +33,11 @@ export default function Toaster() {
       className="pointer-events-none fixed inset-x-4 bottom-[calc(max(var(--bottom-bar),env(safe-area-inset-bottom))+16px)] z-50 flex justify-center"
     >
       {toast && (
-        <p className="flex items-center gap-2 rounded-md border border-border bg-surface-hover px-4 py-3 text-sm text-fg">
+        // The key makes a new element each time, so that the same message is announced again.
+        <p
+          key={toast.id}
+          className="flex items-center gap-2 rounded-md border border-border bg-surface-hover px-4 py-3 text-sm text-fg"
+        >
           {toast.kind === "success" ? (
             <CheckIcon size={16} className="shrink-0 text-success" />
           ) : (
