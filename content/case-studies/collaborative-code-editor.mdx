@@ -48,11 +48,11 @@ The worker doesn't know about sockets, and the room server doesn't know about Do
 ## Key decisions and trade-offs
 
 - **A queue over running code in the request.** A burst of runs waits in Redis instead of starting a container each. Cost: three services to run, and a result that arrives on a different connection from the request.
-- **The whole document over single edits.** Each change [sends the full text](src:server/services/websocket-server/src/index.js#L184-L194) to the others. It is simple, and a lost message is repaired by the next one. Cost: when two people type at the same moment, the last message wins and the other's keystrokes are gone.
+- **The whole document over single edits.** Each change [sends the full text](src:server/services/websocket-server/src/index.js#L184-L194) to the others. It is simple, and a lost message is repaired by the next one. Cost: nothing is merged, so [people who type at the same time](#two-people-typing-at-once) overwrite each other.
 - **A new container for every run over a pool.** Nothing is left over from one run to the next. Cost: each run pays for starting a container, and for compiling from scratch.
 - **The Docker command line over a dedicated sandbox.** The limits are ordinary flags, easy to read and check. Cost: the worker needs access to the [Docker socket](src:docker-compose.yml#L68), which is close to root on the host.
 
-{/* TODO(Shivprasad): confirm these reasons. The code and commit messages show what was chosen, not why. In particular: did you consider operational transforms or a CRDT such as Yjs? */}
+{/* TODO(Shivprasad): confirm these reasons. The code and commit messages show what was chosen, not why. */}
 
 ## Hard problems
 
@@ -85,29 +85,34 @@ A timer stops the run [after 10 s by default](src:server/services/shared/codeRun
 
 {/* TODO(Shivprasad): run a TypeScript program and an endless loop against the current build, and replace "can only work if" and "doesn't guarantee" with what really happens. */}
 
-### An edit that echoes back
+### Two people typing at once
 
-**What goes wrong.** When an edit arrives from someone else, the client puts it into the editor. The editor reports that as a change, and a change is what gets sent. Without protection, two browsers would send the same text to each other forever.
+**What happens.** Every change sends the whole text. The room server passes it on without keeping, numbering or comparing it:
 
-**The fix** is a flag that marks the next change as coming from outside:
-
-```jsx file=client/src/App.jsx#L411-L423 mark=4-7
-  const handleCodeChange = (nextCode) => {
-    setCode(nextCode);
-
-    if (isRemoteUpdate.current) {
-      isRemoteUpdate.current = false;
+```js file=server/services/websocket-server/src/index.js#L184-L194 mark=6-10
+  socket.on('document-change', ({ roomId, content, language }) => {
+    if (!roomId) {
       return;
     }
 
-    socket.emit('document-change', {
-      roomId,
-      content: nextCode,
+    socket.to(roomId).emit('document-change', {
+      content,
       language,
+      senderId: socket.id,
     });
+  });
 ```
 
-Cursors have the same problem, because text that arrives moves the local cursor. Those updates are held back for [180 ms after a remote edit](src:client/src/App.jsx#L215-L218).
+Each browser then [replaces its text](src:client/src/App.jsx#L215-L226) with whatever arrives. There is no locking, no operational transform and no CRDT.
+
+> [!IMPORTANT]
+> This works while people take turns. It breaks in three cases:
+>
+> - **Two edits at the same moment.** Each browser takes the other's version and drops its own. The two then show different text until someone types again, and that person's version replaces the rest.
+> - **Joining late.** The server keeps no text, so a newcomer starts from the [JavaScript template](src:client/src/App.jsx#L169-L171). Their first key sends that template to everyone and replaces the room's work.
+> - **The first key after someone else's edit.** A [flag](src:client/src/App.jsx#L414-L417) should stop an edit that arrives from being sent back. The editor library [doesn't report such changes](https://github.com/suren-atoyan/monaco-react/blob/v4.7.0/src/Editor/Editor.tsx#L101-L111) in the first place, so the flag catches the next local key instead. The others see that key only with the one after it.
+
+**The way out** is a CRDT such as Yjs or Automerge. Edits would be merged instead of replacing the text, and the room server could keep a copy for newcomers.
 
 ### Joining before the connection was ready
 
@@ -119,13 +124,9 @@ Cursors have the same problem, because text that arrives moves the local cursor.
 
 There are no automated tests and no measurements in the repository, so this page has no performance numbers. A [Jenkins pipeline](src:Jenkinsfile) was added for deployment ([6daa930](commit:6daa930)).
 
-Each result message already carries its [time in the queue and its run time](src:server/services/worker/src/index.js#L67-L77), so a benchmark only has to collect them.
-
-{/* TODO(Shivprasad): queue wait and run time for, say, 50 Python runs with two workers, and the same with four. The fields are durationMs and queueWaitMs. */}
-
 ## What I'd do next
 
-- **Merge edits instead of replacing them.** A CRDT such as Yjs would keep both people's keystrokes. It is the largest flaw in the app today.
+- **Merge edits instead of replacing them.** Yjs or Automerge would keep both people's keystrokes. This is the largest flaw in the app today. Until then, sending the room's text to newcomers would stop them from erasing it.
 - **Don't lose jobs.** A worker removes a job from the list before running it, so a crash in between loses it. Moving it to a second list until it is done (`BLMOVE`) would fix that.
 - **Stop containers by name**, and test it with an endless loop.
 - **Share room state.** Rooms live in the memory of one process, so a second room server would not know about them.
