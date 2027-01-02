@@ -86,7 +86,7 @@ function PullRequests({ pullRequests }: Pick<MonthActivity, "pullRequests">) {
                     const { label, Icon, className } = STATES[pr.state];
                     return (
                       <li key={pr.url} className="flex items-start gap-2">
-                        <Icon size={12} aria-label={label} className={`mt-1 shrink-0 ${className}`} />
+                        <Icon size={12} aria-label={label} data-tooltip="" className={`mt-1 shrink-0 ${className}`} />
                         <span className="min-w-0 break-words">
                           <Link href={pr.url}>{pr.title}</Link> #{pr.number}
                         </span>

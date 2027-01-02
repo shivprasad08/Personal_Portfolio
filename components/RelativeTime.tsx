@@ -31,7 +31,7 @@ export default function RelativeTime({ time, date }: { time: string; date: strin
     () => date
   );
   return (
-    <time dateTime={time} title={date}>
+    <time dateTime={time} data-tooltip={date}>
       {text}
     </time>
   );

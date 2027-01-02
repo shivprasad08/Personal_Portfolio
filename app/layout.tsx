@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import EntranceOnce from "@/components/EntranceOnce";
 import Footer from "@/components/Footer";
 import Toaster from "@/components/Toaster";
+import Tooltips from "@/components/Tooltips";
 import { profile } from "@/content/profile";
 
 const monaSans = Mona_Sans({
@@ -152,6 +153,7 @@ export default function RootLayout({
         <Footer />
         <BottomBar />
         <Toaster />
+        <Tooltips />
         <EntranceOnce />
         <Analytics />
       </body>

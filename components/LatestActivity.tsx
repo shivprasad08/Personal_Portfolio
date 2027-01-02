@@ -11,7 +11,7 @@ export default function LatestActivity({ commit }: { commit: Commit }) {
         Commit to <span className="font-mono">{commit.repo}</span>,{" "}
         <RelativeTime time={commit.committedAt} date={formatDate(commit.committedAt)} />
       </p>
-      <Link href={commit.url} title={commit.message} className="block truncate text-sm">
+      <Link href={commit.url} data-tooltip={commit.message} className="block truncate text-sm">
         {commit.message}
       </Link>
     </section>

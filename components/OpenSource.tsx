@@ -7,6 +7,9 @@ import type { PullRequest } from "@/lib/github/types";
 
 const STATES = { OPEN: "open", MERGED: "merged", CLOSED: "closed" } as const;
 
+const diffText = ({ additions, deletions }: PullRequest) =>
+  `${additions} line${additions === 1 ? "" : "s"} added, ${deletions} deleted`;
+
 /** Pull requests to other people's repositories, each with its real state. */
 export default function OpenSource({ pullRequests }: { pullRequests: PullRequest[] }) {
   if (pullRequests.length === 0) return null;
@@ -26,9 +29,12 @@ export default function OpenSource({ pullRequests }: { pullRequests: PullRequest
                   <Link href={pr.url}>{pr.title}</Link>
                 </h3>
                 <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted">
-                  <span className="font-mono">
-                    <span className="text-success">+{pr.additions}</span>{" "}
-                    <span className="text-danger">−{pr.deletions}</span>
+                  <span data-tooltip={diffText(pr)}>
+                    <span aria-hidden className="font-mono">
+                      <span className="text-success">+{pr.additions}</span>{" "}
+                      <span className="text-danger">−{pr.deletions}</span>
+                    </span>
+                    <span className="sr-only">{diffText(pr)}</span>
                   </span>
                   <span>{formatDate(pr.createdAt)}</span>
                 </p>

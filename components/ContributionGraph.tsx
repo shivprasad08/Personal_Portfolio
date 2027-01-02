@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { Tooltip } from "react-tooltip";
+import { type KeyboardEvent, useRef, useState } from "react";
 import SectionHeading from "@/components/ui/SectionHeading";
+import Select from "@/components/ui/Select";
 import type { ContributionCalendar, ContributionLevel, YearCalendar } from "@/lib/github/types";
 
 const LEVEL_COLORS = ["bg-graph-0", "bg-graph-1", "bg-graph-2", "bg-graph-3", "bg-graph-4"];
-const DAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAY_MS = 86_400_000;
 /** A 10px cell and the 2px gap after it. */
 const WEEK_PX = 12;
+/** How far each arrow key moves, in days. */
+const STEPS: Record<string, number> = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 };
 
 // Fixed locale and time zone, so the server and the browser render the same text.
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
@@ -61,22 +63,37 @@ export default function ContributionGraph({ lastYear, years }: ContributionGraph
   const period = year === null ? "the last year" : String(year);
   const cells = toCells(calendar);
   const today = Date.parse(lastYear.start) + (lastYear.counts.length - 1) * DAY_MS;
+  const isPast = (i: number) => cells[i] !== undefined && cells[i] !== null && cells[i].time <= today;
+  const graph = useRef<HTMLDivElement>(null);
+
+  // One stop for Tab, as 365 would be a trap. The arrow keys move on from there.
+  const [chosen, setChosen] = useState<number | null>(null);
+  const stop = chosen !== null && isPast(chosen) ? chosen : cells.findLastIndex((_, i) => isPast(i));
+  const onKeyDown = (event: KeyboardEvent) => {
+    const rest = cells.map((_, i) => i).filter((i) => i % 7 === stop % 7 && isPast(i));
+    const next = { Home: rest[0], End: rest.at(-1) }[event.key] ?? stop + (STEPS[event.key] ?? NaN);
+    if (Number.isNaN(next)) return;
+    event.preventDefault();
+    if (!isPast(next)) return;
+    setChosen(next);
+    graph.current!.querySelector<HTMLElement>(`[data-day="${next}"]`)!.focus();
+  };
 
   return (
     <section id="activity" aria-label="Contributions">
       <SectionHeading
         action={
-          <select
+          <Select
             aria-label="Period"
             value={year ?? ""}
             onChange={(e) => setYear(e.target.value ? Number(e.target.value) : null)}
-            className="cursor-pointer rounded-md border border-border bg-surface px-2 py-1 text-xs text-fg transition-colors hover:bg-surface-hover"
+            className="min-w-[132px]"
           >
             <option value="">Last 12 months</option>
             {years.map((y) => (
               <option key={y.year}>{y.year}</option>
             ))}
-          </select>
+          </Select>
         }
       >
         {plural(calendar.total)} in {period}
@@ -85,35 +102,46 @@ export default function ContributionGraph({ lastYear, years }: ContributionGraph
       <div className="rounded-md border border-border p-3">
         {/* Reversed, so that a graph wider than the screen starts at the most recent month. */}
         <div className="flex flex-row-reverse overflow-x-auto pb-2">
-          <div role="img" aria-label={toSummary(calendar, period)} className="mr-auto shrink-0 text-xs text-fg-muted">
-            <div className="relative ml-7 h-5">
+          <div className="mr-auto shrink-0 text-xs text-fg-muted">
+            <div aria-hidden className="relative ml-7 h-5">
               {toMonthLabels(cells).map(({ month, week }) => (
                 <span key={week} className="absolute" style={{ left: week * WEEK_PX }}>
                   {month}
                 </span>
               ))}
             </div>
-            <div className="flex">
-              <div className="sticky left-0 grid w-7 grid-rows-7 gap-[2px] bg-canvas">
-                {DAY_LABELS.map((label, i) => (
-                  <span key={i} className="h-[10px] leading-[10px]">
-                    {label}
-                  </span>
-                ))}
-              </div>
-              <div className="grid grid-flow-col grid-rows-7 gap-[2px]">
-                {cells.map((day, i) => (
+            <div ref={graph} role="grid" aria-label={toSummary(calendar, period)} onKeyDown={onKeyDown}>
+              {WEEKDAYS.map((weekday, row) => (
+                <div key={weekday} role="row" className="flex gap-[2px]">
                   <span
-                    key={i}
-                    className={`h-[10px] w-[10px] rounded-cell ${day ? `${LEVEL_COLORS[day.level]} hover:outline-1 hover:outline-fg` : ""}`}
-                    {...(day &&
-                      day.time <= today && {
-                        "data-tooltip-id": "contribution-tooltip",
-                        "data-tooltip-content": `${plural(day.count)} on ${dayFormat.format(day.time)}`,
-                      })}
-                  />
-                ))}
-              </div>
+                    role="rowheader"
+                    aria-label={weekday}
+                    className="sticky left-0 -mr-[2px] h-3 w-7 bg-canvas leading-[10px]"
+                  >
+                    {row % 2 === 1 && weekday.slice(0, 3)}
+                  </span>
+                  {cells.map((day, i) => {
+                    if (i % 7 !== row) return null;
+                    const isReached = isPast(i);
+                    return (
+                      <span
+                        key={i}
+                        role="gridcell"
+                        className={`h-[10px] w-[10px] rounded-cell ${
+                          day ? `${LEVEL_COLORS[day.level]} outline-offset-0 hover:outline-1 hover:outline-fg` : ""
+                        }`}
+                        {...(day &&
+                          isReached && {
+                            "data-day": i,
+                            "data-tooltip": "",
+                            "aria-label": `${plural(day.count)} on ${dayFormat.format(day.time)}`,
+                            tabIndex: i === stop ? 0 : -1,
+                          })}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -126,8 +154,6 @@ export default function ContributionGraph({ lastYear, years }: ContributionGraph
           <span>More</span>
         </div>
       </div>
-
-      <Tooltip id="contribution-tooltip" className="!bg-surface-hover !text-xs !px-2 !py-1 z-50" />
     </section>
   );
 }

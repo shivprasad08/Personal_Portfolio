@@ -84,7 +84,9 @@ export default function Sidebar({ latestCommit }: { latestCommit: Commit | null 
             <li key={name}>
               <Link
                 href={href}
-                title={name}
+                // Wider screens show the label.
+                data-tooltip={name}
+                data-tooltip-max={767}
                 className="flex h-12 w-12 items-center justify-center gap-2 rounded-md border border-border bg-surface md:h-auto md:w-auto md:justify-start md:border-0 md:bg-transparent"
               >
                 <Icon size={16} className="shrink-0 text-fg-muted" />
