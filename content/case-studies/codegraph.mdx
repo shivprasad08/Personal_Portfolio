@@ -120,7 +120,7 @@ A text that fails is replaced by one put together from the facts. Stored reports
 
 **The fix** came in two steps. First, the client recognised the error and [analysed the repository again](commit:53a3371). Then results and jobs moved to Postgres ([a6fe872](commit:a6fe872)). A worker claims a job with a lock that expires after two minutes, and [renews it every 30 s](src:backend/worker.py#L22) while it works. If the process dies, the lock runs out and the job is picked up again:
 
-```sql file=backend/store.py#L413-L418 mark=4-5
+```sql file=backend/store.py#L413-L417 mark=4-5
 update jobs set status = 'running', locked_by = %(w)s,
  locked_until = now() + make_interval(secs => %(lock)s), attempts = attempts + 1, updated_at = now()
  where id = (select id from jobs where status = 'queued'
@@ -132,7 +132,7 @@ update jobs set status = 'running', locked_by = %(w)s,
 
 ## Testing and results
 
-The repository has 285 backend test functions and 145 frontend tests. The Jenkins pipeline [runs both](src:Jenkinsfile#L52-L74) before it builds images.
+The repository has 285 backend test functions and 150 frontend tests. The Jenkins pipeline [runs both](src:Jenkinsfile#L52-L74) before it builds images.
 
 | What is tested | Where |
 | --- | --- |
