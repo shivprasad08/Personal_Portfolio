@@ -131,12 +131,25 @@ Pages at `/work/[slug]`, written in MDX in `content/case-studies`.
 One implementation of each, in the tokens above. Nothing here adds an animation.
 
 - **Command palette** (`components/command`): Ctrl K or ⌘ K, or the search button in the header. Searches projects, case study sections and actions. A centred 600px dialog from 768px, a full-height sheet below. The selected result has a `border` background. Escape closes it and the focus returns to where it was. The last choices are kept in the visitor's browser.
-- **Shortcuts**: `g p` projects, `g a` activity, `g o` open source, `r` resume, `?` help. They come from the same list as the palette's actions and do nothing in form fields or while a dialog is open.
+- **Shortcuts**: `g p` projects, `g a` activity, `g o` open source, `r` resume, `?` help. They come from the same list as the palette's actions and do nothing in form fields or while a dialog is open. A switch in the help window turns them off for good; Ctrl K and ⌘ K always work.
 - **Tooltip** (`components/Tooltips.tsx`): `data-tooltip` on any element. `surface-hover` background, 1px border, 12px text. For hover, keyboard focus and tap. It never holds information that screen readers can't get elsewhere.
 - **Toast** (`lib/toast.ts`): one at a time, for confirmations and errors. Errors stay longer and say what to do next.
 - **Skeletons** (`components/Skeletons.tsx`): only when a visitor goes from a case study to the homepage and it takes longer than 150ms. They lay out the real text with `border-muted` bars over it, so nothing moves when the page arrives. No shimmer. Never in the first page the server sends, so no `loading.tsx`.
 - **Select** (`components/ui/Select.tsx`): a native `<select>`, with a styled list where the browser allows it.
 - **Contribution graph**: one Tab stop; arrow keys, Home and End move between days.
+
+## Accessibility and edge states
+
+- WCAG 2.2 AA. `fg-muted` is readable on `canvas`, `surface` and `surface-hover`, not on `border`: text on a selected row is `fg`.
+- The first Tab stop of every page is "Skip to content".
+- Visible text is part of a control's accessible name.
+- Without JavaScript all content is readable, and controls that would do nothing are hidden (`noscript:hidden`).
+- Empty sections and zero values are left out, never shown as "0".
+
+## Icons and preview images
+
+- `npm run icons` draws the favicon, the apple-touch-icon and the manifest's icons from `assets/s-mark.svg`.
+- Preview images (`lib/og.tsx`, 1200x630): one 1px box on `canvas`, the site mark, a Hubot Sans title, everything else Mona Sans. One for the site, one for each case study. Drawn when the site is built.
 
 ## Actions
 
@@ -183,8 +196,3 @@ One implementation of each, in the tokens above. Nothing here adds an animation.
 - Never invent metrics, dates, stars, or claims. If a value is unknown, use a clearly marked TODO in content files, never in rendered UI.
 - The Deloitte internship is described ONLY as Icertis CLM configuration and API integration work.
 - Don't list Linux, Spark, or Hadoop as skills.
-
-## TODOs
-
-- Phase 7: switch `/og` (`app/og/route.tsx`) from the Edge runtime to the Node.js runtime. Next.js 16.5 deprecates the Edge runtime.
-- Phase 7: generate the favicon and apple-touch-icon from `assets/s-mark.svg`.
