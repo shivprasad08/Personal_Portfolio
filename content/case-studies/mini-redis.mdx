@@ -12,7 +12,14 @@ export const updated = "2027-01-02";
 
 ## Problem and constraints
 
-The first version elected leaders with the Bully algorithm and copied writes straight to the replicas. A chaos harness with a linearizability checker was then added, and a nightly run [found acknowledged writes being rolled back](src:docs/chaos/baseline_report.md#L71).
+Mini-Redis began as a team project for a Distributed Systems course: a fault-tolerant, quorum-aware key-value store over raw TCP with its own wire protocol, assessed in two phases. [That version](commit:f625e12) had async and quorum replication, Bully election, heartbeat failure detection and split-brain protection. The mini-project phase added gossip membership and two-phase commit ([853fba9](commit:853fba9)), then Merkle-tree repair ([ee377b7](commit:ee377b7)).
+
+I continued it alone in December 2026, in this order:
+
+1. **A harness that can prove it wrong** ([#1](pr:1), 13 December). A WGL linearizability checker reads the history of chaos runs, which use Docker and Toxiproxy to break the network. A nightly run then [found acknowledged writes being rolled back](src:docs/chaos/baseline_report.md#L71).
+2. **Raft in place of the old election and replication** (23 to 31 December): election with pre-vote and leader leases ([#24](pr:24)), log replication ([#28](pr:28)), linearizable reads and exactly-once sessions ([#34](pr:34)), then snapshots, log compaction and a streamed InstallSnapshot ([#38](pr:38)).
+
+That was ten days of testing and fixing, then nine days of Raft. Each part of Raft came with its own seeded simulator.
 
 The rebuild had to satisfy these constraints:
 
@@ -20,8 +27,6 @@ The rebuild had to satisfy these constraints:
 - **No consensus or protocol library.** The RESP-like parser and Raft are written by hand. gRPC carries the traffic between nodes ([README](src:README.md#L7-L13)).
 - **One event loop per node.** Replication, elections and client commands share an `asyncio` loop, so anything that blocks it can cost the leader its lease.
 - **The old algorithms stay.** Bully and Ring remain behind a lab mode, for comparison ([README](src:README.md#L269)).
-
-{/* TODO(Shivprasad): why you started this project, and roughly how long the Raft rebuild took. Nothing in the repo says. */}
 
 ## Architecture
 
@@ -87,7 +92,7 @@ While the lease has at least one heartbeat interval left, the leader skips that 
 
 - **Raft over Bully.** A Bully winner can be a node that missed a write. Raft's voting rule makes that impossible. Cost: nodes must persist their term and vote, so a Raft node that may restart [needs a data directory](src:README.md#L924).
 - **Quorum over async as the default.** Async mode replies after the leader's own disk write, and can lose acknowledged writes on failover. Cost: each write waits for a round trip, and writes still [queue behind one commit lock](src:docs/hardening/STATUS.md#L41).
-- **An honest "unknown" over a guess.** A write that may have reached a follower is answered `-ERR write outcome unknown` and never resent automatically ([#28](pr:28)). Cost: clients must handle a third outcome. Client sessions ([#34](pr:34)) let them retry it safely.
+- **An honest "unknown" over a guess.** A write that may have reached a follower is answered `-ERR write outcome unknown` and never resent automatically ([#28](pr:28)). Cost: clients must handle a third outcome. Client sessions ([#34](pr:34)) let them retry it safely, though [not for transactions](src:README.md#L465-L466) yet.
 - **Lease reads over ReadIndex on every read.** The p99 is 1.85 ms against 4.68 ms. Cost: leases assume bounded clock drift. `--read-consistency readindex` [removes that assumption](src:README.md#L366-L374).
 - **Apply before the fsync returns, acknowledge after it.** The disk write moved to its own thread so it can't stall heartbeats ([#25](pr:25)). Cost: on a single node and in async mode, a read can see a write that a power cut would lose. A [named test](src:tests/test_durability.py#L140) pins that behaviour.
 - **Stop over continue after a failed disk write.** A node whose ledger fails halts until it is restarted ([#25](pr:25)). Cost: one bad fsync takes a node out.
@@ -194,11 +199,5 @@ Read latency, over 6,000 reads for each path ([README](src:README.md#L396-L407))
 
 ## What I'd do next
 
-These come from the repository's own [list of open items](src:docs/hardening/STATUS.md#L30):
-
-- **Throughput.** The commit lock is held for the whole quorum round trip, so writes don't overlap. Pipelining them comes first, together with a benchmark that gives a stable answer.
-- **Garbage collection pauses.** With 1M keys, full collections stopped the loop for 70–590 ms. The worst is about half the lease.
-- **Authentication.** Session ids are log positions, so one client can guess another's.
-- **Exactly-once transactions.** Sessions cover `SET`, `DEL` and `EXPIRE`, but not `MULTI`/`EXEC`.
-
-{/* TODO(Shivprasad): say which of these you would really do first, and why. The order here is a guess based on STATUS.md. */}
+1. **Change the members of a running cluster**, and hand over leadership before a node leaves. The list of voters is [not on the Raft log yet](src:src/miniredis/state_snapshot.py#L16-L17), so a change to it doesn't have the guarantees that a write has.
+2. **Authentication and TLS.** The client ids behind exactly-once sessions are log positions, so they [can be guessed](src:README.md#L468-L470). Traffic between nodes is [not encrypted](src:src/miniredis/node.py#L657).
