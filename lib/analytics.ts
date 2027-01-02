@@ -1,11 +1,11 @@
 import { track } from "@vercel/analytics";
 
-export type CopySource = "sidebar" | "contact" | "bottom-bar";
+export type CopySource = "sidebar" | "contact" | "bottom-bar" | "palette";
 export type RaftAction = "play" | "write" | "kill" | "restart" | "reset";
 
 /** Events counted when a link is clicked. Project names only, never personal data. */
 interface ClickEvents {
-  resume_download: { source: "nav" | "sidebar" | "bottom-bar" };
+  resume_download: { source: "nav" | "sidebar" | "bottom-bar" | "palette" | "shortcut" };
   demo_click: { project: string };
   case_study_open: { project: string };
   repo_click: { project: string };

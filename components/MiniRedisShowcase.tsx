@@ -9,6 +9,7 @@ import Link from "@/components/ui/Link";
 import { trackClick } from "@/lib/analytics";
 import type { ProjectWithRepo } from "@/lib/github";
 import { createDemoCluster } from "@/lib/raft-sim";
+import { RAFT_DEMO_ID } from "@/lib/raft-sim/play-event";
 import { projectTransition } from "@/lib/view-transitions";
 
 const firstFrame = createDemoCluster();
@@ -32,7 +33,7 @@ export default function MiniRedisShowcase({ project }: { project: ProjectWithRep
         </Link>
       </h3>
       <div className="mt-3 grid gap-6 lg:grid-cols-[2fr_3fr] lg:gap-4">
-        <div className="min-w-0 lg:order-last">
+        <div id={RAFT_DEMO_ID} className="min-w-0 lg:order-last">
           <LazyRaftSim>
             <RaftFrame
               diagram={<RaftDiagram cluster={firstFrame} />}

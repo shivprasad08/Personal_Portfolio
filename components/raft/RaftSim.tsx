@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useEffectEvent } from "react";
 import { type RaftAction, trackRaft } from "@/lib/analytics";
 import {
   type Cluster,
@@ -10,6 +11,7 @@ import {
   restartNode,
   writeKey,
 } from "@/lib/raft-sim";
+import { onPlayRaftDemo } from "@/lib/raft-sim/play-event";
 import RaftControls from "./RaftControls";
 import RaftDiagram from "./RaftDiagram";
 import RaftFrame from "./RaftFrame";
@@ -30,6 +32,10 @@ export default function RaftSim() {
     if (paused) trackRaft("play");
     setPaused(!paused);
   };
+
+  // From the command palette.
+  const play = useEffectEvent(() => paused && toggle());
+  useEffect(() => onPlayRaftDemo(play), []);
 
   const leader = findLeader(cluster);
   const stopped = cluster.nodes.find((node) => !node.alive);

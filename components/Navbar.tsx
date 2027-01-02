@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DownloadIcon, MarkGithubIcon } from "@primer/octicons-react";
+import CommandMenu from "@/components/command/CommandMenu";
 import { ButtonLink } from "@/components/ui/Button";
 import { profile } from "@/content/profile";
 import { trackClick } from "@/lib/analytics";
@@ -12,6 +13,7 @@ export default function Navbar() {
           S.
         </Link>
         <div className="flex items-center gap-2 text-fg">
+          <CommandMenu links={profile.links} resumeFileName={profile.resumeFileName} />
           <ButtonLink
             variant="primary"
             size="small"
@@ -29,6 +31,7 @@ export default function Navbar() {
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub"
+            data-tooltip=""
             className="-mr-3 p-3 transition-colors hover:text-accent"
           >
             <MarkGithubIcon size={20} className="block" />
