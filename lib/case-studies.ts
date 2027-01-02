@@ -27,6 +27,9 @@ export const caseStudies = projects
   .filter((project): project is CaseStudyProject => project.caseStudySlug !== undefined)
   .sort((a, b) => a.order - b.order);
 
+/** Only for slugs from `caseStudies`; routes with other ones are a 404. */
+export const findCaseStudy = (slug: string) => caseStudies.find(({ caseStudySlug }) => caseStudySlug === slug)!;
+
 export async function getCaseStudy(slug: string) {
   const { default: Content, outline, ...rest }: CaseStudyModule = await import(`@/content/case-studies/${slug}.mdx`);
   return { ...rest, Content, outline: JSON.parse(outline) as Heading[] };

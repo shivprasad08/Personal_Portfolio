@@ -5,8 +5,9 @@ import CaseStudyHeader from "@/components/case-study/CaseStudyHeader";
 import { BackToProjects } from "@/components/case-study/ReturnToProjects";
 import { SideContents, TopContents } from "@/components/case-study/TableOfContents";
 import { profile } from "@/content/profile";
-import { caseStudies, type CaseStudyProject, getCaseStudy } from "@/lib/case-studies";
+import { caseStudies, type CaseStudyProject, findCaseStudy, getCaseStudy } from "@/lib/case-studies";
 import { getLiveDemos } from "@/lib/demos";
+import { OG_SIZE } from "@/lib/site";
 
 // Built with the site, like the homepage, and the demo check is repeated every six hours.
 export const revalidate = 21600;
@@ -16,21 +17,18 @@ export const generateStaticParams = () => caseStudies.map(({ caseStudySlug }) =>
 
 type Props = PageProps<"/work/[slug]">;
 
-/** `dynamicParams` leaves only slugs from `caseStudies`. */
-const findProject = (slug: string) => caseStudies.find(({ caseStudySlug }) => caseStudySlug === slug)!;
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const title = `${findProject(slug).title} case study`;
+  const title = `${findCaseStudy(slug).title} case study`;
   const { summary: description, updated } = await getCaseStudy(slug);
   const url = `/work/${slug}`;
-  const images = [{ url: "/og", width: 1200, height: 630, alt: profile.name }];
+  const images = [{ url: `/og/${slug}`, ...OG_SIZE, alt: `${title}: ${description}` }];
   return {
     title,
     description,
     alternates: { canonical: url },
     openGraph: { type: "article", url, siteName: profile.name, title, description, images, modifiedTime: updated },
-    twitter: { card: "summary_large_image", title, description, images: ["/og"] },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
@@ -55,7 +53,7 @@ function Neighbour({ project, direction }: { project: CaseStudyProject; directio
 
 export default async function CaseStudyPage({ params }: Props) {
   const { slug } = await params;
-  const project = findProject(slug);
+  const project = findCaseStudy(slug);
   const [{ Content, outline, ...meta }, liveDemos] = await Promise.all([getCaseStudy(slug), getLiveDemos()]);
   const index = caseStudies.indexOf(project);
   const [previous, next] = [caseStudies[index - 1], caseStudies[index + 1]];
