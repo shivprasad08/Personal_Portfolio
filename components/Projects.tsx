@@ -1,192 +1,178 @@
-"use client";
+import { ViewTransition } from "react";
+import { RepoIcon, StarIcon } from "@primer/octicons-react";
+import MiniRedisShowcase from "@/components/MiniRedisShowcase";
+import ProjectMark from "@/components/ProjectMark";
+import ProjectMedia from "@/components/ProjectMedia";
+import Box from "@/components/ui/Box";
+import { buttonClasses } from "@/components/ui/Button";
+import LanguageDot from "@/components/ui/LanguageDot";
+import Link from "@/components/ui/Link";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { profile } from "@/content/profile";
+import { trackClick } from "@/lib/analytics";
+import { formatDate } from "@/lib/format";
+import type { ProjectWithRepo } from "@/lib/github";
+import { projectTransition } from "@/lib/view-transitions";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Book, Circle } from "lucide-react";
-import { GITHUB_USERNAME } from "@/config/github";
+/** This project gets the full-width showcase instead of a card. */
+const SHOWCASE_REPO = "mini_redis";
 
-interface ProjectData {
-  name: string;
-  repo?: string; // GitHub repo name, when it differs from the display name
-  demo?: string; // live demo URL
-  description: string;
-  language: string;
-  langColor: string;
-  topics: string[];
-}
+export type ListedProject = ProjectWithRepo & { isLive: boolean };
 
-const FEATURED_COUNT = 5;
+const caseStudyUrl = ({ caseStudySlug }: ListedProject) => caseStudySlug && `/work/${caseStudySlug}`;
 
-export default function Projects() {
-  const [showAll, setShowAll] = useState(false);
-
-  const projects: ProjectData[] = [
-    // Featured: shown by default
-    {
-      name: "Mini-Redis",
-      repo: "mini_redis",
-      description: "Raft-replicated key-value store over TCP, built from scratch in Python. Leader election, log replication, snapshots with log compaction, linearizable reads, and exactly-once client sessions.",
-      language: "Python",
-      langColor: "#3572A5",
-      topics: ["python", "asyncio", "raft", "grpc", "distributed-systems"]
-    },
-    {
-      name: "CodeGraph",
-      demo: "https://code-graph-ashy.vercel.app",
-      description: "Open-source, AI-powered tool that turns any public GitHub repository into an interactive 2D knowledge graph using AST analysis and LLMs.",
-      language: "Python",
-      langColor: "#3572A5",
-      topics: ["python", "fastapi", "react", "tree-sitter", "networkx"]
-    },
-    {
-      name: "Briefly",
-      demo: "https://briefly-three-sigma.vercel.app",
-      description: "RAG workspace for uploading PDFs into sessions and chatting with them, built with FastAPI, PostgreSQL, FAISS, Groq, and Next.js.",
-      language: "TypeScript",
-      langColor: "#3178c6",
-      topics: ["nextjs", "fastapi", "postgresql", "faiss", "groq", "rag"]
-    },
-    {
-      name: "Collaborative Code Editor",
-      repo: "CodeEditor",
-      description: "Real-time collaborative code editor supporting concurrent programming rooms, syntax highlighting, and live synchronization.",
-      language: "JavaScript",
-      langColor: "#f1e05a",
-      topics: ["react", "socket-io", "nodejs", "monaco-editor"]
-    },
-    {
-      name: "Medical Graph RAG",
-      repo: "Medical_graph_rag",
-      description: "Advanced medical knowledge graph RAG platform utilizing Neo4j and LLMs to provide clinical context-aware answers to complex medical questions.",
-      language: "Python",
-      langColor: "#3572A5",
-      topics: ["python", "rag", "neo4j", "llm", "healthcare"]
-    },
-    // Behind "Show more"
-    {
-      name: "VoiceKhata",
-      description: "Ledger (khata) app for Indian kirana stores with a Sarvam AI business advisor, a real-time transaction feed, and credit (udhar) and GST tracking.",
-      language: "Python",
-      langColor: "#3572A5",
-      topics: ["fastapi", "react", "postgresql", "websockets", "sarvam-ai"]
-    },
-    {
-      name: "URL Shortener",
-      repo: "URL_Shotrner",
-      description: "URL shortener and redirect service.",
-      language: "JavaScript",
-      langColor: "#f1e05a",
-      topics: ["nodejs", "express", "redis", "mongodb", "system-design"]
-    },
-    {
-      name: "FoodBridge",
-      description: "MERN-stack platform that acts as a bridge to redirect surplus food from commercial outlets to local shelters and NGOs.",
-      language: "JavaScript",
-      langColor: "#f1e05a",
-      topics: ["react", "express", "mongodb", "node", "social-impact"]
-    },
-    {
-      name: "HobbyMatch",
-      description: "A full-stack matchmaking application connecting individuals based on shared hobbies, featuring premium chat systems.",
-      language: "JavaScript",
-      langColor: "#f1e05a",
-      topics: ["react", "nodejs", "mongodb", "socket-io", "tailwindcss"]
-    },
-    {
-      name: "BudgetBuddy",
-      description: "A modern, responsive personal finance assistant featuring intuitive expense visualizers, categorizations, and budget trackers.",
-      language: "JavaScript",
-      langColor: "#f1e05a",
-      topics: ["react", "tailwind", "chartjs", "finance"]
-    },
-    {
-      name: "Prep",
-      description: "Interactive interview preparation dashboard supplying customized technical roadmaps, mock questions, and flashcard sets.",
-      language: "TypeScript",
-      langColor: "#3178c6",
-      topics: ["react", "typescript", "education", "prep"]
-    }
-  ];
-
-  const displayedProjects = showAll ? projects : projects.slice(0, FEATURED_COUNT);
+export function ProjectMeta({ project }: { project: ListedProject }) {
+  const { title, demoUrl, isLive, github } = project;
+  const caseStudy = caseStudyUrl(project);
+  // Above the link that covers a pinned card.
+  const linkClass = "relative inline-flex items-center gap-1";
 
   return (
-    <section id="projects" aria-label="Projects" className="scroll-mt-24">
-      <div className="flex justify-between items-end mb-6 border-b border-[#30363d] pb-2 select-none">
-        <h2 className="text-2xl font-normal text-[#e6edf3]">Projects</h2>
-        <a href={`https://github.com/${GITHUB_USERNAME}?tab=repositories`} target="_blank" rel="noreferrer" className="text-sm text-[#58a6ff] hover:underline mb-1">
-          View all repositories →
-        </a>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-4">
-        <AnimatePresence>
-          {displayedProjects.map((project, i) => (
-            <motion.div
-              key={project.name}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              viewport={{ once: true }}
-              transition={{ delay: showAll ? 0 : i * 0.05, duration: 0.2 }}
-              className="p-4 bg-[#0d1117] border border-[#30363d] rounded-xl hover:border-[#39d353] transition-all duration-300 flex flex-col h-full hover:shadow-[0_0_8px_rgba(57,211,83,0.15)] group/card"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <Book size={16} className="text-[#7d8590]" />
-                <a 
-                  href={`https://github.com/${GITHUB_USERNAME}/${project.repo ?? project.name}`} 
-                  target="_blank" 
-                  rel="noreferrer" 
-                  className="text-[#58a6ff] font-semibold text-sm hover:underline"
-                >
-                  {project.name}
-                </a>
-                <span className="ml-auto text-xs text-[#7d8590] border border-[#30363d] rounded-full px-2 py-0.5 select-none">Public</span>
-              </div>
-              
-              <p className="text-sm text-[#7d8590] mb-4 flex-grow select-none">
-                {project.description}
-              </p>
-
-              <div className="flex flex-wrap gap-2 mb-4 select-none">
-                {project.topics.map(topic => (
-                  <span key={topic} className="px-2 py-1 bg-[#121d2f] text-[#58a6ff] rounded-full text-[10px] font-medium hover:bg-[#1f3552] transition-colors">
-                    {topic}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-4 text-xs text-[#7d8590] select-none pt-1 border-t border-[#30363d]/30">
-                <span className="flex items-center gap-1.5">
-                  <Circle size={10} fill={project.langColor} stroke="none" />
-                  {project.language}
-                </span>
-                {project.demo && (
-                  <a
-                    href={project.demo}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`${project.name} live demo`}
-                    className="ml-auto text-[#58a6ff] hover:underline"
-                  >
-                    Live demo
-                  </a>
-                )}
-              </div>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
-
-      <div className="flex justify-center mt-6">
-        <button
-          suppressHydrationWarning
-          onClick={() => setShowAll(!showAll)}
-          className="px-6 py-2 border border-[#30363d] hover:border-[#8b949e] hover:bg-[#21262d]/25 text-[#58a6ff] hover:text-[#58a6ff] text-xs font-semibold rounded-md transition-all duration-200 select-none shadow-sm cursor-pointer"
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">
+      {github.primaryLanguage && <LanguageDot language={github.primaryLanguage} />}
+      {github.stars > 0 && (
+        <span className="flex items-center gap-1">
+          <StarIcon size={12} aria-label="Stars" /> {github.stars}
+        </span>
+      )}
+      {github.pushedAt && <span className="whitespace-nowrap">Updated {formatDate(github.pushedAt)}</span>}
+      {demoUrl && (
+        <Link
+          href={demoUrl}
+          muted={!isLive}
+          aria-label={`${title} ${isLive ? "live demo" : "demo"}`}
+          className={linkClass}
+          data-tooltip={isLive ? "Online when last checked" : "Offline when last checked"}
+          {...trackClick("demo_click", { project: title })}
         >
-          {showAll ? "Show less" : "Show more"}
-        </button>
+          <span className={`h-2 w-2 rounded-pill ${isLive ? "bg-success" : "bg-fg-subtle"}`} />
+          {isLive ? "Live" : "Demo"}
+        </Link>
+      )}
+      {caseStudy && (
+        <>
+          <Link
+            href={github.url}
+            aria-label={`${title} code`}
+            className={linkClass}
+            {...trackClick("repo_click", { project: title })}
+          >
+            Code
+          </Link>
+          <Link
+            href={caseStudy}
+            aria-label={`${title} case study`}
+            className={linkClass}
+            {...trackClick("case_study_open", { project: title })}
+          >
+            Case study
+          </Link>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The whole card opens the case study, or the repository if there is none. */
+function PinnedCard({ project, className = "" }: { project: ListedProject; className?: string }) {
+  const { repo, title, summary, highlights, media, github } = project;
+  const caseStudy = caseStudyUrl(project);
+  return (
+    <Box
+      className={`relative transition-colors hover:border-fg-subtle hover:bg-surface-hover ${className}`}
+      bodyClassName="flex flex-col gap-3"
+    >
+      {media && (
+        <ViewTransition name={projectTransition(repo, "media")} share="morph" default="none">
+          <div>
+            <ProjectMedia media={media} />
+          </div>
+        </ViewTransition>
+      )}
+      <h3 className="flex items-center gap-2 text-sm font-semibold">
+        <ProjectMark repo={repo} color={github.primaryLanguage?.color} />
+        <Link
+          href={caseStudy ?? github.url}
+          className="after:absolute after:inset-0"
+          {...trackClick(caseStudy ? "case_study_open" : "repo_click", { project: title })}
+        >
+          <ViewTransition name={projectTransition(repo, "title")} share="morph" default="none">
+            <span>{title}</span>
+          </ViewTransition>
+        </Link>
+      </h3>
+      <p className="text-sm text-fg-muted">{summary}</p>
+      <ul className="flex-1 list-disc space-y-1 pl-4 text-xs text-fg-muted">
+        {highlights.map((highlight) => (
+          <li key={highlight}>{highlight}</li>
+        ))}
+      </ul>
+      <ProjectMeta project={project} />
+    </Box>
+  );
+}
+
+export function splitProjects(projects: ListedProject[]) {
+  const showcase = projects.find((project) => project.repo === SHOWCASE_REPO);
+  return {
+    showcase,
+    pinned: projects.filter((project) => project.featured && project !== showcase),
+    others: projects.filter((project) => !project.featured),
+  };
+}
+
+export default function Projects({ projects }: { projects: ListedProject[] }) {
+  const { showcase, pinned, others } = splitProjects(projects);
+
+  return (
+    <section id="projects" aria-label="Projects">
+      <SectionHeading
+        action={
+          <Link href={`${profile.links.github}?tab=repositories`} className="text-sm">
+            View all repositories
+          </Link>
+        }
+      >
+        Pinned
+      </SectionHeading>
+
+      <div className="space-y-4">
+        {showcase && <MiniRedisShowcase project={showcase} />}
+        <div className="grid gap-4 lg:grid-cols-2">
+          {pinned.map((project, i) => (
+            <PinnedCard
+              key={project.repo}
+              project={project}
+              className={i < 2 ? "enter-tall [--enter-order:3]" : undefined}
+            />
+          ))}
+        </div>
       </div>
+
+      {others.length > 0 && (
+        <details className="disclosure group mt-4">
+          <summary className={`${buttonClasses()} w-full [&::-webkit-details-marker]:hidden`}>
+            <span className="group-open:hidden">Show more projects</span>
+            <span className="hidden group-open:inline">Show fewer projects</span>
+          </summary>
+          <Box className="mt-4">
+            <ul className="divide-y divide-border-muted">
+              {others.map((project) => (
+                <li key={project.repo} className="space-y-1 py-4 first:pt-0 last:pb-0">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold">
+                    <RepoIcon size={16} className="shrink-0 text-fg-muted" />
+                    <Link href={project.github.url} {...trackClick("repo_click", { project: project.title })}>
+                      {project.title}
+                    </Link>
+                  </h3>
+                  <p className="text-sm text-fg-muted">{project.summary}</p>
+                  <ProjectMeta project={project} />
+                </li>
+              ))}
+            </ul>
+          </Box>
+        </details>
+      )}
     </section>
   );
 }

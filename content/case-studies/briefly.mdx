@@ -1,0 +1,136 @@
+export const source = { repo: "Briefly", commit: "689c38797c10eb0582284b30c46a2d01948c7ad1" };
+export const summary =
+  "Chat with your PDFs, where every answer points to the exact passage it came from, running on a server with 512 MB of memory.";
+export const topics = ["python", "fastapi", "postgresql", "pgvector", "rag", "onnx", "nextjs"];
+export const updated = "2027-01-02";
+
+## TL;DR
+
+- **What it is:** a workspace for asking questions about PDFs. Answers carry numbered citations, and clicking one opens the page with the passage highlighted.
+- **The hardest problem:** making that highlight land. The server and the browser extract different text from the same PDF, so a quote from one may not be found in the other.
+- **The strongest result:** the whole pipeline, embedding model included, runs on a free host with [512 MB and a tenth of a CPU](src:backend/Dockerfile#L1-L2). Every quote it shows is real text from the document.
+
+## Problem and constraints
+
+A language model that answers from documents can be wrong and sound right. A reader needs a quick way to check, so a citation has to lead to the sentence, not just to the file.
+
+Briefly is a production-style RAG project from end to end: ingestion, retrieval, sign-in, storage and deployment. It runs entirely on free services: Groq for the model, and [Supabase, Render and Vercel](src:docs/DEPLOY.md#L1-L9) for the rest. Embeddings are computed on the server itself.
+
+Hosting it for free set most of the constraints:
+
+- **Memory and CPU.** The API runs on [512 MB and 0.1 CPU](src:backend/Dockerfile#L1-L2), with the embedding model in the same process.
+- **Tokens.** Groq's free tier allows [8,000 tokens a minute](src:backend/config.py#L117), shared by everyone who is signed in.
+- **Restarts.** The host sleeps when idle and restarts on every deployment, in the middle of an upload if need be.
+- **One database.** Vectors, full text, users and chats all live in Postgres.
+
+{/* TODO(Shivprasad): whether anyone besides you uses it. */}
+{/* TODO(Shivprasad): the repository's README and docs/ARCHITECTURE.md still describe an older version with FAISS. Update them, as readers of this page will open them. */}
+
+## Architecture
+
+```mermaid alt="A question is searched by vector and by full text, both in Postgres. The top 50 of each list are fused, the best six chunks go to the language model, and its citations are checked and given exact quotes."
+flowchart TD
+  Q(Question) --> V(Vector search)
+  Q --> X(Full-text search)
+  V -->|top 50| R(Rank fusion)
+  X -->|top 50| R
+  R -->|best 6| M(LLM)
+  M --> C(Citation check)
+  style C stroke:var(--color-accent)
+```
+
+**Upload.** Each PDF is split [page by page](src:backend/service.py#L378), so every chunk knows its page. Chunks are embedded on the server with a small ONNX model and stored next to their text.
+
+**Question.** Two searches run over the same table. Vector search finds passages that mean something similar. Full-text search finds exact names and numbers, which vectors tend to miss. [Reciprocal rank fusion](src:backend/hybrid_search.py#L81) merges them using only the position in each list, as the two scores can't be compared.
+
+**Answer.** The best six chunks go to the model as numbered sources. Its `[n]` markers are then [checked and renumbered](src:backend/citations.py#L43). A number that matches no source is removed.
+
+```py file=backend/hybrid_search.py#L81-L91 mark=5,7
+def reciprocal_rank_fusion(dense: List[Chunk], sparse: List[Chunk], k: int = 60) -> List[Tuple[Chunk, float]]:
+    """Merge two result sets using RRF. Returns list of (Chunk, score)."""
+    scores: Dict[int, float] = {}
+    for rank, chunk in enumerate(dense, start=1):
+        scores[chunk.id] = scores.get(chunk.id, 0) + 1.0 / (k + rank)
+    for rank, chunk in enumerate(sparse, start=1):
+        scores[chunk.id] = scores.get(chunk.id, 0) + 1.0 / (k + rank)
+    unique_chunks = {c.id: c for c in dense + sparse}
+    fused = [(unique_chunks[cid], sc) for cid, sc in scores.items()]
+    fused.sort(key=lambda x: x[1], reverse=True)
+    return fused
+```
+
+## Key decisions and trade-offs
+
+- **Local embeddings over an API.** An earlier version called Mistral for every chunk. Now a [small model runs in the process](src:backend/embeddings.py#L1) through ONNX, without an API key or a limit on requests. Cost: memory, and slow indexing on a tenth of a CPU.
+- **pgvector over a dedicated vector database** such as Pinecone or Qdrant. Chunks, their documents and the owners are in one database. After a check of [who owns the notebook](src:backend/main.py#L493-L497), one query [joins, filters and ranks](src:backend/hybrid_search.py#L26-L47). Full-text search reads the same table, so there is no second store to call or keep in sync. Supabase includes pgvector in its free tier, and the design is meant for thousands of documents. Cost: there is no vector index, so a search compares every vector in the notebook. At tens of millions of vectors, or many searches a second, a dedicated database would win. I would then move the vectors out and keep Postgres for the rest.
+- **The quote is chosen by code, not by the model.** The model only says *which* source it used. [`best_quote`](src:backend/citations.py#L90) then picks the sentence that shares most words with the claim, so a quote is always real text from the document. Cost: word overlap can pick a neighbouring sentence when the answer is paraphrased.
+- **No reranker in production.** It is built and tested, but doesn't fit the host. Cost: the order from rank fusion is final.
+- **Any search term over all of them.** A question is turned into an [OR query](src:backend/hybrid_search.py#L54), because few passages contain every word of a question. Cost: more weak matches, which ranking has to sort out.
+
+## Hard problems
+
+### The quote was on the page, but couldn't be found
+
+**What broke.** The quote comes from `pypdf` on the server. The page in the browser is drawn by `pdf.js`. They break lines in different places, disagree on spaces, and one may return `ﬁ` as a single character where the other gives two. A plain text search then finds nothing.
+
+**The fix** ([#4](pr:4)) normalises both texts the same way and keeps a map from each normalised character to its original position. Matching then goes from strict to loose:
+
+```ts file=frontend/lib/locate-quote.ts#L173-L182 mark=2,7,10
+  const exact = page.text.indexOf(q.text);
+  if (exact >= 0) return toOriginal(page, exact, q.text.length, "exact", q.text.length);
+
+  const pageC = withoutSpaces(page);
+  const qC = withoutSpaces(q);
+  const loose = pageC.text.indexOf(qC.text);
+  if (loose >= 0 && qC.text.length > 0) return toOriginal(pageC, loose, qC.text.length, "exact-nospace", q.text.length);
+
+  const lcs = longestCommonSubstring(page.text, q.text);
+  if (lcs.length >= minLcs) return toOriginal(page, lcs.aStart, lcs.length, "lcs", q.text.length);
+```
+
+If even the longest shared run is shorter than 40 characters, the app opens the page without a highlight. Showing nothing is better than marking the wrong sentence.
+
+### The reranker worked, just not on that server
+
+**What broke.** Reranking was first done by asking the language model to score passages, which spent tokens from the same small budget. [#5](pr:5) replaced it with a local cross-encoder.
+
+That put a second model into a process that already holds the embedding model, on a host with 512 MB and a tenth of a CPU. It was too much for that host.
+
+**The fix** was to turn it off in the production image ([6eb8591](commit:6eb8591)) and keep it behind a setting. If the model fails to load anywhere else, the [order from rank fusion is used](src:backend/reranker.py#L62-L66), so a question still gets an answer.
+
+### Uploads stuck on "Indexing…"
+
+**What broke.** Indexing a long PDF takes longer than a request should stay open, so it moved to a background task. If the server restarts at that moment, the task is gone and the document stays in "indexing" forever.
+
+**The fix** ([#6](pr:6)). An upload is answered after [25 s at most](src:backend/main.py#L1138-L1161), and the page keeps checking. A cleanup job runs at startup and every five minutes. It removes uploads that have been indexing for over ten minutes, and [skips those this process is still working on](src:backend/main.py#L108).
+
+The ten minutes matter: during a deployment the old and the new server overlap, and the new one must not delete what the old one is still finishing.
+
+### One shared token budget
+
+**What broke.** With 8,000 tokens a minute for everyone, a few questions with long sources could use up the limit.
+
+**The fix.** Each source is [cut to 1,200 characters](src:backend/service.py#L689) around the place where the question's words occur most. A rate limit is retried once, only if the wait is 10 s or less. After that the user is told how many seconds to wait, instead of watching a spinner.
+
+## Testing and results
+
+The repository has 133 backend test functions, 13 of them against a real Postgres, and 55 frontend tests.
+
+| What is tested | Where |
+| --- | --- |
+| Finding a quote, with ligatures, hyphens and spacing | [locate-quote.test.ts](src:frontend/lib/locate-quote.test.ts) |
+| Citation numbers and quotes, 7 tests | [test_citations.py](src:backend/test_citations.py) |
+| Token limits and retries, 16 tests | [test_llm_budget.py](src:backend/test_llm_budget.py) |
+| Search against a real database, 4 tests | [test_retrieval.py](src:backend/tests/integration/test_retrieval.py) |
+| Database settings, health check, CORS and retries, 16 tests | [test_deploy.py](src:backend/test_deploy.py) |
+| File storage and interrupted uploads, 18 tests | [test_file_storage.py](src:backend/test_file_storage.py) |
+
+> [!IMPORTANT]
+> There is no measurement of answer quality yet. Nothing here shows that hybrid search beats vector search on these documents, or what is lost without the reranker.
+
+## What I'd do next
+
+- **An evaluation set.** About 50 questions with known source pages, to compare vector only, hybrid and reranked search by how often the right page is among the six chunks.
+- **Run the tests on every pull request.** The only GitHub workflow today is a [keep-alive ping](src:.github/workflows/keepalive.yml).
+
+{/* TODO(Shivprasad): check that these are your plans. They follow from the gaps above; the repo has no roadmap. */}

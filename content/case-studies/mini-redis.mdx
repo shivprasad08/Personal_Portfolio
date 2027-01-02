@@ -1,0 +1,203 @@
+export const source = { repo: "mini_redis", commit: "a7a5a662fc1725eb9c21dc76a4d48a1c28264acb" };
+export const summary =
+  "A key-value store replicated with Raft, written from scratch in Python, and the fault testing that showed where it lost acknowledged writes.";
+export const topics = ["python", "asyncio", "grpc", "raft", "linearizability", "hypothesis", "docker"];
+export const updated = "2027-01-02";
+
+## TL;DR
+
+- **What it is:** a key-value store that speaks a Redis-like protocol over TCP and replicates every write with Raft: leader election, log replication, snapshots, linearizable reads and exactly-once client sessions.
+- **The hardest problem:** never telling a client "not applied" about a write that could still commit. A leader that lost its lease mid-send did exactly that, in 27 of 30 stress runs ([#28](pr:28)).
+- **The strongest result:** a linearizability violation in 7 of 30 stress runs became 0 of 30 after Raft election ([#24](pr:24)), and 90 of 90 runs are linearizable with snapshots, client retries and injected faults ([#38](pr:38)).
+
+## Problem and constraints
+
+Mini-Redis began as a team project for a Distributed Systems course: a fault-tolerant, quorum-aware key-value store over raw TCP with its own wire protocol, assessed in two phases. [That version](commit:f625e12) had async and quorum replication, Bully election, heartbeat failure detection and split-brain protection. The mini-project phase added gossip membership and two-phase commit ([853fba9](commit:853fba9)), then Merkle-tree repair ([ee377b7](commit:ee377b7)).
+
+I continued it alone in December 2026, in this order:
+
+1. **A harness that can prove it wrong** ([#1](pr:1), 13 December). A WGL linearizability checker reads the history of chaos runs, which use Docker and Toxiproxy to break the network. A nightly run then [found acknowledged writes being rolled back](src:docs/chaos/baseline_report.md#L71).
+2. **Raft in place of the old election and replication** (23 to 31 December): election with pre-vote and leader leases ([#24](pr:24)), log replication ([#28](pr:28)), linearizable reads and exactly-once sessions ([#34](pr:34)), then snapshots, log compaction and a streamed InstallSnapshot ([#38](pr:38)).
+
+That was ten days of testing and fixing, then nine days of Raft. Each part of Raft came with its own seeded simulator.
+
+The rebuild had to satisfy these constraints:
+
+- **An acknowledged write survives.** In quorum mode, the default since [#28](pr:28), `+OK` means a majority has the write on disk.
+- **No consensus or protocol library.** The RESP-like parser and Raft are written by hand. gRPC carries the traffic between nodes ([README](src:README.md#L7-L13)).
+- **One event loop per node.** Replication, elections and client commands share an `asyncio` loop, so anything that blocks it can cost the leader its lease.
+- **The old algorithms stay.** Bully and Ring remain behind a lab mode, for comparison ([README](src:README.md#L269)).
+
+## Architecture
+
+Clients talk to any node over TCP. The leader turns each write into a log entry and sends it to the followers. An entry is applied to the in-memory store only after it commits.
+
+```mermaid alt="A client sends commands over TCP to the leader's dispatcher, which reads the store and adds writes to the Raft log. The log is written to a ledger on disk and sent to the followers with AppendEntries over gRPC. Committed entries are applied to the store, from which snapshots are taken."
+flowchart TD
+  C(Client) -->|RESP over TCP| D(Dispatcher)
+  D -->|write| L(Raft log)
+  L -->|AppendEntries| F(Followers)
+  L -->|fsync| G[(Ledger)]
+  L -->|committed| S(Store)
+  S -->|capture| N(Snapshot)
+  style L stroke:var(--color-success)
+```
+
+The decisions are kept apart from the I/O. [`raft_core.py`](src:src/miniredis/election/raft_core.py) holds the election rules as a pure state machine, and [`raft_log.py`](src:src/miniredis/replication/raft_log.py) holds the log rules. Neither opens a socket, so the simulators can drive the same code through thousands of failures in virtual time.
+
+### How a write survives, step by step
+
+> [!NOTE]
+> The animation runs a small Raft model written in TypeScript for this site, not Mini-Redis itself. It has five nodes, slowed-down timing, and no pre-vote or leases. Each step links to the pull request with the real implementation.
+
+<RaftStory>
+<RaftStep scene="heartbeats" title="A leader holds the cluster together" pr={24} prLabel="Raft leader election">
+
+The leader sends a heartbeat every 150 ms. A follower that hears nothing for a random 1.5 to 3 s starts an election ([settings](src:README.md#L915)).
+
+Mini-Redis also uses heartbeats as a **lease**. The leader accepts writes only within 1 s of sending a heartbeat round that a majority acknowledged. A leader that is cut off stops accepting writes before anyone else can win an election.
+
+</RaftStep>
+<RaftStep scene="commit" title="A write commits on a majority" pr={28} prLabel="Raft log replication">
+
+The leader appends the write to its own log and sends it to the followers. Once a majority stores it, the entry is **committed**: the leader applies it and replies `+OK`.
+
+Followers learn the new commit index from the next message. That is why their cells turn green a moment later.
+
+</RaftStep>
+<RaftStep scene="failover" title="The leader dies and another takes over" pr={24} prLabel="Raft leader election">
+
+Without heartbeats, a follower times out and asks for votes. A node refuses any candidate whose log is older than its own, so the winner always has every committed write.
+
+The new leader starts with an empty entry of its own term. Committing that one also commits everything before it. From killing the leader to the first accepted write takes [about 2 s](src:README.md#L72), down from 3.75 s with Bully.
+
+</RaftStep>
+<RaftStep scene="snapshot" title="Snapshots keep the log short" pr={38} prLabel="Raft snapshots and compaction">
+
+A log that only grows fills the disk and slows every restart. Each node saves its state as a snapshot and drops log entries it covers. Mini-Redis does so after 64 MiB or 100,000 entries, cuts only up to the snapshot before, and keeps the last 1,000 ([config](src:src/miniredis/config.py#L84-L87)).
+
+A node that was away too long may need entries that no longer exist. The leader streams it the snapshot instead (the square), and normal replication continues from there.
+
+</RaftStep>
+<RaftStep scene="read" title="A read checks who leads first" pr={34} prLabel="Linearizable reads">
+
+A deposed leader may not know it has been replaced, so answering from memory could return old data. With **ReadIndex**, the leader notes its commit index, then waits for a majority to answer a heartbeat sent *after* the read arrived. Nothing is written to the log.
+
+While the lease has at least one heartbeat interval left, the leader skips that round and answers at once.
+
+</RaftStep>
+</RaftStory>
+
+## Key decisions and trade-offs
+
+- **Raft over Bully.** A Bully winner can be a node that missed a write. Raft's voting rule makes that impossible. Cost: nodes must persist their term and vote, so a Raft node that may restart [needs a data directory](src:README.md#L924).
+- **Quorum over async as the default.** Async mode replies after the leader's own disk write, and can lose acknowledged writes on failover. Cost: each write waits for a round trip, and writes still [queue behind one commit lock](src:docs/hardening/STATUS.md#L41).
+- **An honest "unknown" over a guess.** A write that may have reached a follower is answered `-ERR write outcome unknown` and never resent automatically ([#28](pr:28)). Cost: clients must handle a third outcome. Client sessions ([#34](pr:34)) let them retry it safely, though [not for transactions](src:README.md#L465-L466) yet.
+- **Lease reads over ReadIndex on every read.** The p99 is 1.85 ms against 4.68 ms. Cost: leases assume bounded clock drift. `--read-consistency readindex` [removes that assumption](src:README.md#L366-L374).
+- **Apply before the fsync returns, acknowledge after it.** The disk write moved to its own thread so it can't stall heartbeats ([#25](pr:25)). Cost: on a single node and in async mode, a read can see a write that a power cut would lose. A [named test](src:tests/test_durability.py#L140) pins that behaviour.
+- **Stop over continue after a failed disk write.** A node whose ledger fails halts until it is restarted ([#25](pr:25)). Cost: one bad fsync takes a node out.
+
+## Hard problems
+
+### Acknowledged writes disappeared after a failover
+
+**What broke.** In a nightly three-node run with added network latency, a node that was missing recent writes won the Bully election. The cluster went back to its older state, and [about 2,200 acknowledged writes](src:docs/chaos/baseline_report.md#L71-L77) were gone.
+
+**How it was found.** The chaos runner records every client operation and a checker looks for an order that explains all of them. There was none. A 30-seed stress run then measured how often it happened: [7 of 30](pr:20).
+
+**The fix.** Raft's voting rule, in three lines: a node votes only for a candidate whose last log entry is at least as new as its own.
+
+```py file=src/miniredis/election/raft_core.py#L160-L162 mark=3
+    def log_ok(self, log_epoch: int, log_sequence: int) -> bool:
+        """§5.4.1: the candidate's log is at least as up to date as ours."""
+        return (log_epoch, log_sequence) >= self._log_position()
+```
+
+The same 30 seeds gave [0 violations](src:docs/chaos/baseline_report.md#L100) after [8746447](commit:8746447). Bully keeps the defect, as a documented lab mode.
+
+### "Not applied" was a lie
+
+**What broke.** After log replication landed, one stress shape reported 27 of 30 runs with a write that was refused and then appeared anyway.
+
+**How it was found.** The lease expired while an `AppendEntries` request was in flight. Stepping down cancelled the sender, which forgot that the request had already gone out. The leader dropped the entry and told the client "not applied". The followers had it, and the next leader committed it ([STATUS](src:docs/hardening/STATUS.md#L157-L165)).
+
+**The fix**, in [16fd0d2](commit:16fd0d2). An entry now counts as sent as soon as its request is handed to the link, and only a refusal *before* sending takes that back. A leader that has stepped down never drops an entry.
+
+```py file=src/miniredis/replication/log_replicator.py#L152-L163 mark=7-8
+    def transmitted(self, position: Position, unsent: Collection[str] = ()) -> bool:
+        """Whether the entry at *position* may have reached a peer. A request in flight
+        counts unless its link already refused it before sending (the sender has not
+        resumed yet to see the NotSent), or its target is in *unsent* (its request is
+        about to be withdrawn, see ``drop_unsent``)."""
+        for target, sent in self._sent.items():
+            inflight = self._inflight.get(target)
+            if inflight is not None and (target in unsent or _refused(inflight[1])):
+                sent = inflight[0]  # only what earlier requests carried
+            if sent >= position:
+                return True
+        return False
+```
+
+The failure is now a scripted scenario. Taking out either half of the fix makes it fail on [20 of 20 seeds](pr:28).
+
+### A slow disk could depose the leader
+
+**What broke.** The ledger called `fsync` on the event loop. While the disk worked, no heartbeat left the node and its lease ran out.
+
+**How it was found.** A measurement script counted the time spent in `fsync`: 13–23% of the loop. With 300 ms added to each call, leaders stepped down 12 times in 30 s ([STATUS](src:docs/hardening/STATUS.md#L640)).
+
+**The fix.** [#25](pr:25) moved the call to a separate thread, where records written during one `fsync` share the next. Time on the loop went to 0, and so did the step-downs.
+
+### One file error stopped a follower for good
+
+**What broke.** On Windows, a snapshot can't be deleted while it is open. After a broken stream, that `PermissionError` ended the task that feeds the follower, and nothing restarted it.
+
+**How it was found.** The compaction cluster test failed in 4 of 18 runs under load ([#38](pr:38)).
+
+**The fix.** Chunks open and close the file each time, a refused delete is retried later, and the sender survives any error: 32 of 32 runs pass. Related work in the same pull request gave failed streams a backoff. During a 20 s outage the leader had started 139 streams; now it starts 9.
+
+```py file=src/miniredis/replication/snapshot_sender.py#L66-L69 mark=3
+    def failed(self, target: str, why: str) -> None:
+        state = self._failures.setdefault(target, _Failures())
+        state.backoff = min(BACKOFF_CAP_S, state.backoff * 2 if state.backoff else BACKOFF_START_S)
+        state.count += 1
+```
+
+## Testing and results
+
+Correctness is tested in layers, from pure state machines to real containers:
+
+- **Simulators** run the Raft code in virtual time with lost messages, partitions, crashes and clock drift. For the log: 1,000 seeded runs, 109,836 client writes, 0 violations ([#28](pr:28)).
+- **Mutation checks** break one rule on purpose, such as skipping the consistency check, and must be caught. A simulator that finds nothing proves little until it has found something ([README](src:README.md#L53-L68)).
+- **Chaos runs** use Docker and Toxiproxy to cut, pause and kill real nodes, then check the recorded history for linearizability.
+- **About 1,940 tests** run in CI on Linux, macOS and Windows, with a leak check after each one ([README](src:README.md#L77)).
+
+| Measure | Before | After | Source |
+| --- | --- | --- | --- |
+| Stress runs with a stale-leader rollback | 7 / 30 | 0 / 30 | [#24](pr:24) |
+| Stress runs where a refused write appeared | 27 / 30 | 0 / 30 | [#28](pr:28) |
+| Stress runs linearizable with snapshots and sessions | – | 90 / 90 | [#38](pr:38) |
+| Failover, median of 10 | 3.75 s | 2.06 s | [README](src:README.md#L72) |
+| Data directory after 2M writes | 935 MB | 95–110 MB | [#38](pr:38) |
+| Restart after 2M writes | 119.9 s | 3.7 s | [#38](pr:38) |
+
+Read latency, over 6,000 reads for each path ([README](src:README.md#L396-L407)):
+
+| Read path | p50 | p99 |
+| --- | --- | --- |
+| Lease, on the leader | 0.24 ms | 1.85 ms |
+| ReadIndex, on the leader | 0.27 ms | 4.68 ms |
+| Follower | 1.53 ms | 5.73 ms |
+| Stale, opt-in | 0.36 ms | 1.81 ms |
+
+> [!IMPORTANT]
+> How far to trust these numbers:
+>
+> - The latencies come from three nodes in one process on a Windows machine. They compare the paths with each other, not with Redis.
+> - The 119.9 s restart was measured while other work ran on the machine, so it is too high. At 500,000 writes, without that problem, it was 19.9 s against 3.1 s.
+> - The write throughput benchmark was [inconclusive](pr:28): the noise between runs was larger than any difference. No throughput claim is made here.
+
+## What I'd do next
+
+1. **Change the members of a running cluster**, and hand over leadership before a node leaves. The list of voters is [not on the Raft log yet](src:src/miniredis/state_snapshot.py#L16-L17), so a change to it doesn't have the guarantees that a write has.
+2. **Authentication and TLS.** The client ids behind exactly-once sessions are log positions, so they [can be guessed](src:README.md#L468-L470). Traffic between nodes is [not encrypted](src:src/miniredis/node.py#L657).

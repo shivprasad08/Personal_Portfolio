@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio
 
-## Getting Started
+Source of [shivprasadmahind.vercel.app](https://shivprasadmahind.vercel.app): a curated GitHub profile with case studies. Built with Next.js, TypeScript and Tailwind CSS.
 
-First, run the development server:
+- [BRIEF.md](BRIEF.md): what the site is for
+- [DESIGN.md](DESIGN.md): the design rules every change follows
+- [LAUNCH.md](LAUNCH.md): what to check before and after a release
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+GitHub data needs a token in `.env.local` as `GITHUB_TOKEN`. Without one the site shows `data/github-snapshot.json`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `npm test`, `npm run lint` | Tests and lint |
+| `npm run check:links` | Checks every link, source line and quoted code block in the content |
+| `npm run snapshot:github` | Refreshes the data shown when GitHub can't be reached |
+| `npm run capture:media` | Takes the project screenshots again from the live demos |
+| `npm run icons` | Draws the favicon and app icons from `assets/s-mark.svg` |
 
-## Learn More
+## Where things are
 
-To learn more about Next.js, take a look at the following resources:
+Projects are in `content/projects.ts`, personal data in `content/profile.ts` and case studies in `content/case-studies`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The fonts in `assets/fonts` are under the [SIL Open Font License](assets/fonts/OFL.txt).

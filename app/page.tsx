@@ -1,23 +1,18 @@
-import Hero from "@/components/Hero";
-import About from "@/components/About";
-import TechStack from "@/components/TechStack";
-import Projects from "@/components/Projects";
-import Certificates from "@/components/Certificates";
-import ContributionGraph from "@/components/ContributionGraph";
+import type { Metadata } from "next";
+import { HomePosition } from "@/components/case-study/ReturnToProjects";
+import Home from "@/components/Home";
 
-export default function Home() {
+// Six hours. Must be a literal, as Next.js reads it without running the code.
+export const revalidate = 21600;
+
+// Not in the layout, where it would also be the address of pages that don't exist.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col gap-4 pb-16 md:gap-16">
-      <Hero />
-      <div className="container mx-auto px-4 lg:px-8 space-y-24">
-        <About />
-        <TechStack />
-        <Projects />
-        <Certificates />
-        <section id="activity" aria-label="GitHub Activity" className="scroll-mt-24">
-          <ContributionGraph />
-        </section>
-      </div>
-    </div>
+    <>
+      <HomePosition />
+      <Home />
+    </>
   );
 }

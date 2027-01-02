@@ -1,0 +1,166 @@
+export const source = { repo: "CodeEditor", commit: "a83d6c32100c353e633ddef6c41f87dc2fe3dee5" };
+export const summary =
+  "A shared code editor where a room types together without losing anyone's keystrokes, and runs code in eight languages inside locked-down containers.";
+export const topics = ["nodejs", "yjs", "socket.io", "redis", "docker", "react", "monaco", "mongodb"];
+export const updated = "2027-01-02";
+
+## TL;DR
+
+- **What it is:** people join a room, edit one file together with live cursors, and run it. The output appears for everyone.
+- **The hardest problem:** two people typing at once. The first version sent the whole document on every key, so they overwrote each other. I rebuilt the sync on Yjs, which merges edits.
+- **The strongest result:** 27 automated tests. They check that clients with added network delay end with the same text, and that endless loops, fork bombs and network access are stopped.
+
+## Problem and constraints
+
+This began as a course assignment, [Assignment 8](src:ASSIGNMENT_REPORT.md). Its report describes a shared editor with live cursors, saved snippets and code execution. I kept working on it well beyond the assignment: the new sync, the sandbox, the prebuilt language images and the tests all came later.
+
+Two parts of this app pull in opposite directions. Typing needs a server that answers within milliseconds. Running code can take many seconds, with a program that may never stop. If both share a process, one can slow down the other.
+
+- **Untrusted input.** Anyone who knows a room ID can run any program.
+- **Everyone sees the same thing.** The text, the status of a run and its output belong to the room, not to one person.
+- **Eight languages**, each with its own compiler or runtime, all under the same limits.
+
+## Architecture
+
+```mermaid alt="The path of one run. The editor posts it to the submit API, which adds a job to a Redis list. A worker takes the job, runs it in a Docker container and publishes the output to a Redis channel. The room server is subscribed to that channel and sends the output to every editor in the room."
+flowchart TD
+  E(Editor) -->|run| S(Submit API)
+  S -->|LPUSH| Q[(Redis list)]
+  Q -->|BRPOP| W(Worker)
+  W -->|docker run| D(Container)
+  W -->|publish output| C[(Redis channel)]
+  C -->|subscribe| R(Room server)
+  R --> A(Every editor in the room)
+  style D stroke:var(--color-accent)
+```
+
+- The [room server](src:server/services/websocket-server/src/index.js) holds one shared document per room, merges edits and passes them on over Socket.IO. It saves a copy of each room to Redis.
+- The [submit API](src:server/services/submit-api/src/index.js#L93-L143) puts a run on a Redis list and answers `202 Accepted` with an id. It doesn't wait for the result.
+- The [workers](src:server/services/worker/src/index.js) take one job each. By default there are two processes, and the parent replaces any that dies.
+- Results travel over Redis publish/subscribe, on a [channel named after the room](src:server/services/websocket-server/src/index.js#L26-L50).
+
+The worker doesn't know about sockets, and the room server doesn't know about Docker.
+
+## Key decisions and trade-offs
+
+- **Yjs over sending the whole text.** Edits are small changes that can arrive in any order and still give the same result. Cost: the server now keeps each room's document in memory, so a room belongs to one process.
+- **A small provider over a second connection.** Yjs messages travel as [two binary events](src:client/src/lib/collaboration.js) on the Socket.IO connection that already carries run results. Cost: joining, reconnecting and cleaning up cursors are my code to get right, and to test.
+- **A queue over running code in the request.** A burst of runs waits in Redis instead of starting a container each. Cost: more services to run, and a worker that crashes in the middle of a run loses that job.
+- **A new container for every run over a pool.** Nothing is left over from one run to the next. Cost: each run pays for starting a container.
+
+## Hard problems
+
+### Two people typing at once
+
+**What broke.** The first version [sent the full text](https://github.com/shivprasad08/CodeEditor/blob/8b9c9f01c30b91d2a72344d0137ccb490a8cd8d2/server/services/websocket-server/src/index.js#L184-L194) on every change, and each browser replaced its own text with it. That works while people take turns. Testing with four browsers and added latency showed three bugs:
+
+- **Edits at the same moment.** Each browser took the other's version and dropped its own, so the copies differed.
+- **Joining late.** The server kept no text, so a newcomer saw the sample code. Their first key sent it to everyone and wiped the room's work.
+- **The first key after someone else's edit.** A [flag](https://github.com/shivprasad08/CodeEditor/blob/8b9c9f01c30b91d2a72344d0137ccb490a8cd8d2/client/src/App.jsx#L414-L417) meant to stop echoes swallowed the next local key instead.
+
+**The fix** ([5cb7c67](commit:5cb7c67)) makes each room a Yjs document. Yjs is a CRDT: copies that have received the same changes hold the same text, whatever order the changes came in. The server merges an edit, sends only that change to the others, and schedules a save:
+
+```js file=server/services/shared/collaboration.js#L58-L65 mark=4-6
+    room.doc.on('update', (update, origin) => {
+      const encoder = encoding.createEncoder();
+      syncProtocol.writeUpdate(encoder, update);
+      origin.to(roomId).emit('yjs-sync', encoding.toUint8Array(encoder));
+      if (store && !room.saveTimer) {
+        room.saveTimer = setTimeout(() => save(room), saveDelayMs);
+      }
+    });
+```
+
+- **Joining and reconnecting** are the same step. Both sides say what they have and send what the other is missing, so late joiners get the current text and edits made offline aren't lost.
+- **The sample code** in a new room was a trap of its own: two people who open it at once would each insert it. Both now create the [identical change](src:client/src/lib/collaboration.js#L156-L170), so Yjs counts it once.
+- **Cursors and names** use Yjs awareness, which is never stored.
+- **Undo** takes back [only your own edits](src:client/src/components/EditorPane.jsx#L58-L73). Monaco's own undo would also remove what others typed.
+- **Restarts.** Rooms are saved to Redis at most every 2 seconds, and kept [for 24 hours](src:server/services/shared/redisRoomStore.js) after the last save.
+
+### Running code was broken twice
+
+Pressing Run did nothing useful, for two unrelated reasons. Fixing either one alone would still have left C, C++ and Rust broken, so I traced a run from the button to the container.
+
+**The request never arrived.** The Compose setup allowed a single, hard-coded production address as origin. On any other address the browser blocked the request. The client then tried the next server in [its list](https://github.com/shivprasad08/CodeEditor/blob/966b6d50fc6faa015ca9c353f6841cfd7aaccbcc/client/src/App.jsx#L45-L94), which was the WebSocket server. That one never answers `/api/submit`, so the button stayed on "Compiling…".
+
+The allowed origins are now [a setting](src:server/services/submit-api/src/index.js#L22-L25), `CLIENT_ORIGINS` ([d5160b5](commit:d5160b5)). In development, requests go through the [Vite proxy](src:client/vite.config.js#L13-L16), so they have the page's own origin. The list of fallbacks is gone, and failures show up in the output ([e8deb91](commit:e8deb91)).
+
+**Compiled programs couldn't start.** C, C++ and Rust compiled, then stopped with "Permission denied". The binary was written to the workspace, which is mounted from the host's `/tmp`. Docker Desktop mounts that as `noexec`, so nothing in it may run. Binaries now go to [the container's own `/tmp`](src:server/services/shared/codeRunner.js#L62-L80), and the workspace is read-only ([5cc7b8b](commit:5cc7b8b), [8294a3f](commit:8294a3f)).
+
+### Running a stranger's program
+
+A submitted program may loop forever, allocate all memory, start thousands of processes or call other servers. Every run gets its own container with these flags:
+
+```js file=server/services/shared/codeRunner.js#L13-L27 mark=2-6,7,9-11
+const SANDBOX_ARGS = [
+  '--network', 'none',
+  '--memory', '256m',
+  '--memory-swap', '256m', // the same as --memory, so no swap on top
+  '--cpus', '0.5',
+  '--pids-limit', '64',
+  '--read-only',
+  '--tmpfs', '/tmp:rw,exec,nosuid,nodev,size=128m,mode=1777', // compiled binaries run from here
+  '--user', '65534:65534', // nobody
+  '--cap-drop', 'ALL',
+  '--security-opt', 'no-new-privileges',
+  '--log-driver', 'none', // otherwise Docker also writes all output to the host's disk
+  '--workdir', '/tmp',
+  '--env', 'HOME=/tmp',
+];
+```
+
+Output is cut off after 64 KB, and a run may take 20 seconds.
+
+**Containers that outlived their run.** A timeout used to kill the `docker` command, which doesn't stop the container: an endless loop kept going in the background. Each container now has a name and labels. It is [removed by force](src:server/services/shared/codeRunner.js#L242-L252) after a timeout or an error, when a worker process dies, and [when the worker starts](src:server/services/worker/src/index.js#L14-L27).
+
+**A way around the sandbox.** The single-server mode for development ran JavaScript [directly on the host](https://github.com/shivprasad08/CodeEditor/blob/966b6d50fc6faa015ca9c353f6841cfd7aaccbcc/server/src/codeRunner.js) first, and also when a run in Docker failed. It now uses the same runner as the workers. JavaScript runs on the host [only without Docker or when asked to](src:server/services/shared/codeRunner.js#L265-L275), never as a retry.
+
+> [!IMPORTANT]
+> The containers share the host's kernel, and the worker controls Docker through its [socket](src:docker-compose.yml#L86-L88). That amounts to root on the host. The limits make abuse much harder, but they don't replace access control.
+
+### Two languages that didn't fit the limits
+
+TypeScript downloaded its runner, `tsx`, in each run, which can't work without a network. Go compiled its standard library each time. With half a CPU that took [about 20 seconds](src:README.md#sandbox), right at the time limit.
+
+Loosening the limits would have been the quick fix. Instead, both languages have [their own image](src:runners) ([df50c7a](commit:df50c7a)). One has `tsx` installed. The other has the standard library already compiled:
+
+```dockerfile file=runners/go/Dockerfile#L4-L7 mark=2,4
+# Both the warm-up and the runs use these settings. Different ones would miss the cache.
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOCACHE=/opt/go-cache
+
+RUN go build std && chmod -R a+rX "$GOCACHE"
+```
+
+A small Go program now takes about 2 seconds under the same limits.
+
+## Testing and results
+
+The repository has 27 tests, and all of them pass. The [sync tests](src:tests/collaboration.test.js) use real clients and a real Socket.IO server, with a proxy between them that delays each connection differently. The [runner tests](src:tests/codeRunner.test.js) start real containers.
+
+| Area | Tests | What they check |
+| --- | --- | --- |
+| Sync | 10 | Typing at the same time, random edits, late joiners, reconnects, server restarts, restoring a saved room |
+| Sandbox | 6 | Endless loop, fork bomb, network access, oversized output, user and file access, cleanup |
+| Runner images | 2 | TypeScript without a network, Go within the time limit |
+| Languages | 9 | The sample of each language prints its greeting, and the menu, samples and runner list the same languages |
+
+The last row exists because the menu used to offer C#, PHP, Ruby and SQL, which the runner [never supported](commit:a542dd0).
+
+The concurrency test first checks that the copies really differ while people type. Otherwise it could pass without testing anything:
+
+```js file=tests/collaboration.test.js#L114-L119 mark=2,6
+  await Promise.all(clients.map((client, i) => type(client, words[i], i < 2 ? 0 : textOf(client).length)));
+  assert.ok(!haveSameText(clients), 'the delay should be longer than the typing, or nothing was concurrent');
+
+  const length = INITIAL.text.length + words.join('').length;
+  await waitFor(() => clients.every((client) => textOf(client).length === length), 'all edits arrive');
+  assert.ok(haveSameText(clients));
+```
+
+Redis is replaced by a stand-in in the sync tests. The [Jenkins pipeline](src:Jenkinsfile) deploys without running the tests.
+
+## What I'd do next
+
+- **Access control for rooms.** Today a room ID is enough to edit and to run code. With a worker that is effectively root on its host, this comes first.
+- **Stronger isolation.** gVisor or Firecracker would put a separate kernel between a program and the host, instead of relying on container limits alone.
+- **More than one room server.** Rooms live in the memory of one process, so a second one would hold its own copies. They need to exchange edits, or each room needs a fixed server.
